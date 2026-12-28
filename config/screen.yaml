@@ -1,0 +1,102 @@
+# Settings of `bin/run.py screen FOLDER`. The thresholds of the original stages stay in config/thresholds.yaml and are read from
+# there. Here a threshold may also be a judgement_call: a chosen number with no physical or published derivation, reported as such.
+
+# Directories never searched for source structures. Whatever they hold is counted in the discovery log, not used.
+skip_directories: [.git, .venv, venv, env, node_modules, __pycache__, .pytest_cache, .ipynb_checkpoints, results, report, build, logs, docs, tests, dev, dft, opt, competition, property_screen, tmp, cleaned]
+skip_prefixes: [venv-, ".", tmp]
+
+# Which file stands for a group of duplicates: the first dataset in this list that has one, then the path. Unlisted datasets follow by name.
+priority: [coremof2024, benchmark_cif, CSD-modified, SI, litmof_db_ccdc, CSD_MOF_Collection-2, CSD_MOF_Collection]
+
+# How a supplied collection is recognised: by a file it comes with, by words in that file, or by the layout of its folders. The first rule
+# that fits counts. A folder no rule fits is registered under its own name with its provenance marked unresolved. Nothing is left out.
+# parts: what its sub-folders hold, from its own README. charged: files the collection itself says carry a net charge.
+datasets:
+  - marker: "ASR_data_SI_*.csv"
+    name: CoRE MOF 2024, public release
+    version: "2025-02-04 (file names of its tables)"
+    licence: not stated in the folder
+    provenance: tables with DOI, year and publisher of every computation-ready entry
+    parts: {SI/CR/ASR: all solvent removed, SI/CR/FSR: free solvent removed, SI/CR/Ion: ions kept, SI/NCR: not computation-ready}
+  - marker: "CR_data_CSD_modified_*.csv"
+    name: CoRE MOF 2024, part derived from the CSD
+    version: "2025-02-27 (file names of its tables)"
+    licence: not stated in the folder; derived from the Cambridge Structural Database, whose own licence applies
+    provenance: README and a table with refcode and DOI of every computation-ready entry
+    parts: {cifs/CR/ASR: all solvent removed, cifs/CR/FSR: free solvent removed, cifs/CR/Ion: ions kept, cifs/NCR: not computation-ready}
+  - marker: "README*"
+    says: LitMOF-DB
+    name: LitMOF-DB (CCDC release)
+    version: not stated in the folder
+    licence: not stated in the folder; derived from the Cambridge Structural Database, whose own licence applies
+    provenance: README; files are named by CSD refcode
+    parts: {FSR/neutral: free solvent removed, FSR/charged: "free solvent and ions removed, net charge", BSR/neutral: bound solvent removed, BSR/charged: "bound solvent and ions removed, net charge", ION: "ions present, all solvent retained", missing/metal_substitution: metal replaced by computer}
+    charged: [FSR/charged, BSR/charged]
+    neutral: [FSR/neutral, BSR/neutral]
+    models: {missing/metal_substitution: "The collection's README calls these computational models, not experimental structures, of compounds reported in the original publications."}
+  - marker: "00_README.txt"
+    says: subset of the Cambridge Structural Database
+    name: CSD MOF Collection
+    version_from: 'Cambridge Structural Database (v\d+)'
+    licence: CC BY-NC-SA 4.0 (README)
+    provenance: README; every file names its CSD refcode
+    parts: {"": "uncharged free solvent removed, counterions kept"}
+  - marker: "COD_*.cif"
+    name: single entries of the Crystallography Open Database
+    version: COD numbers in the file names
+    licence: public domain (stated in the COD files)
+    provenance: COD number in every file
+  - layout: [CR, NCR]
+    name: undocumented set laid out like CoRE MOF 2024
+    version: unknown
+    licence: not stated
+    unresolved: No README, table or licence came with it. File names are those of CoRE MOF 2024's supporting-information part.
+
+thresholds:
+  pore_review_margin:
+    kind: judgement_call
+    value_A: 1.0
+    justification: A rigid opening up to this much narrower than HMF is sent to review instead of being rejected. Chosen by the project, not a physical constant. Linker motion of this order is documented for single frameworks only.
+  same_structure:
+    kind: judgement_call
+    value_A: 0.05
+    justification: Two files with the same composition and bond graph are one structure if no entry of their average-minimum-distance vectors (first 100 neighbours, atoms other than hydrogen; Widdowson 2022, DOI 10.46793/match.87-3.529W) differs by more than this. Far above coordinate rounding (0.001 A) and far below the 1 A review margin.
+  overlap:
+    kind: physical_boundary
+    justification: Two atoms closer than the smaller of their covalent radii overlap. The criterion of molSimplify and MOFChecker, which the original pipeline already gates on; radii Cordero 2008, DOI 10.1039/b801115j.
+  shortest_bond:
+    kind: judgement_call
+    factor: 0.9
+    justification: A bond between two non-metals shorter than this fraction of the sum of their triple-bond radii (Pyykko 2005, DOI 10.1002/chem.200401299) does not exist. The radii are published, the 10 percent allowance for refinement error is a choice.
+  most_neighbours:
+    kind: physical_boundary
+    justification: Carbon and nitrogen without a metal neighbour hold at most four atoms and hydrogen one. The counts MOFChecker uses, which the original pipeline already gates on.
+  zeo_shortcuts:
+    kind: judgement_call
+    fast_A: 1.0
+    coarse_A: 0.6
+    justification: >-
+      Zeo++ with -ha, as the original pipeline and CoRE MOF 2024 use it, takes about 6 s per structure. Two quicker settings bracket its limiting
+      diameter. Without -ha it came out at most 0.74 A too small in 107 random supplied structures; with -ha S4 it was never too small and at most
+      0.38 A too large in 24. A structure is settled by a quick value only if it stays on the same side of every limit after allowing for these
+      wider margins. Everything else, and every ranked framework, gets the full run. A random sample of the quick verdicts is repeated in full afterwards.
+  placement:
+    kind: judgement_call
+    first: 100000
+    most: 1000000
+    batch: 10000
+    justification: Random placements per conformer. The search stops at the first that fits and, if none of the first set does, goes on to the larger number. Set by the project; running out is a failure within this budget, not a proof.
+  time_limit:
+    kind: judgement_call
+    clean_s: 120
+    zeo_s: 600
+    property_s: 900
+    justification: A step that takes longer on one structure is stopped, and the structure is reported as not assessed.
+
+# Zeo++ probes: HMF's narrowest width for its own accessibility, nitrogen's 1.86 A for the surface area and pore volume CoRE MOF tabulates.
+probe_nitrogen_A: 1.86
+zeo_samples: {surface_per_atom: 500, volume: 10000}
+pacman_seed: 0          # one of PACMAN's two networks starts from random weights; without a seed its charges change by up to 0.004 e from run to run
+pilot: {structures: 20, seed: 20261228}
+weights: {trials: 5000, seed: 0}
+workers: 8

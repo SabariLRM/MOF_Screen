@@ -1,0 +1,19 @@
+# Where the warnings on metals come from. A warning never changes a verdict or a rank.
+toxic:
+  source: ICH guideline Q3D(R2), Elemental impurities, section 4, adopted 26 April 2022
+  url: https://database.ich.org/sites/default/files/Q3D-R2_Guideline_Step4_2022_0308.pdf
+  note: Written for medicines. It classes elements by toxicity and by how likely they are to be present, so a class says how much care a metal needs, not that a framework is unsafe. Metals it does not list are not thereby declared harmless.
+  classes:
+    "class 1, human toxicant": [As, Cd, Hg, Pb]
+    "class 2A, toxic depending on the route": [Co, Ni, V]
+    "class 2B, toxic depending on the route": [Ag, Au, Ir, Os, Pd, Pt, Rh, Ru, Se, Tl]
+radioactive:
+  source: Elements without a stable isotope
+  note: Physical fact; uranium and thorium are weakly radioactive, the others strongly.
+  elements: [Tc, Pm, Po, At, Rn, Fr, Ra, Ac, Th, Pa, U, Np, Pu, Am, Cm, Bk, Cf]
+scarce:
+  source: Abundance of Elements in the Earth's Crust and in the Sea, CRC Handbook of Chemistry and Physics, 97th edition, section 14, page 17, as tabulated by Wikipedia (revision 1389721172); the handbook itself was not opened
+  url: https://en.wikipedia.org/wiki/Abundance_of_elements_in_Earth%27s_crust
+  below_mg_per_kg: 1.0
+  note: The line at 1 mg/kg is a judgement call. No prices were looked up.
+  mg_per_kg: {Ag: 0.075, Au: 0.004, Bi: 0.0085, Cd: 0.15, Hg: 0.085, In: 0.25, Ir: 0.001, Os: 0.0015, Pd: 0.015, Pt: 0.005, Re: 0.0007, Rh: 0.001, Ru: 0.001, Te: 0.001, Tl: 0.85, Lu: 0.8, Tm: 0.52}

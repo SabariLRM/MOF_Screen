@@ -1,0 +1,215 @@
+"""bin/run.py screen FOLDER: every MOF under a folder through the same checks, cheapest first, then a ranking of those that pass.
+
+    bin/run.py screen FOLDER                inventory, pilot of 20 structures, quality gate, then everything, then the heavy queue
+    bin/run.py screen FOLDER --pilot-only   stop after the pilot and its gate
+    bin/run.py screen FOLDER --full         the same as the plain command; resumes a run that was stopped
+    options: --out DIR   --workers N   --heavy-hours H (how long the heavy queue may run; 0 leaves it queued)
+
+Everything goes to results/screen/<name>/. A run that was stopped picks up where it left off; a changed file, setting or
+piece of code has only its own results computed again.
+"""
+from __future__ import annotations
+import argparse, hashlib, random, re, time
+from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+import gemmi, numpy as np
+from .. import channels, framework, guests, henry, identity, packing, prov, raspa, widom
+from . import clean, discover, evidence, judge, order, pores, props, store, warn
+from .settings import cfg, key, limit, say
+
+CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid")
+
+
+def keys() -> dict:
+    """What every stored result depends on besides the structure itself."""
+    hmf = prov.sha256(prov.ROOT / "results/target.json"); z = prov.sha256(pores.ZEO); g = prov.sha256(prov.ROOT / "results/guests.json"); over = [channels.TH[k] for k in ("contact_overlap", "contact_overlap_soft", "probe_radius")]
+    k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__))
+    k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
+    k["fit"] = key(pores.fit, pores.place, pores.search, pores.SRC, limit("placement"), hmf, over)
+    k["geometry"] = key(props.geometry, pores.zeo, pores.diameters, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
+    k["contacts"] = key(props.contacts, channels, framework, hmf, channels.TH)
+    k["room"] = key(props.room, packing, packing.SRC, hmf)
+    k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
+    k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(props.charge, prov.ROOT / "bin/eqeq_run.py")
+    w = key(props.water, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
+    return k
+
+
+# ---- work done in other processes; each opens the store for itself
+def do_clean(path) -> dict:
+    try: d = clean.process(Path(path).read_bytes(), "cleaned")
+    except clean.Unreadable as e: return dict(unreadable=str(e))
+    full = d.pop("calc"); text = full or d["cif"]; d["cid"] = "S" + hashlib.sha256(text.encode()).hexdigest()[:15]; d["as_in_file"] = d["cif"] if full else None; d["cif"] = text; return d
+
+
+def do_opening(job): return pores.opening(store.reader(job[0]).cif(job[1]))
+def do_fit(job): return pores.fit(store.reader(job[0]).cif(job[1]))
+def do_geometry(job): return props.geometry(store.reader(job[0]).cif(job[1]))
+def do_contacts(job): return props.contacts(store.reader(job[0]).cif(job[1]))
+def do_room(job): return props.room(store.reader(job[0]).cif(job[1]))
+def do_acid(job): return props.acid(store.reader(job[0]).cif(job[1]))
+
+
+def do_water(job):
+    db, cid, which = job; st = store.reader(db); q = st.get(which, cid)
+    return dict(not_assessed=f"no charges: {q.get('not_assessed')}") if "q" not in q else props.water((st.cif(cid), q["q"], which == "pacman"))
+
+
+def do_charge(job): tool, db, cids = job; st = store.reader(db); return list(zip(cids, props.charge(tool, [st.cif(c) for c in cids])))
+
+
+class Screen:
+    def __init__(self, folder, out=None, workers=None):
+        self.root = Path(folder).resolve(); name = "all" if self.root == prov.ROOT else f"{self.root.name}-{hashlib.sha256(str(self.root).encode()).hexdigest()[:6]}"
+        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry = {}, {}, [], []
+
+    # ---- 1. inventory
+    def inventory(self) -> dict:
+        """Find and hash every source file, and write the manifest before anything is computed."""
+        from . import outputs
+        found = discover.find(self.root); diff = discover.changes(self.st.files(), found["files"]); self.st.set_files(found["files"]); self.files, self.registry = self.st.files(), found["datasets"]
+        found["log"]["since_last_run"] = {k: len(v) for k, v in diff.items()} | {f"{k}_first": v[:20] for k, v in diff.items()}; outputs.manifest(self, found["log"]); say(f"{len(self.files):,} CIFs in {len(self.registry)} collections; since the last run: " + ", ".join(f"{len(v):,} {k}" for k, v in diff.items())); return found["log"]
+
+    # ---- 2. reading, cleaning, duplicates
+    def read(self, rows):
+        """Clean every distinct file content once. Two files with the same bytes are the same structure."""
+        first = {}
+        for r in rows: first.setdefault(r["sha"], r["path"])
+        have = self.st.keys("clean"); todo = [(s, str(self.root / p)) for s, p in first.items() if have.get(s) != self.key["clean"]]; t0 = shown = time.time(); buf, n = [], 0
+        def keep():
+            self.st.put("structure", [(d["cid"], self.key["clean"], dict(cif=d["cif"], as_in_file=d.pop("as_in_file"))) for _, _, d in buf if "cid" in d]); self.st.put("clean", [(i, k, {a: b for a, b in d.items() if a != "cif"}) for i, k, d in buf]); buf.clear()
+        if todo: say(f"clean: {len(todo):,} files to read")
+        try:
+            for s, d in store.spread(do_clean, todo, self.workers, self.limits["clean_s"]):
+                buf.append((s, self.key["clean"], d)); n += 1
+                if len(buf) >= 1000: keep()
+                if time.time() - shown > 60: shown = time.time(); say(f"  clean: {n:,} of {len(todo):,}, {(shown - t0) / n * (len(todo) - n) / 60:.0f} min left")
+        finally: keep()
+        new = set(first) - set(self.facts)
+        for s, d in self.st.all("clean", new):
+            if a := d.get("amd"): self.amd[s] = np.array(a, np.float32)
+            self.facts[s] = {k: d[k] for k in CLEAN_FACTS if k in d}
+
+    def order_of(self, r): p = cfg()["priority"]; return (p.index(r["dataset"]) if r["dataset"] in p else len(p), r["dataset"], r["path"])
+
+    def group(self, rows):
+        """Duplicates: the same composition, bond graph and number of nets, and average minimum distances that agree. Sets self.rep (structure of a file content -> its representative)."""
+        tol = limit("same_structure")["value_A"]; bucket, self.rep, self.of = defaultdict(list), {}, defaultdict(list)
+        for r in sorted(rows, key=self.order_of):
+            s = r["sha"]; c = self.facts[s]
+            if s not in self.rep:
+                if "cid" not in c: self.rep[s] = "U" + s[:15]
+                else:
+                    b = bucket[c["formula"], c["signature"], c["nets"]]; a = self.amd.get(s); hit = next((k for k, v in b if (a is None and v is None) or (a is not None and v is not None and np.abs(a - v).max() <= tol)), None)
+                    if hit is None: hit = c["cid"]; b.append((hit, a)) if not any(k == hit for k, _ in b) else None
+                    self.rep[s] = hit
+            self.of[self.rep[s]].append(r)
+        self.sha_of = {}
+        for s, i in self.rep.items():
+            if self.facts[s].get("cid") == i or i[0] == "U": self.sha_of.setdefault(i, s)
+
+    def fact(self, i) -> dict: return self.facts[self.sha_of[i]]
+    def label(self, i): L = [r["label"] or "" for r in self.of[i]]; return "neutral" if any(x.startswith("neutral") for x in L) and not any(x.startswith("charged") for x in L) else "charged" if any(x.startswith("charged") for x in L) else None
+
+    # ---- 3. checks
+    def evidence(self):
+        self.refs = evidence.references(self.st); self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.paper = evidence.by_paper([r for i in self.of for r in self.of[i] if r["doi"]], self.facts)
+
+    def compute(self, stage, ids, work, seconds, extra=()): return store.compute(self.st, stage, [(i, (self.db, i, *extra)) for i in ids], work, self.key[stage], self.workers, seconds)
+
+    def check(self):
+        """Checks A to G for every distinct structure, each only for those that got that far."""
+        ids = [i for i in self.of]; self.early = {i: judge.early(self.fact(i), self.label(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
+        self.compute("opening", go, do_opening, self.limits["zeo_s"]); ok = self.key["opening"]; have = self.st.keys("opening"); self.opening = {i: r for i, r in self.st.all("opening", set(go)) if have[i] == ok}
+        fits = [i for i in go if (z := self.opening[i]).get("verdict") in ("pass", "review") or ("verdict" in z and evidence.core(self.fact(i)) in self.flex)]
+        self.compute("fit", fits, do_fit, self.limits["property_s"]); have = self.st.keys("fit"); self.fits = {i: r for i, r in self.st.all("fit", set(fits)) if have[i] == self.key["fit"]}; self.verdicts = {i: self.verdict(i) for i in ids}
+
+    def doi(self, i): return next((r["doi"] for r in self.of[i] if r["doi"]), None)
+
+    def stability(self, i) -> dict:
+        c = self.fact(i); k = evidence.core(c); return {a: evidence.stable(c, a, self.names.get(k, []), self.paper.get(k), self.doi(i)) for a in judge.CASE}
+
+    def verdict(self, i) -> dict:
+        c = self.fact(i); late = i in self.opening; return judge.verdict(c, self.opening.get(i), self.fits.get(i), self.stability(i) if late else None, self.flex.get(evidence.core(c)) if late else None, self.label(i))
+
+    # ---- 4. properties and order of the frameworks that pass
+    def made(self, i) -> tuple:
+        """(made, hypothetical or unknown, evidence, DOI) from whichever source file says most."""
+        R = self.of[i]; r = next((r for w in ("made", "hypothetical") for r in R if r["made"] == w), R[0]); return r["made"], r["evidence"], r["doi"]
+
+    def best(self) -> dict:
+        """One structure for each framework that passes: passing at both pH first, then the fewest doubts about its file."""
+        g = defaultdict(list)
+        for i, v in self.verdicts.items():
+            if v["status"] == judge.PASS: g[evidence.core(self.fact(i)) or i].append(i)
+        kin = defaultdict(list)          # structures of one crystal, to see whether another file still holds the bound solvent
+        for i in self.of:
+            for r in self.of[i]:
+                if r["ref"] and self.fact(i).get("coordinated"): kin[r["ref"][:6]].append(r["path"])
+        self.sibling = lambda i: next((p for r in self.of[i] if r["ref"] for p in kin.get(r["ref"][:6], ())), None)
+        doubt = lambda i: (self.verdicts[i]["differs"] is not None, len(self.fact(i)["flags"]) + (self.fact(i)["charge"]["verdict"] != "balanced") + bool(warn.stripped(self.fact(i), self.part(i), self.sibling(i))), self.made(i)[0] != "made", self.order_of(self.of[i][0]))
+        return {k: sorted(v, key=doubt) for k, v in g.items()}
+
+    def part(self, i): return "; ".join(sorted({r["label"] or "" for r in self.of[i]}))
+
+    def charges(self, tool, ids, batch=12):
+        have = self.st.keys(tool); todo = [i for i in ids if have.get(i) != self.key[tool]]; jobs = [(tool, self.db, todo[k:k + batch]) for k in range(0, len(todo), batch)]
+        if not jobs: return
+        say(f"{tool}: {len(todo)} to do"); t = time.time()
+        with ProcessPoolExecutor(self.workers) as ex:
+            for f in as_completed([ex.submit(do_charge, j) for j in jobs]): self.st.put(tool, [(i, self.key[tool], r) for i, r in f.result()])
+        say(f"  {tool}: done in {(time.time() - t) / 60:.1f} min")
+
+    def properties(self, ids):
+        s = self.limits["property_s"]
+        for stage, work in (("geometry", do_geometry), ("contacts", do_contacts), ("room", do_room), ("acid", do_acid)): self.compute(stage, ids, work, s)
+        for tool, stage in (("pacman", "water"), ("eqeq", "water_eqeq")): self.charges(tool, ids); self.compute(stage, ids, do_water, s, (tool,))
+
+    def rows(self, best) -> list:
+        """One row per passing framework with the values it is ordered by."""
+        want = {v[0] for v in best.values()}; P = {s: dict(self.st.all(s, want)) for s in ("geometry", "contacts", "room", "acid", "water", "water_eqeq")}; seen = order.measured(); R = []
+        for k, v in best.items():
+            i = v[0]; p = {s: P[s].get(i, {"not_assessed": "not computed"}) for s in P}; c, w, e = p["contacts"], p["water"], p["water_eqeq"]; ok = "strict" in c; name = self.names.get(k, []); m = next((seen[n] for n in name if n in seen), None)
+            R.append(dict(id=i, core=k, names=name, others=v[1:], props=p, measured=m, room=p["room"].get("packed_mg_g"), pi=c["strict"]["faces_mmol_g"] if ok else None, hbond=c["strict"]["donors_mmol_g"] + c["strict"]["acceptors_mmol_g"] if ok else None,
+                          dry=w.get("dry") if w.get("converged") else None, dry_eqeq=e.get("dry") if e.get("converged") else None))
+        return R
+
+    def rank(self) -> dict:
+        """The order over all passing frameworks, and separately for those passing at each pH."""
+        self.chosen = self.best(); self.properties([v[0] for v in self.chosen.values()]); R = self.rows(self.chosen); full = [r for r in R if None not in (r["room"], r["pi"], r["hbond"])]; self.unranked = [r for r in R if r not in full] if len(full) < len(R) else []
+        self.ranking = order.put(full); order.weights(self.ranking); order.other_charges(self.ranking); by = {r["id"]: r for r in self.ranking}
+        for a in judge.CASE:
+            for r in order.put([dict(r) for r in full if self.verdicts[r["id"]]["cases"][a]["status"] == judge.PASS]): by[r["id"]][f"rank_{a}"], by[r["id"]][f"tier_{a}"] = r["rank"], r["tier"]
+        return self.ranking
+
+    def run(self, rows, where):
+        """All checks, properties and outputs for a set of source files."""
+        from . import outputs
+        self.read(rows); self.group(rows); self.evidence(); self.check(); self.rank(); return outputs.write(self, rows, self.out if where == "full" else self.out / where, where)
+
+
+def choose(files, n, seed) -> list:
+    """Source files for the pilot, in the order they are tried: one from every collection, then one from every part of every collection, then round again. Random within a part."""
+    rng = random.Random(seed); part = defaultdict(list)
+    for r in files: part[r["dataset"], r["part"]].append(r)
+    for k in sorted(part): part[k].sort(key=lambda r: r["path"]); rng.shuffle(part[k])
+    by = defaultdict(list)
+    for k in sorted(part, key=lambda k: -len(part[k])): by[k[0]].append(k)
+    first = [by[d][0] for d in sorted(by)]; rest = [k for d in sorted(by) for k in by[d][1:]]; again = sorted(part, key=lambda k: (-len(part[k]), k)); out, turn = [], 0
+    while len(out) < 40 * n and any(turn < len(v) for v in part.values()): out += [part[k][turn] for k in (first + rest if turn == 0 else again) if turn < len(part[k])]; turn += 1
+    return out
+
+
+def main(args):
+    p = argparse.ArgumentParser(prog="bin/run.py screen", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("folder"); p.add_argument("--pilot-only", action="store_true"); p.add_argument("--full", action="store_true"); p.add_argument("--out"); p.add_argument("--workers", type=int); p.add_argument("--heavy-hours", type=float, default=6.0); a = p.parse_args(args)
+    if not Path(a.folder).is_dir(): raise SystemExit(f"{a.folder} is not a folder")
+    from . import gate, heavy
+    with prov.exclusive("screen"):
+        s = Screen(a.folder, a.out, a.workers); s.inventory()
+        if not s.files: raise SystemExit("no CIF found")
+        ok = gate.pilot(s)
+        if not ok: raise SystemExit("the pilot's quality gate did not pass; see " + str(s.out / "pilot/quality_gate.md"))
+        if a.pilot_only: say("pilot finished; its gate passed"); return
+        s.run(s.files, "full"); heavy.run(s, a.heavy_hours); gate.final(s)

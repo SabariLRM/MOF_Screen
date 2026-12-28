@@ -1,0 +1,135 @@
+{
+ "root": "/Users/user45/Documents/mof-hmf",
+ "datasets": [
+  {
+   "id": "benchmark_cif",
+   "display_name": "single entries of the Crystallography Open Database",
+   "directory": "data/benchmark_cif",
+   "database_version": "COD numbers in the file names",
+   "licence": "public domain (stated in the COD files)",
+   "provenance": "resolved",
+   "evidence": "COD number in every file",
+   "documents": null,
+   "cifs": 3
+  },
+  {
+   "id": "coremof2024",
+   "display_name": "CoRE MOF 2024, public release",
+   "directory": "data/coremof2024",
+   "database_version": "2025-02-04 (file names of its tables)",
+   "licence": "not stated in the folder",
+   "provenance": "resolved",
+   "evidence": "tables with DOI, year and publisher of every computation-ready entry",
+   "documents": "ASR_data_SI_20250204.csv, CoREMOF2024DB_SI_20250204.zip, FSR_data_SI_20250204.csv, ION_data_SI_20250204.csv",
+   "cifs": 8300
+  },
+  {
+   "id": "hmof_sample",
+   "display_name": "hMOF, random sample of 20 (validation)",
+   "directory": "data/hmof_sample",
+   "database_version": "MOFX-DB dc8a0295db",
+   "licence": "none stated on the pages read; the site asks to be cited (DOI 10.1021/acs.jced.2c00583)",
+   "provenance": "resolved",
+   "evidence": "manifest.json, written by bin/hmof_sample.py when the entries were fetched",
+   "documents": "manifest.json",
+   "cifs": 20
+  },
+  {
+   "id": "CSD-modified",
+   "display_name": "CoRE MOF 2024, part derived from the CSD",
+   "directory": "dataset/CSD-modified",
+   "database_version": "2025-02-27 (file names of its tables)",
+   "licence": "not stated in the folder; derived from the Cambridge Structural Database, whose own licence applies",
+   "provenance": "resolved",
+   "evidence": "README and a table with refcode and DOI of every computation-ready entry",
+   "documents": "CR_data_CSD_modified_20250227.csv, NCR_data_CSD_modified_20250227.xlsx, README.md",
+   "cifs": 20276
+  },
+  {
+   "id": "CSD_MOF_Collection",
+   "display_name": "CSD MOF Collection",
+   "directory": "dataset/CSD_MOF_Collection",
+   "database_version": "v601",
+   "licence": "CC BY-NC-SA 4.0 (README)",
+   "provenance": "resolved",
+   "evidence": "README; every file names its CSD refcode",
+   "documents": "00_README.txt, Charged frameworks.csv, Framework details.csv, Frameworks with hydrogen added.csv, Suspect chemistry frameworks.csv",
+   "cifs": 15450
+  },
+  {
+   "id": "CSD_MOF_Collection-2",
+   "display_name": "CSD MOF Collection",
+   "directory": "dataset/CSD_MOF_Collection-2",
+   "database_version": "v602",
+   "licence": "CC BY-NC-SA 4.0 (README)",
+   "provenance": "resolved",
+   "evidence": "README; every file names its CSD refcode",
+   "documents": "00_README.txt, Charged frameworks.csv, Framework details.csv, Frameworks with hydrogen added.csv, Suspect chemistry frameworks.csv",
+   "cifs": 16666
+  },
+  {
+   "id": "SI",
+   "display_name": "undocumented set laid out like CoRE MOF 2024",
+   "directory": "dataset/SI",
+   "database_version": "unknown",
+   "licence": "not stated",
+   "provenance": "unresolved",
+   "evidence": "No README, table or licence came with it. File names are those of CoRE MOF 2024's supporting-information part.",
+   "documents": null,
+   "cifs": 9256
+  },
+  {
+   "id": "litmof_db_ccdc",
+   "display_name": "LitMOF-DB (CCDC release)",
+   "directory": "dataset/litmof_db_ccdc",
+   "database_version": "not stated in the folder",
+   "licence": "not stated in the folder; derived from the Cambridge Structural Database, whose own licence applies",
+   "provenance": "resolved",
+   "evidence": "README; files are named by CSD refcode",
+   "documents": "README.md",
+   "cifs": 191000
+  }
+ ],
+ "log": {
+  "directories_searched": 50,
+  "left_out": {
+   ".venv": 8,
+   "opt": 227,
+   "competition": 1
+  },
+  "article_numbering_rule": {
+   "tested": 2390,
+   "right": 2373
+  },
+  "seconds": 64.9,
+  "since_last_run": {
+   "added": 260971,
+   "removed": 0,
+   "changed": 0,
+   "added_first": [
+    "data/benchmark_cif/COD_4108377_ZIF-90.cif",
+    "data/benchmark_cif/COD_7230579_NU-1000.cif",
+    "data/benchmark_cif/NU-1000_as_measured.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]2[ASR]1.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]10.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]11.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]4.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]5.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]6.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]7.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]8.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]9.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Co][sql]2[ASR]2.cif",
+    "data/coremof2024/SI/CR/ASR/0000[CrMn][qtz]3[ASR]1.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Cu][apo]3[ASR]1.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Cu][hex]3[ASR]1.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Cu][tbo]3[ASR]2.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Er][lcy]3[ASR]1.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Er][pcu]3[ASR]1.cif",
+    "data/coremof2024/SI/CR/ASR/0000[Eu][sql]2[ASR]1.cif"
+   ],
+   "removed_first": [],
+   "changed_first": []
+  }
+ }
+}

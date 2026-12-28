@@ -62,6 +62,15 @@ def start(ex, path, guest, most=20) -> list:
     return keep
 
 
+def uma(*a, **k) -> dict:
+    """UMA with a cap on the graphics memory PyTorch may hold. Without it, a cell of 573 atoms that needs 6.5 GiB took 18 and pushed other programs out to disk."""
+    m = limits()["graphics_memory"]; os.environ.update(PYTORCH_MPS_HIGH_WATERMARK_RATIO=str(m["share"]), PYTORCH_MPS_LOW_WATERMARK_RATIO=str(m["share"] / 2))
+    try: return ml.uma(*a, **k)
+    except RuntimeError as e:
+        if "out of memory" in str(e): raise NotPossible(f"{len(a[0])} atoms need more graphics memory than UMA may take on this computer, {m['share']:.0%} of the recommended working set") from None
+        raise
+
+
 def bind(text, q, guest) -> dict:
     """The binding estimate of one molecule in one framework."""
     f = pores.load(text); a, q = box(f, np.array(q)); n = len(a)
@@ -70,8 +79,8 @@ def bind(text, q, guest) -> dict:
         p = Path(d, "host.cif"); p.write_text(db.cif_text(a, q, "host")); G = start(ex, str(p), guest)
     if not G: raise NotPossible("no place without overlap in 2.4 million random placements")
     sym = [*a.get_chemical_symbols(), *ml.shapes(guest)[0]["symbols"]]; g = ml.is_guest(n, len(sym) - n); X = [np.vstack([a.positions, x]) for _, x, _ in G]; first = {k: next(j for j, t in enumerate(G) if t[2] == k) for k in {t[2] for t in G}}; at = sorted(first.values())
-    z = ml.uma(sym, a.cell, X, guest=g, apart_at=np.array(at)); zero = {G[j][2]: z["apart"][i] for i, j in enumerate(at)}; e = np.array([z["energy"][j] - zero[t[2]] for j, t in enumerate(G)]); b = int(e.argmin())
-    r = ml.uma(sym, a.cell, [X[b]], relax=g, guest=g, fmax=limits()["force_eV_A"], steps=limits()["steps"]); x = r["positions"][0]; m = x[g]; inv = np.linalg.inv(np.array(a.cell)); near = []
+    z = uma(sym, a.cell, X, guest=g, apart_at=np.array(at)); zero = {G[j][2]: z["apart"][i] for i, j in enumerate(at)}; e = np.array([z["energy"][j] - zero[t[2]] for j, t in enumerate(G)]); b = int(e.argmin())
+    r = uma(sym, a.cell, [X[b]], relax=g, guest=g, fmax=limits()["force_eV_A"], steps=limits()["steps"]); x = r["positions"][0]; m = x[g]; inv = np.linalg.inv(np.array(a.cell)); near = []
     for j, s in enumerate(ml.shapes(guest)[0]["symbols"]):
         v = a.positions - m[j]; v -= np.rint(v @ inv) @ np.array(a.cell); t = np.linalg.norm(v, axis=1) - np.array([RVDW[y] for y in a.get_chemical_symbols()]) - RVDW[s]; k = int(t.argmin())
         if t[k] < 0: near.append((round(float(np.linalg.norm(v[k])), 2), f"{s}{j + 1}-{sym[k]}"))

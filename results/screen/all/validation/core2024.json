@@ -1,0 +1,42 @@
+{
+ "entries": 1472,
+ "kinds": {
+  "A": {
+   "same": 1370,
+   "review margin": 61,
+   "unbound molecules": 18,
+   "charge rule": 17,
+   "structure check": 4,
+   "placement search": 1,
+   "disorder": 1
+  },
+  "B": {
+   "same": 1168,
+   "charge rule": 44,
+   "review margin": 227,
+   "unbound molecules": 25,
+   "MOFChecker": 1,
+   "structure check": 4,
+   "placement search": 2,
+   "disorder": 1
+  }
+ },
+ "unexplained": [],
+ "pores_compared": 100,
+ "median_difference_A": 0.0,
+ "within_0_01_A": 92,
+ "within_0_1_A": 100,
+ "far": [],
+ "near_a_limit": 330,
+ "near_a_limit_within_0_1_A": 328,
+ "passing": {
+  "A": {
+   "baseline": 291,
+   "now": 316
+  },
+  "B": {
+   "baseline": 786,
+   "now": 835
+  }
+ }
+}

@@ -5,13 +5,17 @@ with come from pores that already hold HMF. Here the same energy model fills the
 grand canonical Monte Carlo of HMF's three rigid conformers in the rigid, dry framework. The fugacity comes from the
 concentration and the SMD hydration energies, as in stage 6, so desolvation is counted once and in the same place.
 
-Each concentration is run twice, from an empty and from a filled pore. If the two disagree, the run has not converged.
+Plain runs did not converge: one started empty stayed empty and one started filled stayed filled over a wide range of
+concentrations. So the runs walk up and down over all numbers of molecules, and the odds between neighbouring numbers are
+worked out from every attempted insertion and removal (transition-matrix Monte Carlo, 10.1063/1.1572463). The odds give the whole isotherm at once.
+Half of the walks start from an empty pore and half from a filled one. If the two halves disagree, the runs have not converged.
 """
 from __future__ import annotations
-import ctypes, functools, hashlib, math, os, subprocess
+import ctypes, functools, hashlib, json, math, os, subprocess, sys, time
+from concurrent.futures import ProcessPoolExecutor
 import numpy as np
 from scipy.ndimage import spline_filter
-from . import guests, prov, raspa, sampling, validate, widom
+from . import db, guests, prov, raspa, sampling, validate, widom
 from .widom import D, I, KE, BIN, C as SI
 
 SRC = [prov.ROOT / f"src/hmfscreen/{n}.c" for n in ("gcmc", "widom", "sampling")]
@@ -23,6 +27,7 @@ class Sys(ctypes.Structure):
     _fields_ = [(n, i) for n in ("nk", "ng", "nt")] + [(n, pd) for n in ("g", "q", "eps4", "sig2", "e4", "s2", "h", "hi")] + [("nb", pi), ("lo", pd), ("w", d), ("start", pi), ("a", pd), ("t", pi), ("rc", d), ("ke", d), ("m", pi), ("phi", pd), ("H", pd), ("HI", pd), ("ewald", pd), ("dsf", pd)]
 
 
+@functools.lru_cache(1)
 def library() -> ctypes.CDLL:
     """Built from gcmc.c, which includes the other two files; rebuilt when any of them changes."""
     so = prov.ROOT / f"build/gcmc-{hashlib.sha256(b''.join(p.read_bytes() for p in SRC)).hexdigest()[:12]}.so"
@@ -105,3 +110,73 @@ def loading(log_ratio, f_rel):
 
 @functools.lru_cache(1)
 def guests_mw(): return prov.load("results/guests.json")["HMF"]["mw"]
+
+
+# ---- the stage
+FRAMEWORKS = {"ZIF-8": dict(structure=lambda: db.cif(validate.ZIF8), T_K=298.0, top=32), "NU-1000": dict(structure=validate.STRUCTURES["as_measured"], T_K=297.0, top=36)}
+# top: the largest number of molecules in the supercell. ZIF-8 took no more than 32 (4 in each cage) even at 10^6 g/L; for NU-1000 it is three times the uptake that is compared
+WALKS, BLOCKS, SETTLE, STEPS, LIST = 4, 60, 20, 100_000, 25_000          # walks from each start, blocks in each, blocks that only teach the bias, moves in a block, placements drawn for each conformer and block
+LOW, HIGH, APART = 0.01, 100.0, 2.0                                      # g/L and factor: the limits in config/stages.yaml#s6e_filled_pores
+CODE = [*(f"src/hmfscreen/{m}" for m in ("gcmc.py", "gcmc.c", "widom.py", "widom.c", "sampling.py", "sampling.c", "validate.py")), "results/guests.json", "results/hydration.json", "results/node.json", "data/digitised.json", "config/stages.yaml#s6e_filled_pores", "config/thresholds.yaml#smd_error"]
+
+
+def measured(name) -> list:
+    """The points read from the papers' plots: g/L, mg/g and their reading errors."""
+    d = json.loads((prov.ROOT / "data/digitised.json").read_text()); P, k = (d["zifs"]["frameworks"]["ZIF-8"]["25 C"]["points"], 1.0) if name == "ZIF-8" else (d["nu1000"]["single"], guests_mw())
+    return [dict(c=p["x"] * k, q=p["y"], dc=p["dx"] * k, dq=p["dy"]) for p in P]
+
+
+def half(P) -> tuple:
+    """Where the measured points reach half of the largest one, on straight lines between them: uptake, concentration and its reading error."""
+    c, q, dc, dq = (np.array([p[k] for p in P]) for k in ("c", "q", "dc", "dq")); h = q.max() / 2; k = int(np.flatnonzero(q >= h)[0]); g = (c[k] - c[k - 1]) / (q[k] - q[k - 1]); return h, float(c[k - 1] + (h - q[k - 1]) * g), float(math.hypot(dc[k], g * math.hypot(dq[k], dq.max() / 2)))
+
+
+def reaches(log_ratio, at, target, lo=1e-6, hi=1e6):
+    """The concentration at which the mean number of molecules is `target`, for odds that were worked out at concentration `at`; None outside lo to hi."""
+    f = lambda c: loading(log_ratio, c / at) - target
+    if f(lo) > 0 or f(hi) < 0: return None
+    for _ in range(80): mid = math.sqrt(lo * hi); lo, hi = (lo, mid) if f(mid) > 0 else (mid, hi)
+    return math.sqrt(lo * hi)
+
+
+def fill(job):
+    """A pore as full as it gets, up to `top` molecules, from a run at a very high concentration."""
+    path, sites, f, T, top, seed = job; S = system(path, len(f)); state = None
+    for b in range(12):
+        t, state, *_ = S.run(lnz(f, S.V, T), T, pools(path, len(f), sites, LIST, seed + b), sites, STEPS, STEPS, seed + b, state, nmax=top)
+        if len(state[0]) == top: break
+    return state
+
+
+def ladder(walks) -> np.ndarray:
+    """The odds from several walks together. Numbers above the highest one reached count as impossible."""
+    r = log_ratio(sum(w["stat"][SETTLE:].sum(0) for w in walks))[0]; k = np.flatnonzero(np.isnan(r)); return r[:k[0]] if len(k) else r
+
+
+def isotherm(ex, name, hyd) -> dict:
+    """Walks for one framework, and the concentration at which they reach half of the largest measured uptake."""
+    F = FRAMEWORKS[name]; path, T, top = F["structure"](), F["T_K"], F["top"]; P = measured(name); h, c0, err = half(P); mw = guests_mw(); f = fugacities(c0, hyd, T, mw); n = len(hyd); t = time.time()
+    sites = [sampling.find_sites(ex, path, guests.model("HMF", k), T, 77 + 1000 * k) for k in range(n)]; full = list(ex.map(fill, [(path, sites, fugacities(1e6, hyd, T, mw), T, top, 500 + 50 * k) for k in range(WALKS)])); print(f"{name}: sites and filled pores ({', '.join(str(len(s[0])) for s in full)} molecules) after {time.time() - t:.0f} s", file=sys.stderr, flush=True)
+    W = list(ex.map(walk, [(path, sites, f, T, s, top, BLOCKS, SETTLE, STEPS, LIST, 10_000 * (k + 1)) for k, s in enumerate([None] * WALKS + full)])); one = mw / W[0]["mass"] * 1000; print(f"{name}: walks done after {time.time() - t:.0f} s", file=sys.stderr, flush=True)
+    A = dict(empty=ladder(W[:WALKS]), filled=ladder(W[WALKS:]), all=ladder(W)); C = {k: reaches(a, c0, h / one) for k, a in A.items()}; each = [reaches(ladder([w]), c0, h / one) for w in W]; ok = None not in C.values(); gap = abs(math.log10(C["empty"] / C["filled"])) if ok else None
+    tol = dict(smd=prov.threshold("smd_error")["value_kcal_mol"] * validate.KCAL / (SI.R * T * math.log(10)), reading=math.log10(1 + err / c0), starts=gap); d = math.log10(C["all"] / c0) if ok else None; inside = ok and LOW <= C["all"] <= HIGH
+    e = [math.log10(x) for x in each if x]; K = math.exp(A["all"][0]) / (f.sum() * W[0]["mass"] / 1000)
+    return dict(structure=path, T_K=T, supercell=system(path, n).cells.tolist() if hasattr(system(path, n).cells, "tolist") else list(system(path, n).cells), one_molecule_mg_g=one, largest_measured_mg_g=2 * h, measured_half_g_L=c0, reading_error_g_L=err, simulated_half_g_L=C, simulated_half_each_walk_g_L=each, walks_standard_error_log10=float(np.std(e, ddof=1) / math.sqrt(len(e))) if len(e) > 1 else None,
+                converged=bool(ok and gap <= math.log10(APART)), log10_simulated_over_measured=d, tolerance_log10=tol, tolerance_total_log10=sum(tol.values()) if ok else None, within_tolerance=bool(inside and abs(d) <= sum(tol.values())), most_molecules_reached=len(A["all"]), largest_simulated_mg_g=loading(A["all"], 1e6 / c0) * one,
+                points=[dict(p, simulated_mg_g=loading(A["all"], p["c"] / c0) * one, from_empty=loading(A["empty"], p["c"] / c0) * one, from_filled=loading(A["filled"], p["c"] / c0) * one) for p in P], henry_mol_kg_Pa=K, ln_odds={k: a.tolist() for k, a in A.items()}, odds_at_g_L=c0, accepted=np.mean([w["accepted"] for w in W], 0).tolist(), seconds=time.time() - t)
+
+
+def henry_check(r, rec) -> dict:
+    """The first rung of the ladder is Henry's law, which stage 6 worked out from single placements."""
+    hyd = prov.load("results/hydration.json")["guests"]["HMF"]; e = np.array([g["gas_Eh"] for g in hyd]); f = fugacities(1.0, hyd, r["T_K"], guests_mw()); w = f / f.sum(); K = [c["henry_mol_kg_Pa"] for c in rec]; k = float((w * K).sum()); return dict(from_single_placements=k, error=float(math.sqrt(sum((a * c["henry_err"]) ** 2 for a, c in zip(w, rec)))), first_rung=r["henry_mol_kg_Pa"], ratio=r["henry_mol_kg_Pa"] / k)
+
+
+def main(args):
+    h = prov.hashes(CODE); hyd = prov.load("results/hydration.json")["guests"]["HMF"]; names = args or list(FRAMEWORKS); out = {}
+    with prov.exclusive("filled"), ProcessPoolExecutor(8) as ex:
+        for name in names: out[name] = isotherm(ex, name, hyd)
+    raw = {n: json.loads((prov.ROOT / f"results/{f}.json").read_text())["output"] for n, f in (("NU-1000", "validation"), ("ZIF-8", "validation_zif8"))}; rec = {"NU-1000": raw["NU-1000"]["structures"]["as_measured"]["conformers"], "ZIF-8": raw["ZIF-8"]["models"]["this work's charges"]["conformers"]}
+    for n, r in out.items(): r["henry_check"] = henry_check(r, rec[n])
+    print(json.dumps({n: {k: v for k, v in r.items() if k not in ("ln_odds", "points")} for n, r in out.items()}, indent=1))
+    if set(names) != set(FRAMEWORKS): return print("not recorded: the stage needs both frameworks")
+    prov.write_record(prov.ROOT / "results/filled_pores.json", stage="s6e_filled_pores", command="bin/run.py filled", tool="hmfscreen grand canonical transition-matrix Monte Carlo; PySCF SMD", tool_version=hashlib.sha256(b"".join(p.read_bytes() for p in SRC)).hexdigest()[:12], inputs=h, output=dict(frameworks=out, validated=all(r["within_tolerance"] and r["converged"] for r in out.values())))

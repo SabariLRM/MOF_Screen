@@ -119,7 +119,7 @@ class Screen:
 
     # ---- 3. checks
     def evidence(self):
-        self.refs = evidence.references(self.st); self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.paper = evidence.by_paper([r for i in self.of for r in self.of[i] if r["doi"]], self.facts)
+        self.refs = evidence.references(self.st); self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.paper = evidence.by_paper([r for i in self.of for r in self.of[i] if r["doi"]], self.facts); self.tested = order.measured()
 
     def compute(self, stage, ids, work, seconds, extra=()): return store.compute(self.st, stage, [(i, (self.db, i, *extra)) for i in ids], work, self.key[stage], self.workers, seconds)
 
@@ -141,7 +141,9 @@ class Screen:
     # ---- 4. properties and order of the frameworks that pass
     def made(self, i) -> tuple:
         """(made, hypothetical or unknown, evidence, DOI) from whichever source file says most."""
-        R = self.of[i]; r = next((r for w in ("made", "hypothetical") for r in R if r["made"] == w), R[0]); return r["made"], r["evidence"], r["doi"]
+        R = self.of[i]; r = next((r for w in ("made", "hypothetical") for r in R if r["made"] == w), R[0])
+        if r["made"] != "made" and (m := next((m for n in self.names.get(evidence.core(self.fact(i)), []) if (m := self.tested.get(n)) and m["doi"] and m["not_ranked_because"] != order.MODIFIED), None)): return "made", f"The framework was made and its HMF uptake measured in {m['doi']}. The file itself: {r['evidence']}", r["doi"]
+        return r["made"], r["evidence"], r["doi"]
 
     def best(self) -> dict:
         """One structure for each framework that passes: passing at both pH first, then the fewest doubts about its file."""

@@ -116,7 +116,8 @@ heavy:
   binding_only_hours: 0     # after that, only the binding estimates of the ranks that follow
   pilot_hours: 0.2
   widest_image_A: 11.0      # cells are repeated until every width reaches this, so that a molecule about 9 A long does not touch its images
-  uma_atoms: 1000           # largest cell for UMA in 24 GB of memory shared with other programs
+  uma_atoms: 1000           # largest cell tried with UMA; graphics_memory decides for the rest
+  graphics_memory: {share: 0.6, basis: "judgement_call: 0.6 of the 17.8 GiB that macOS recommends as the most for graphics on this computer, 10.7 GiB, so that the user's other programs keep theirs. Measured peaks: ZIF-8 with 153 atoms 4.3 GiB, NU-1000 with 573 atoms 6.5 GiB; a job that needs more is recorded as not possible"}
   dft_atoms: 260            # largest cell for CP2K, molecule included; the limit of the original DFT stage
   force_eV_A: 0.05
   steps: 150

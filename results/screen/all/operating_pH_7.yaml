@@ -1,0 +1,43 @@
+# B_neutralised, resolved from config/operating.yaml for this run. The original file is not changed.
+case: B_neutralised
+description: Downstream recovery after neutralisation; the levulinic acid pH lever is available, at the cost of leaving the catalytic medium.
+pH: 7.02
+pH_from: the published neutralised feed, 10.1016/j.seppur.2022.121756
+temperature_K: 298
+feed_source_doi: 10.1021/acsomega.1c01894
+concentrations_g_per_L:
+  HMF: 5.021
+  levulinic_acid: 20.251
+  formic_acid: 9.103
+  glucose: 9.854
+concentrations_mol_per_L:
+  HMF: 0.03981
+  levulinic_acid: 0.1744
+  formic_acid: 0.19778
+  glucose: 0.0547
+pKa:
+  levulinic_acid:
+    value: 4.64
+    temperature_C: 18
+    source: PubChem CID 11579, Dissociation Constants
+  formic_acid:
+    value: 3.75
+    temperature_C: 25
+    source: PubChem CID 284, Dissociation Constants (data/pubchem/formic_pka.json)
+fraction_ionised:
+  levulinic_acid: 0.99585
+  formic_acid: 0.99946
+species_mol_per_L:
+  HMF: 0.039814
+  levulinic_acid: 0.000724
+  formic_acid: 0.000106
+  glucose: 0.054697
+  levulinate: 0.173679
+  formate: 0.197678
+strong_base_needed_mol_per_L: 0.3714
+speciation_model: each acid gives up one proton; Henderson-Hasselbalch with activity coefficients of 1. HMF, an alcohol and aldehyde on a furan ring, and
+  glucose are taken as neutral at both pH values
+not_given_by_the_source:
+- ionic strength
+- salts
+- which base neutralises the feed

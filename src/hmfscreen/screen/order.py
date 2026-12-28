@@ -18,11 +18,14 @@ SCORED = ("pi", "room", "dry")                   # the three of property_screen,
 TOP = 10
 
 
+MODIFIED = "only a chemically modified form was measured"
+
+
 def measured() -> dict:
     """Framework name -> its published HMF uptake at the feed's concentration, and why it is not ranked by it where it is not."""
     out = {}
     for b in map(resolve, prov.cfg("benchmark")["frameworks"]):
-        u = literature.at_feed(b); why = b["note"] if b["role"] == "prefers_other" else b.get("caveat") if u["implausible"] else u["none_because"] if u["low"] is None else "only a chemically modified form was measured" if b.get("parent_coreid") else None
+        u = literature.at_feed(b); why = b["note"] if b["role"] == "prefers_other" else b.get("caveat") if u["implausible"] else u["none_because"] if u["low"] is None else MODIFIED if b.get("parent_coreid") else None
         out[b["name"]] = dict(name=b["name"], low_mg_g=u["low"], high_mg_g=u["high"], doi=b["doi"], conditions=b["conditions"], not_ranked_because=why, warning="From its own paper, at that paper's pH, temperature and dose; not measured in this feed and not directly comparable with other papers.")
     return out
 

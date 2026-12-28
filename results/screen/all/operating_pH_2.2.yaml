@@ -1,0 +1,43 @@
+# A_as_received, resolved from config/operating.yaml for this run. The original file is not changed.
+case: A_as_received
+description: In-situ or directly downstream of the dehydration; pH is whatever the acids make it.
+pH: 2.209
+pH_from: charge balance of the feed's two acids in water
+temperature_K: 298
+feed_source_doi: 10.1021/acsomega.1c01894
+concentrations_g_per_L:
+  HMF: 5.021
+  levulinic_acid: 20.251
+  formic_acid: 9.103
+  glucose: 9.854
+concentrations_mol_per_L:
+  HMF: 0.03981
+  levulinic_acid: 0.1744
+  formic_acid: 0.19778
+  glucose: 0.0547
+pKa:
+  levulinic_acid:
+    value: 4.64
+    temperature_C: 18
+    source: PubChem CID 11579, Dissociation Constants
+  formic_acid:
+    value: 3.75
+    temperature_C: 25
+    source: PubChem CID 284, Dissociation Constants (data/pubchem/formic_pka.json)
+fraction_ionised:
+  levulinic_acid: 0.00369
+  formic_acid: 0.02798
+species_mol_per_L:
+  HMF: 0.039814
+  levulinic_acid: 0.173759
+  formic_acid: 0.19225
+  glucose: 0.054697
+  levulinate: 0.000644
+  formate: 0.005534
+strong_base_needed_mol_per_L: 0.0
+speciation_model: each acid gives up one proton; Henderson-Hasselbalch with activity coefficients of 1. HMF, an alcohol and aldehyde on a furan ring, and
+  glucose are taken as neutral at both pH values
+not_given_by_the_source:
+- ionic strength
+- salts
+- which base neutralises the feed

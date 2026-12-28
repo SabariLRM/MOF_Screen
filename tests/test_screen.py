@@ -325,3 +325,22 @@ def test_hydrogen_free_crystals_go_through_zeo():
 
 def test_frameworks_without_room_come_last():
     R = some(20); R[4]["room"], R[4]["pi"], R[4]["dry"] = 0.0, 1e3, 1e3; o = order.put(R); assert o[-1]["id"] == "S004" and o[-1]["ranked_by"].startswith("last") and o[-1]["tier"] == 1 + max(r["tier"] for r in o[:-1])
+
+
+def test_uma_is_capped_and_running_out_of_memory_is_no_failure(monkeypatch):
+    import os
+    seen = {}
+    def fake(*a, **k): seen.update({q: os.environ.get(q) for q in ("PYTORCH_MPS_HIGH_WATERMARK_RATIO", "PYTORCH_MPS_LOW_WATERMARK_RATIO")}); raise RuntimeError("MPS backend out of memory (MPS allocated: 10 GiB)")
+    monkeypatch.setattr(heavy.ml, "uma", fake)
+    with pytest.raises(heavy.NotPossible, match="graphics memory"): heavy.uma(["C"] * 9, None, None)
+    assert seen == {"PYTORCH_MPS_HIGH_WATERMARK_RATIO": "0.6", "PYTORCH_MPS_LOW_WATERMARK_RATIO": "0.3"}
+    monkeypatch.setattr(heavy.ml, "uma", lambda *a, **k: (_ for _ in ()).throw(RuntimeError("something else")))
+    with pytest.raises(RuntimeError, match="something else"): heavy.uma([], None, None)
+
+
+def test_a_framework_whose_uptake_was_measured_was_made(screen):
+    s = screen; s.read(s.files); s.group(s.files); s.evidence(); i = next(k for k in s.of if k[0] == "S"); core = evidence.core(s.fact(i)); names, tested = s.names, s.tested
+    try:
+        s.names, s.tested = {core: ["X"]}, {"X": dict(doi="10.1/x", not_ranked_because=None)}; m = s.made(i); assert m[0] == "made" and (all(r["made"] != "made" for r in s.of[i]) <= ("10.1/x" in m[1]))
+        s.tested = {"X": dict(doi="10.1/x", not_ranked_because=order.MODIFIED)}; assert s.made(i)[0] == next((r["made"] for w in ("made", "hypothetical") for r in s.of[i] if r["made"] == w), "unknown")
+    finally: s.names, s.tested = names, tested

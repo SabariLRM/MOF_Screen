@@ -1,0 +1,21 @@
+entry,structure,overall,at,reason,pH_7,limiting_in_table_A,limiting_now_A,difference_A,largest_in_table_A,largest_now_A
+hMOF-14277,S917e71c1a8c4d3f,REVIEW,pore opening,"opening 3.16 A, 0.97 A narrower than HMF (4.14 A); closer to the limit than Zeo++'s own scatter of 0.03 A. Within the 1 A margin, which is a judgement call",REVIEW,4.75,3.1634,-1.5866,6.25,6.34064
+hMOF-19765,S9a06cb6d2333ac9,FAIL,structural validity,"6 too many neighbours (C23 has 6 neighbours, C24 has 6 neighbours, C31 has 6 neighbours)",FAIL,1.25,0.66219,-0.58781,1.75,1.95217
+hMOF-20135,S2ce8f341f0acad6,FAIL,pore opening,"opening 1.31 A, 2.82 A narrower than HMF (4.14 A); from Zeo++'s quick setting, which reads up to 0.5 A too wide, and decided with that margin",FAIL,1.75,1.02519,-0.72481,1.75,1.57104
+hMOF-23639,Sf032879a38893d4,FAIL,pore opening,"opening 3.03 A, 1.11 A narrower than HMF (4.14 A); from Zeo++'s quick setting, which reads up to 0.5 A too wide, and decided with that margin",FAIL,2.75,2.74532,-0.00468,3.75,3.75254
+hMOF-32338,S283b30d58418432,PASS,,,PASS,13.75,12.5049,-1.24511,15.25,14.756
+hMOF-5001659,Sd7da0f2859db0e2,FAIL,HMF fit,"no placement of HMF in 5,000,000 attempts: a failure to find one within the search budget, not a proof that none exists",FAIL,3.25,3.73315,0.48315,4.25,4.03268
+hMOF-5002412,Sb0a5c85a0a8179b,FAIL,HMF fit,"no placement of HMF in 5,000,000 attempts: a failure to find one within the search budget, not a proof that none exists",FAIL,3.25,3.33895,0.08895,4.25,4.5027
+hMOF-5004142,S931214496b52555,PASS,,,PASS,5.25,5.60774,0.35774,6.75,6.24564
+hMOF-5004963,Sa25a6bbc1f480ff,REVIEW,pore opening,"opening 3.94 A, 0.19 A narrower than HMF (4.14 A). Within the 1 A margin, which is a judgement call",REVIEW,3.75,3.94181,0.19181,6.25,5.63854
+hMOF-5014616,S138f4f1a17d156f,PASS,,,PASS,7.25,4.97962,-2.27038,8.25,8.46906
+hMOF-5029893,S939c34d2a431c18,FAIL,structural validity,"3 too many neighbours (C412 has 5 neighbours, C413 has 5 neighbours, C414 has 5 neighbours)",FAIL,6.75,6.79411,0.04411,9.25,9.26332
+hMOF-5047636,S4f4ff26a44dea22,PASS,,,PASS,6.25,4.63407,-1.61593,7.25,7.12681
+hMOF-5050336,S70c0bc49b601212,PASS,,,PASS,11.75,10.2898,-1.4602,13.25,12.9899
+hMOF-5053197,S424309cc499cc68,PASS,,,PASS,8.25,6.30099,-1.94901,9.25,9.18961
+hMOF-5055251,Sa4a00aa610093e5,REVIEW,pore opening,"opening 3.94 A, 0.20 A narrower than HMF (4.14 A); from Zeo++'s quick setting, which reads up to 0.5 A too wide, and decided with that margin. Within the 1 A margin, which is a judgement call",REVIEW,3.75,3.83092,0.08092,5.75,4.75859
+hMOF-5067896,S0461f47e669bc1d,REVIEW,pore opening,"opening 3.81 A, 0.33 A narrower than HMF (4.14 A); from Zeo++'s quick setting, which reads up to 0.5 A too wide, and decided with that margin. Within the 1 A margin, which is a judgement call",REVIEW,2.25,3.59187,1.34187,5.75,5.43666
+hMOF-5078005,S4e6e5a55fcc5f70,FAIL,structural validity,"8 too many neighbours (H71 has 2 atoms within 1.20 A, H79 has 2 atoms within 1.20 A, H89 has 2 atoms within 1.20 A)",FAIL,13.75,9.55515,-4.19485,15.25,15.3888
+hMOF-5081275,Sc03260df2344b60,FAIL,structural validity,"6 too many neighbours (H202 has 2 atoms within 1.20 A, H211 has 2 atoms within 1.20 A, H204 has 2 atoms within 1.20 A)",FAIL,21.25,17.1349,-4.11513,23.75,23.8034
+hMOF-6003156,S99aa5516ef17e70,REVIEW,pore opening,"opening 4.07 A, 0.06 A narrower than HMF (4.14 A); from Zeo++'s quick setting, which reads up to 0.5 A too wide, and decided with that margin. Within the 1 A margin, which is a judgement call",REVIEW,2.75,4.0721,1.3221,4.75,4.85198
+hMOF-8056,S9647b0d8acb3e86,PASS,,,PASS,14.25,13.3246,-0.92543,15.25,15.0177

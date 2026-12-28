@@ -1,0 +1,124 @@
+{
+ "HMF": {
+  "pubchem_cid": 237332,
+  "smiles_of_the_brief": "O=Cc1ccc(CO)o1",
+  "iupac_name": "5-(hydroxymethyl)furan-2-carbaldehyde",
+  "formula": "C6H6O3",
+  "inchikey_pubchem": "NOEGNKMFWQHSLB-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_3d_record": "NOEGNKMFWQHSLB-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_smiles": "NOEGNKMFWQHSLB-UHFFFAOYSA-N",
+  "verified": true,
+  "shapes_used": [
+   "results/guests.json, shape 1",
+   "results/guests.json, shape 2",
+   "results/guests.json, shape 3",
+   "results/target.json, conformer 1",
+   "results/target.json, conformer 2",
+   "results/target.json, conformer 3",
+   "results/target.json, conformer 4",
+   "results/target.json, conformer 5"
+  ],
+  "shapes_that_are_another_molecule": [],
+  "source": "https://pubchem.ncbi.nlm.nih.gov/compound/237332",
+  "record": "data/pubchem/3d/CID_237332.json",
+  "record_sha256": "5edc424797e8af88c1b6c938083ab51f48a27568d51024835bb7db0349f577b1",
+  "conformers": {
+   "count": 6,
+   "first": "PubChem's 3D structure, unchanged",
+   "method": "RDKit 2026.09.3: ETKDGv3, 60 embeddings, seed 20261228, MMFF94; one kept of any two closer than 0.3 A (heavy atoms)",
+   "mmff94_kcal_mol": [
+    0.97,
+    0.0,
+    1.86,
+    3.07,
+    3.07,
+    5.1
+   ]
+  },
+  "narrowest_width_of_pubchem_structure_A": 4.6324,
+  "rmsd_of_used_shapes_to_pubchem_A": [
+   0.133,
+   0.1,
+   0.504,
+   0.586,
+   0.658
+  ]
+ },
+ "levulinic_acid": {
+  "pubchem_cid": 11579,
+  "smiles_of_the_brief": "CC(=O)CCC(=O)O",
+  "iupac_name": "4-oxopentanoic acid",
+  "formula": "C5H8O3",
+  "inchikey_pubchem": "JOOXCMJARBKPKM-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_3d_record": "JOOXCMJARBKPKM-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_smiles": "JOOXCMJARBKPKM-UHFFFAOYSA-N",
+  "verified": true,
+  "shapes_used": [
+   "results/guests.json, shape 1",
+   "results/guests.json, shape 2",
+   "results/guests.json, shape 3"
+  ],
+  "shapes_that_are_another_molecule": [],
+  "source": "https://pubchem.ncbi.nlm.nih.gov/compound/11579",
+  "record": "data/pubchem/3d/CID_11579.json",
+  "record_sha256": "e318e5fb2bd99d920ba21be02da6e7c72250eb589a04c1f785a26d882b870b55",
+  "conformers": {
+   "count": 5,
+   "first": "PubChem's 3D structure, unchanged",
+   "method": "RDKit 2026.09.3: ETKDGv3, 60 embeddings, seed 20261228, MMFF94; one kept of any two closer than 0.3 A (heavy atoms)",
+   "mmff94_kcal_mol": [
+    2.62,
+    0.0,
+    0.0,
+    3.46,
+    3.46
+   ]
+  }
+ },
+ "formic_acid": {
+  "pubchem_cid": 284,
+  "smiles_of_the_brief": "OC=O",
+  "iupac_name": "formic acid",
+  "formula": "CH2O2",
+  "inchikey_pubchem": "BDAGIHXWWSANSR-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_3d_record": "BDAGIHXWWSANSR-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_smiles": "BDAGIHXWWSANSR-UHFFFAOYSA-N",
+  "verified": true,
+  "shapes_used": [],
+  "shapes_that_are_another_molecule": [],
+  "source": "https://pubchem.ncbi.nlm.nih.gov/compound/284",
+  "record": "data/pubchem/3d/CID_284.json",
+  "record_sha256": "a7f974006476a22a80331bd18b32432cd96c1c00b1f5dbd207bb7eb8641c9793",
+  "conformers": {
+   "count": 1,
+   "first": "PubChem's 3D structure, unchanged",
+   "method": "one shape",
+   "mmff94_kcal_mol": [
+    0.0
+   ]
+  }
+ },
+ "water": {
+  "pubchem_cid": 962,
+  "smiles_of_the_brief": "O",
+  "iupac_name": "oxidane",
+  "formula": "H2O",
+  "inchikey_pubchem": "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_3d_record": "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+  "inchikey_rdkit_from_smiles": "XLYOFNOQVPJJNP-UHFFFAOYSA-N",
+  "verified": true,
+  "shapes_used": [],
+  "shapes_that_are_another_molecule": [],
+  "source": "https://pubchem.ncbi.nlm.nih.gov/compound/962",
+  "record": "data/pubchem/3d/CID_962.json",
+  "record_sha256": "dbf27360f038ab06716c1681ee2496c94fdfb7ee3237c14955221fca3f6e881d",
+  "conformers": {
+   "count": 1,
+   "first": "PubChem's 3D structure, unchanged",
+   "method": "one shape",
+   "mmff94_kcal_mol": [
+    0.0
+   ]
+  }
+ }
+}

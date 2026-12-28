@@ -128,6 +128,22 @@ corrections:
     was: "Thiocyanate, dicyanamide and similar anions counted as neutral, and sulfur on a carbon taken as neutral or charged from its bonds alone"
     now: "The screen command for all datasets counts these anions as charged, and leaves the charge undetermined where sulfur's cannot be read from the bonds."
     effect: "Two entries rejected here have formulas that balance: 2016[Co][sql]2[ASR]2 and 2014[Co][nan]2[ASR]2. The original screen was left as it was, and every entry that the two judge differently is listed with its reason in results/screen/all/validation/core2024_differences.csv."
+  - what: Open metal sites counted by the original pipeline
+    was: "166 of 806 frameworks have a metal with a free place that HMF can reach"
+    now: "175 of 806. The first search tried only 120 directions around each metal and missed 846 of 2,875 open metals (in HKUST-1 it found 7 of 12). A fine search finds 17 more frameworks and drops 8."
+    effect: "No verdict, tier or place depends on this count, so the original records were left as they are. The new screen of the supplied files uses the fine search."
+  - what: Water stability of about a dozen frameworks
+    was: Stability unknown, although the abstract of their own paper says that they survive in water or acid
+    now: "Twelve papers were added to the stability evidence, each with its DOI and conditions. They had been missed in the first reading of the abstracts."
+    effect: "Their frameworks change from unknown to supported at the pH that was tested. None had been rejected."
+  - what: Polymorphs counted as one framework by the new screen
+    was: "The pilot and the first pass over the supplied files gave two frameworks the same identity when they have the same bonds but another net, such as NU-1000 and NU-901 or the two zinc ethylimidazolates MAF-5 and MAF-6"
+    now: "The way in which metals and linkers close into a net is worked out from the file and is part of the identity. In the 694 pairs of CoRE entries with the same bonds and a named topology it agrees with the database every time."
+    effect: "The original pipeline was not affected, because it used the database's topology names. Pore sizes, fits and properties were computed for each structure and stay valid. Which evidence a structure inherits and which rows the ranking has were worked out again."
+  - what: Isotherms simulated with filled pores
+    was: "In NU-1000 walks started from an empty and from a full pore drifted by 2 to 4 units of ln odds, more than the difference the test looks for"
+    now: "Seven hotter copies of the pore, up to 700 K, walk beside each one and swap states with it. The two starts then agree within 0.4 units in the window that was tried."
+    effect: "Only the sampling changed. The limits of the test were written down before the first run and were not touched."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

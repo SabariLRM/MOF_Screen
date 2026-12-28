@@ -11,6 +11,8 @@ out from every attempted insertion and removal (transition-matrix Monte Carlo, 1
 One walk over all numbers did not converge either (first run, 29 December: no answer). Each walk therefore covers four numbers, the size
 of a full cage of ZIF-8, and each insertion or removal weighs 30 placements at once. Every window is walked twice, from an empty pore filled up
 to it and from a full pore emptied down to it. If the two halves disagree, the runs have not converged.
+In NU-1000 even such walks drifted: at 25 C a tight arrangement of HMF stays for longer than a run lasts. So seven hotter copies of the pore, up to 700 K,
+walk beside each one and swap states with it (parallel tempering). Only the walk at the experiment's temperature is counted.
 """
 from __future__ import annotations
 import ctypes, functools, hashlib, json, math, os, re, subprocess, sys, tempfile, time

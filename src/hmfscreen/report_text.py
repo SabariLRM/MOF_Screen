@@ -250,7 +250,7 @@ The slope describes an empty pore. The measured points belong to pores that alre
 
 {md(['Framework', 'Half uptake, mg/g', 'Measured at, g/L', 'Simulated at, g/L', 'From empty / full pore', 'HMF binds', 'Allowed factor', 'Largest uptake measured / simulated, mg/g', 'Passes'], rows)}
 
-{end} The simulation code was checked against RASPA2 with formic acid in ZIF-8: {so(all(abs(c['relative_difference']) < 0.05 and c['sigma_apart'] < 2 for c in C), ' and '.join(f"{c['kernel_molecules_per_cell']:.2f} against {c['raspa_mean']:.2f}" for c in C) + ' molecules per cell')} at 700 K, where both programs settle. The first run of this test, on 29 December, gave no answer, because its walks got stuck on completed cages. The sampling was improved and the limits were left alone."""
+{end} The simulation code was checked against RASPA2 with formic acid in ZIF-8: {so(all(abs(c['relative_difference']) < 0.05 and c['sigma_apart'] < 2 for c in C), ' and '.join(f"{c['kernel_molecules_per_cell']:.2f} against {c['raspa_mean']:.2f}" for c in C) + ' molecules per cell')} at 700 K, where both programs settle. The first run of this test, on 29 December, gave no answer, because its walks got stuck on completed cages. The sampling was improved, last by letting hotter copies of the pore, up to 700 K, swap states with each walk. The limits were left alone."""
 
 
 def dft_words(d) -> str:

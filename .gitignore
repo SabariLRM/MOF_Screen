@@ -10,3 +10,6 @@ __pycache__/
 # Held only while a stage runs
 results/.expensive.lock
 .DS_Store
+
+# Supplied datasets (5 GB, 250,000 files, some under CSD or non-commercial licences): listed with hashes in the screen manifest instead
+/dataset/

@@ -1,0 +1,269 @@
+{
+ "stage": "s6c_ml_isotherms",
+ "command": "bin/run.py ml isotherms",
+ "tool": "UMA uma-s-1p2p1, task odac, on the hmfscreen sampler; PySCF SMD",
+ "tool_version": "fairchem-core 2.27.0; weights b2673b85037b",
+ "inputs": {
+  "config/uma.yaml": "dbe6ecd341792e6f9426f3876398c9185909b962b804fea722412d88631306ef",
+  "bin/uma_run.py": "23fa383346453fb42b427586313e2855a9ced4d5c24ec4dfcbed491f81f066e5",
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "src/hmfscreen/ml.py": "b61d42f2f9f355791840513b575e9fa8bcfd8fe4f48d8ac9d9a6316ccc7131ae",
+  "src/hmfscreen/sampling.py": "1d2fccbe9d1a48b56d771e16af37fc33b8a16619db4ca1a3d64cfcea69ee97de",
+  "src/hmfscreen/sampling.c": "0ed12d798e9127e8802c5226b8d1eb48eb06578cf97ef3217036a1726ff508dc",
+  "src/hmfscreen/widom.py": "70b7dc207cd59c5f154e05e642b1cb3c8ea3ac9376bacebe0e5a4a57b981ac6a",
+  "src/hmfscreen/widom.c": "fbc00b18bc3c3349fcd3ef8fc65a43f3f720e5cc81f3d076abfe738865af7561",
+  "src/hmfscreen/validate.py": "340011486c2ad8fce71c0633b08e2fe0ff566ca6f0f27824dc10ada4d36e4a74",
+  "results/hydration.json": "8f183d24a5f096fe3dc07d70bf07a0cc7509db14b173ffdce3b450a815d72a85",
+  "results/validation.json": "2bbaf4ccc70de1bf6382f3786e4e82ea06e880ec1aee56900d4a0556e9a26267",
+  "results/validation_zif8.json": "641169d519ec8f9af98c678feed295d07d308f0ae55933acca3d3f691a1b40e2",
+  "config/thresholds.yaml#smd_error": "47ff548e12bdfb4197323e06ae38dc7af91f7cef51c68998c824a41194aa40c3",
+  "config/stages.yaml#s6c_ml_isotherms": "147c435a33690ed3c5240a12bb891dbb7f2809519b7cf9229e947184f430296e"
+ },
+ "output": {
+  "frameworks": {
+   "ZIF-8": {
+    "path": "data/coremof2024/SI/CR/ASR/2015[Zn][sod]3[ASR]1.cif",
+    "atoms": 153,
+    "T_K": 298,
+    "experiment_L_kg": 154.845,
+    "experiment_err": 234.03692858856633,
+    "conformers": [
+     {
+      "henry_mol_kg_Pa": 0.2251123832047234,
+      "henry_err": 0.014956194506874165,
+      "energies": 400,
+      "effective_samples": 74.44887145104654,
+      "u_ads_kJ_mol": -50.5879782248215,
+      "lowest_kJ_mol": -63.25473682586744,
+      "classical": {
+       "henry_mol_kg_Pa": 0.6859311029186504,
+       "henry_err": 0.00582236778598833,
+       "lowest_kJ_mol": -64.58152823705392
+      },
+      "uma_minus_classical_kJ_mol": {
+       "mean": 4.369839780527519,
+       "sd": 3.587075063130285,
+       "correlation": 0.9389931065665008
+      },
+      "zero_minus_separate_runs_kJ_mol": -14.319864780438365
+     },
+     {
+      "henry_mol_kg_Pa": 0.19860229964861706,
+      "henry_err": 0.013948142303891697,
+      "energies": 400,
+      "effective_samples": 82.92064587831213,
+      "u_ads_kJ_mol": -49.92907697605701,
+      "lowest_kJ_mol": -58.77858212846331,
+      "classical": {
+       "henry_mol_kg_Pa": 0.6576065323827653,
+       "henry_err": 0.007802037469786918,
+       "lowest_kJ_mol": -62.23319368652348
+      },
+      "uma_minus_classical_kJ_mol": {
+       "mean": 4.635029058649404,
+       "sd": 3.174998214035306,
+       "correlation": 0.9461308908684071
+      },
+      "zero_minus_separate_runs_kJ_mol": -14.922724156684126
+     },
+     {
+      "henry_mol_kg_Pa": 0.8092263040004885,
+      "henry_err": 0.29571110543180895,
+      "energies": 400,
+      "effective_samples": 11.952214173025878,
+      "u_ads_kJ_mol": -55.52396556058148,
+      "lowest_kJ_mol": -61.706375416048104,
+      "classical": {
+       "henry_mol_kg_Pa": 0.8833383206044452,
+       "henry_err": 0.014435520867811883,
+       "lowest_kJ_mol": -64.87648188952524
+      },
+      "uma_minus_classical_kJ_mol": {
+       "mean": 3.3988097596569933,
+       "sd": 4.157565124487377,
+       "correlation": 0.9208549425473245
+      },
+      "zero_minus_separate_runs_kJ_mol": -14.218824697236414
+     }
+    ],
+    "converged": false,
+    "model_L_kg": 0.037102336980677664,
+    "log10_model_over_experiment": -3.620495920828457,
+    "tolerance_log10": {
+     "smd": 0.7333740489545988,
+     "sampling": 0.08633497391779436,
+     "experiment": 0.6564044473350754
+    },
+    "tolerance_total_log10": 1.4761134702074685,
+    "within_tolerance": false,
+    "omission_test": {
+     "without_desolvation_L_kg": 865574.6188938338,
+     "factor": 23329382.710976183,
+     "expected_between": [
+      15233413.057854904,
+      39298630.44835923
+     ]
+    },
+    "with_separate_runs_as_zero": {
+     "model_L_kg": 12.1068412083692,
+     "log10_model_over_experiment": -1.1068663400924512,
+     "within_tolerance": true
+    },
+    "beyond_reach": [
+     {
+      "conformer": 0,
+      "uma_kJ_mol": -66.53135907552496,
+      "lowest_sampled_kJ_mol": -63.25473682586744,
+      "classical_there_kJ_mol": -65.93984710410882,
+      "classical_lowest_sampled_kJ_mol": -64.58152823705392,
+      "largest_force_eV_A": 0.040955036878585815,
+      "steps": 49
+     },
+     {
+      "conformer": 1,
+      "uma_kJ_mol": -61.136317202297505,
+      "lowest_sampled_kJ_mol": -58.77858212846331,
+      "classical_there_kJ_mol": -55.87230012399243,
+      "classical_lowest_sampled_kJ_mol": -62.23319368652348,
+      "largest_force_eV_A": 0.046069517731666565,
+      "steps": 40
+     },
+     {
+      "conformer": 2,
+      "uma_kJ_mol": -71.09916731445992,
+      "lowest_sampled_kJ_mol": -61.706375416048104,
+      "classical_there_kJ_mol": -73.45056825637957,
+      "classical_lowest_sampled_kJ_mol": -64.87648188952524,
+      "largest_force_eV_A": 0.08487618714570999,
+      "steps": 60
+     }
+    ]
+   },
+   "NU-1000": {
+    "path": "data/benchmark_cif/NU-1000_as_measured.cif",
+    "atoms": 573,
+    "T_K": 297,
+    "experiment_L_kg": 228.37205614146382,
+    "experiment_err": 30.583126502237473,
+    "conformers": [
+     {
+      "henry_mol_kg_Pa": 285.58562705146414,
+      "henry_err": 162.92770119394672,
+      "energies": 300,
+      "effective_samples": 2.979346216067048,
+      "u_ads_kJ_mol": -82.54846277309511,
+      "lowest_kJ_mol": -90.28820357646327,
+      "classical": {
+       "henry_mol_kg_Pa": 449.6528150607889,
+       "henry_err": 8.491704076136127,
+       "lowest_kJ_mol": -91.93041430946914
+      },
+      "uma_minus_classical_kJ_mol": {
+       "mean": 9.02974579364173,
+       "sd": 5.868789696277931,
+       "correlation": 0.9616518939693502
+      },
+      "zero_minus_separate_runs_kJ_mol": 13.900640011648647
+     },
+     {
+      "henry_mol_kg_Pa": 35.66406119236661,
+      "henry_err": 12.810753977234121,
+      "energies": 300,
+      "effective_samples": 8.494284145463059,
+      "u_ads_kJ_mol": -76.52283771579654,
+      "lowest_kJ_mol": -84.9454768585274,
+      "classical": {
+       "henry_mol_kg_Pa": 766.5535465976058,
+       "henry_err": 7.2601182406913916,
+       "lowest_kJ_mol": -92.48968200066902
+      },
+      "uma_minus_classical_kJ_mol": {
+       "mean": 10.586452477549216,
+       "sd": 6.061380418087829,
+       "correlation": 0.9686864901997452
+      },
+      "zero_minus_separate_runs_kJ_mol": 13.610944405081682
+     },
+     {
+      "henry_mol_kg_Pa": 603115.1574791041,
+      "henry_err": 125530.31599508761,
+      "energies": 300,
+      "effective_samples": 24.89426407957874,
+      "u_ads_kJ_mol": -111.70020342546205,
+      "lowest_kJ_mol": -117.01968941878295,
+      "classical": {
+       "henry_mol_kg_Pa": 145431.6565727703,
+       "henry_err": 4401.343959371642,
+       "lowest_kJ_mol": -112.57786125527436
+      },
+      "uma_minus_classical_kJ_mol": {
+       "mean": 3.333170581912165,
+       "sd": 6.263288041722157,
+       "correlation": 0.9835232558047728
+      },
+      "zero_minus_separate_runs_kJ_mol": 13.708766886265948
+     }
+    ],
+    "converged": false,
+    "model_L_kg": 13327.146053545728,
+    "log10_model_over_experiment": 1.7660941951540274,
+    "tolerance_log10": {
+     "smd": 0.7358433218467019,
+     "sampling": 0.08228492279023213,
+     "experiment": 0.05815984365023766
+    },
+    "tolerance_total_log10": 0.8762880882871716,
+    "within_tolerance": false,
+    "omission_test": {
+     "without_desolvation_L_kg": 329038329879.4697,
+     "factor": 24689331.726197153,
+     "expected_between": [
+      16105778.449838856,
+      41681919.43840049
+     ]
+    },
+    "with_separate_runs_as_zero": {
+     "model_L_kg": 51.72793321428974,
+     "log10_model_over_experiment": -0.6449178355172506,
+     "within_tolerance": true
+    },
+    "beyond_reach": [
+     {
+      "conformer": 0,
+      "uma_kJ_mol": -101.51314282172825,
+      "lowest_sampled_kJ_mol": -90.28820357646327,
+      "classical_there_kJ_mol": -16.90425775490968,
+      "classical_lowest_sampled_kJ_mol": -91.93041430946914,
+      "largest_force_eV_A": 0.08748610317707062,
+      "steps": 60
+     },
+     {
+      "conformer": 1,
+      "uma_kJ_mol": -96.77824405941647,
+      "lowest_sampled_kJ_mol": -84.9454768585274,
+      "classical_there_kJ_mol": -76.4758446484377,
+      "classical_lowest_sampled_kJ_mol": -92.48968200066902,
+      "largest_force_eV_A": 0.03352288901805878,
+      "steps": 53
+     },
+     {
+      "conformer": 2,
+      "uma_kJ_mol": -131.30095117533347,
+      "lowest_sampled_kJ_mol": -117.01968941878295,
+      "classical_there_kJ_mol": -119.00715038495605,
+      "classical_lowest_sampled_kJ_mol": -112.57786125527436,
+      "largest_force_eV_A": 0.043549180030822754,
+      "steps": 42
+     }
+    ]
+   }
+  },
+  "validated": false,
+  "raw": {
+   "path": "results/raw/ml/isotherms.json.gz",
+   "sha256": "28464b2edc299912f09054a16d6ca1c8c6d181f9612aaa32d17568eb74f0bb3f"
+  }
+ },
+ "falsified_if": "The aqueous slope worked out from UMA's energies lies outside stage 6's tolerance for NU-1000 or for ZIF-8, or either average is not converged. The tolerance, the hydration energies and the rule that both isotherms must be met are the classical model's, unchanged.",
+ "written_at": "2026-12-28T15:40:07+00:00"
+}

@@ -1,0 +1,13 @@
+# Working scripts
+
+Not part of the pipeline. They were kept outside the project while the work below was going on, and are saved here so that nothing is lost. Paths inside them point to the machine they ran on.
+
+| File | What it is for |
+| --- | --- |
+| `cp2k.sh` | Runs the 26 CP2K energies one at a time, then compares UMA with them |
+| `cp2k_progress.log` | Its progress when this was committed |
+| `cp2k_checks.py` | Checks each finished energy; `repeat <job>` runs one again to compare time and energy |
+| `after_cp2k.py` | Edits that wait for the CP2K comparison to end, because they touch files its records are hashed against |
+| `filled_pores/` | Trials and checks of the filled-pore simulation (`src/hmfscreen/gcmc.py`) |
+| `dry2.py`, `account.py`, `lint2.py` | Build the report from stand-in values, count every database entry, look for unused names |
+| `final.sh` | Runs every stage again from scratch |

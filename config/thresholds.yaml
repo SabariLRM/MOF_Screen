@@ -1,0 +1,74 @@
+hmf_thickness:
+  kind: from_structure
+  justification: Smallest van der Waals width of the HMF conformer over all orientations. A rigid pore whose limiting diameter is below it cannot pass HMF in any orientation. Value is read from results/target.json.
+hmf_min_projection_circle:
+  kind: from_structure
+  justification: Diameter of the smallest circle enclosing the minimum-area van der Waals projection of HMF. A rigid pore at least this wide passes HMF without contact. Value is read from results/target.json.
+bondi_radii:
+  kind: physical_boundary
+  justification: Van der Waals radii, Bondi 1964, DOI 10.1021/j100785a001; elements Bondi did not list use Alvarez 2013, DOI 10.1039/c3dt50599e, as tabulated in RDKit's periodic table.
+furan_planarity:
+  kind: from_structure
+  justification: Largest root-mean-square out-of-plane displacement of a ring atom at 298 K, from the GFN2-xTB vibrations of HMF itself with the ring's rigid tilt removed. Value is read from results/target.json.
+pi_stack_max_centroid:
+  kind: physical_boundary
+  value_A: 3.8
+  justification: Janiak 2000, DOI 10.1039/b003010o - centroid-centroid distances up to 3.8 A with a ring-normal/centroid-vector angle of about 20 degrees for the usual offset stack.
+stability_evidence:
+  kind: physical_boundary
+  justification: No numerical cutoff. The call is a published observation of the framework, or of its metal-linker class, at a stated pH.
+bond_tolerance:
+  kind: model_boundary
+  value_A: 0.4
+  justification: The Cambridge Structural Database bonding rule - two atoms are bonded when closer than the sum of covalent radii plus 0.4 A. Radii are Cordero 2008, DOI 10.1039/b801115j, as tabulated in ASE.
+contact_overlap:
+  kind: physical_boundary
+  value_A: 0.0
+  justification: HMF may come no closer to the framework than the sum of the two atoms' Bondi radii. This is strict on purpose - a contact found this way fits without strain, but a contact that is missed may still exist.
+contact_overlap_soft:
+  kind: model_boundary
+  value_A: 0.4
+  justification: The overlap from which a contact without a hydrogen bond counts as a serious clash in protein structures (Word 1999, DOI 10.1006/jmbi.1998.2400, abstract from PubMed). A second pass allows overlaps up to it, to show how much the contact counts owe to the strict rule. Added after UMA's relaxed structure of HMF in UiO-66 showed a hydrogen bond that the strict rule misses. The strict counts still form the tiers.
+hbond_scan_start:
+  kind: model_boundary
+  value_A: 1.6
+  justification: Where the H...acceptor distance scan starts. It bounds the shortest distance that can be reported and cannot turn a hit into a miss, because every longer distance up to the Bondi contact is also tried.
+hbond_tilt:
+  kind: model_boundary
+  value_deg: 30
+  justification: One ring of six approach directions tilted off the ideal axis, added so that a contact is not missed because the straight approach is blocked. Sensitivity is reported by bin/run.py channels sensitivity.
+donor_exempt_radius:
+  kind: physical_boundary
+  value_A: 1.3
+  justification: Atoms within this distance of a donor hydrogen are its own heavy atom (O-H 0.96, N-H 1.01 A). They lie inside van der Waals range of any hydrogen-bonded partner by construction, so they are not tested as clashes.
+amine_exempt_radius:
+  kind: physical_boundary
+  value_A: 1.6
+  justification: Atoms within this distance of an amine nitrogen are the atoms bonded to it (C-N 1.47, N-H 1.01 A), exempt for the same reason.
+insertion_centre_distance:
+  kind: model_boundary
+  value_A: 1.7
+  justification: A speed filter for random insertions. HMF's centre lies inside its ring, whose carbon atoms have a 1.70 A Bondi radius, so a framework atom nearer than this overlaps the ring.
+probe_radius:
+  kind: physical_boundary
+  value_A: 1.4
+  justification: Radius of a water molecule, the conventional probe for solvent-accessible surface. The method is Lee and Richards 1971, DOI 10.1016/0022-2836(71)90324-X; the value 1.4 A was confirmed only in later descriptions of it, not in the paper itself. It enters only the buried-surface figure, which ranks nothing.
+smd_error:
+  kind: model_boundary
+  value_kcal_mol: 1.0
+  justification: Upper end of SMD's published mean unsigned error for neutral solutes, 0.6-1.0 kcal/mol, for a set of methods that includes M05-2X/6-31G* (Marenich 2009, DOI 10.1021/jp810292n, abstract).
+raspa_cutoff:
+  kind: model_boundary
+  value_A: 12.0
+  justification: Lennard-Jones truncation and real-space Ewald cutoff, without tail corrections. The change on extending it to 14 A is reported with the validation.
+mofchecker_flags:
+  kind: physical_boundary
+  justification: Overlapping atoms, carbon or nitrogen or hydrogen with more bonds than their valence allows, and carbon or nitrogen missing a neighbour are not possible in a complete structure. High charge is annotated only, because the check misreads Zr6 clusters.
+hmf_liquid_density:
+  kind: physical_boundary
+  value_g_cm3: 1.2062
+  justification: Density of HMF at 25 C, CRC Handbook of Chemistry and Physics, 91st ed., p. 3-294, through PubChem CID 237332 (data/pubchem/hmf_density.json). Converts pore volume to the most HMF it could hold as liquid.
+ml_energy_error:
+  kind: model_boundary
+  value_kJ_mol: 5.7
+  justification: RT ln 10 at 298 K. An energy error of this size changes a selectivity or a Henry coefficient tenfold, and the published HMF/levulinic acid factors on MOFs span only about 0.02 to 4. Fixed before UMA was run. For comparison, the mean error published for the previous small UMA on its own MOF test set is 0.110 eV, 10.6 kJ/mol (arXiv 2508.03162, Table 1).

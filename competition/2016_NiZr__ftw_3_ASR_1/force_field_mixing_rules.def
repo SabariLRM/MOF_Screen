@@ -1,0 +1,54 @@
+# general rule for shifted vs truncated
+truncated
+# general rule tailcorrections
+no
+# number of defined interactions
+45
+# type interaction
+C_ lennard-jones 47.85620 3.47299
+H_ lennard-jones 7.64893 2.84642
+N_ lennard-jones 38.94920 3.26256
+Ni_ lennard-jones 7.54829 2.52481
+O_ lennard-jones 48.15810 3.03315
+Zr_ lennard-jones 34.72210 2.78317
+G0 lennard-jones 43.27688 3.39967
+G1 lennard-jones 43.27688 3.39967
+G2 lennard-jones 85.54733 3.00001
+G3 lennard-jones 43.27688 3.39967
+G4 lennard-jones 43.27688 3.39967
+G5 lennard-jones 43.27688 3.39967
+G6 lennard-jones 105.67611 2.95992
+G7 lennard-jones 55.05222 3.39967
+G8 lennard-jones 105.87740 3.06647
+G9 lennard-jones 7.54829 2.59964
+G10 lennard-jones 7.54829 2.59964
+G11 lennard-jones 7.54829 2.51055
+G12 lennard-jones 7.90055 2.47135
+G13 lennard-jones 7.90055 2.47135
+G14 none
+M0 lennard-jones 55.05222 3.39967
+M1 lennard-jones 43.27688 3.39967
+M2 lennard-jones 105.67611 2.95992
+M3 lennard-jones 55.05222 3.39967
+M4 lennard-jones 55.05222 3.39967
+M5 lennard-jones 43.27688 3.39967
+M6 lennard-jones 105.67611 2.95992
+M7 lennard-jones 105.87740 3.06647
+M8 lennard-jones 7.90055 2.64953
+M9 lennard-jones 7.90055 2.64953
+M10 lennard-jones 7.90055 2.64953
+M11 lennard-jones 7.90055 2.64953
+M12 lennard-jones 7.90055 2.64953
+M13 lennard-jones 7.90055 2.64953
+M14 lennard-jones 7.90055 2.64953
+M15 none
+N0 lennard-jones 43.27688 3.39967
+N1 lennard-jones 105.67611 2.95992
+N2 lennard-jones 105.87740 3.06647
+N3 lennard-jones 7.54829 2.42146
+N4 none
+P0 lennard-jones 78.14999 3.16572
+P1 none
+P2 none
+# general mixing rule for Lennard-Jones
+Lorentz-Berthelot

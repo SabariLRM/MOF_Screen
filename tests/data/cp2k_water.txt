@@ -1,0 +1,9 @@
+ CP2K| version string:                                       CP2K version 2026.1
+ GLOBAL| Run type                                                         ENERGY
+ GLOBAL| Total number of message passing processes                             1
+ GLOBAL| Number of threads for this process                                    2
+  *** SCF run converged in    19 steps ***
+  Dispersion energy:                                           -0.00036390441154
+ MO| Band gap:            0.393934 a.u.         10.719485 eV
+ ENERGY| Total FORCE_EVAL ( QS ) energy [hartree]            -17.219847232435402
+  **** **** ******  **  PROGRAM ENDED AT                 2026-12-28 20:37:06.841

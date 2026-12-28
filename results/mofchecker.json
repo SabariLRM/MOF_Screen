@@ -1,0 +1,5945 @@
+{
+ "stage": "s1b_mofchecker",
+ "command": "bin/run.py mofcheck",
+ "tool": "MOFChecker",
+ "tool_version": "0.9.6",
+ "inputs": {
+  "results/sanity.json": "795deca42e0bf43da9a9d913e932507fe287cf1bd02467f750da1c0c524579f7",
+  "results/geometry.json": "37da3d99ca6edb012ed9be7363a12be6179a5005e466a3cf9ea4f74f5d7e5d70",
+  "bin/mofchecker_run.py": "6fff082863a329d31a033efdf6d90ffc24d1282ef710575a30fc9271729662b8",
+  "config/thresholds.yaml#mofchecker_flags": "cb6a40694206835d40f1d196d8258225a134a094591363d8839514a422717cec"
+ },
+ "output": {
+  "summary": {
+   "pass": 805,
+   "fail": 1,
+   "not_processed": 0
+  },
+  "reasons": {
+   "has_atomic_overlaps": 0,
+   "has_overcoordinated_c": 0,
+   "has_overcoordinated_n": 0,
+   "has_overcoordinated_h": 0,
+   "has_undercoordinated_c": 1,
+   "has_undercoordinated_n": 0
+  },
+  "frameworks": {
+   "2016[Zr][buh]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Hf][hcp]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[In][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][zst]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][sxb]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Cu][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zr][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[CuSc][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][nan]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Eu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[CrMn][noa]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Ga][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Ni][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zn][nan]3[ASR]12": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Sm][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[In][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Mg][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Zr][hcp]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[La][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Cd][nan]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[GaCu][agw]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Cu][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cd][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[CuTi][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zn][nan]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][nan]2[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][pcu]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cd][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Ni][fcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Ga][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[CuSi][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][fit]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][nan]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zn][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Fe][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[Zn][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Bi][sra]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zr][csq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zr][flu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Cu][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cd][cem]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[Zn][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Co][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Mn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Mn][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cd][tfz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[CuSi][pcu]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Fe][acs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zn][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Mg][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Al][bpq]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zr][sod]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cu][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ce][csq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zr][csq]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Hf][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Cu][sql]2[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cd][cem]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cd][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Co][ant]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Ni][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][tbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Ni][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zr][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][eea]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zn][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Mg][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[V][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Zn][bcs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][nan]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Mn][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zr][csq]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[ZnCr][lon]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Co][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Cu][sql]2[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cd][cru]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zr][sqc]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Fe][tbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cu][sql]2[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Nd][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][tbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Co][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2010[Cr][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][nbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Zr][fcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Mg][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zr][csq]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Cu][nan]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Mn][srs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Cu][sql]2[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zr][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Fe][tbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Mn][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Gd][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][tbo]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][fes]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zr][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cd][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Mn][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][nbo]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[CuZr][she]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Fe][fmz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][lil]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[In][neb]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][hww]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Co][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][sod]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][snz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Eu][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[La][fsc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][tbo]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Ce][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zr][bcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Tb][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Ni][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Sm][sqc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Ni][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][gra]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][lcv]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Fe][fmz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Zn][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[In][neb]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][tfz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][crb]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cd][kag]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[CrMn][qtz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Co][ato]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Eu][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Th][fcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][tbo]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Eu][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Ag][sqc]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Co][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Mn][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Ni][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Tb][sqc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nbo]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Zn][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][lcv]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ni][fmz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[PrCu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[In][neb]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][hwx]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zr][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Np][shp]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Co][ato]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[CoNa][ant]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][tbo]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Cu][kgm]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][rob]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Zn][nan]3[ASR]14": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Tb][umc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cd][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cu][nbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][fjh]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Cu][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ni][fmz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zr][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zn][pcu]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cu][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Co][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zn][nan]3[ION]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[Cd][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Cd][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Cu][tbo]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Cu][kgm]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][rob]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Zn][nan]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2012[Zn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][nbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Tb][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zr][scu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][hww]3[ION]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[Cd][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Co][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][sql]2[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][bcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zr][fcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Zn][nan]3[ASR]17": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Co][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Mn][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][ith]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][bcs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zr][csq]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zr][scu]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][dia]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Nd][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Mn][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zr][flu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ni][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2012[Cd][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Co][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][sod]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mg][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Cu][nan]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nan]3[ASR]12": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]16": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Fe][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Zn][eta]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][sra]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[ZnCr][lon]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][pcu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][dia]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][hcb]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Ag][sqc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][crb]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zn][sql]2[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][pcu]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Ni][neb]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2011[Zn][sod]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mg][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Ce][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nan]3[ASR]14": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Mg][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][nbo]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cd][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Al][skl]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2012[CuCd][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zr][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Mn][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zn][dia]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[NiCo][qtz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][rob]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Pr][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zn][sql]2[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2009[Zn][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[CuTi][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Dy][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Eu][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zr][sjt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cd][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Al][skl]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[CrMn][qtz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Ti][srs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][sql]2[ASR]3": {
+    "verdict": "fail",
+    "reasons": [
+     "has_undercoordinated_c"
+    ],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zr][scu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zn][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Hf][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cd][ins]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Sm][hcb]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Mn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][tbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Ce][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Co][pts]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Co][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zr][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zr][fcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][skl]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[CrMn][qtz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Co][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Zn][rtl]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Cd][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][crb]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Ag][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cd][nan]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Zn][pcu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Zn][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cd][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][tbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[V][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][rob]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Co][pts]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[La][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Co][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zr][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ni][fmz]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][skl]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zr][ftw]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[CuMn][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zr][scu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][crb]3[ASR]12": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Ag][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[FeCr][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Tb][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][pcu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][tbo]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Co][bcg]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Tb][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Eu][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[V][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Co][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[FeZr][soc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Cu][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][skl]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Ni][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2001[Cu][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[CuMn][tfz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Ni][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][crb]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Tb][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][sql]2[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Eu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Bi][gra]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Cu][sit]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Eu][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[CuSb][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Tb][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Cd][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Mn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][skl]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Zn][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Cu][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cd][fsc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][crb]3[ASR]14": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mg][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zn][pcu]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zn][sql]2[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Pr][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]19": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Pr][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Gd][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Cd][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[V][bpq]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Co][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Ni][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ni][fmz]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][skl]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Al][fon]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[NiZr][ftw]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][crb]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mg][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Ag][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[In][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Ce][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cu][djg]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Sm][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Th][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[In][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Co][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Zn][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ni][fmz]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][skl]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Al][fon]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cu][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][crb]3[ASR]16": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zr][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cd][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cu][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cd][ths]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mn][ant]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cd][pts]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Th][fcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][rtl]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2010[Fe][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[La][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[CeZn][she]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Al][skl]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zr][csq]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Cu][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zr][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Ni][gfy]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][nan]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][dia]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Eu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Ni][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Fe][acs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Al][nan]3[ASR]23": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Sm][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[InCu][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][mog]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][muo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cd][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[ZnCr][lon]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Zr][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Co][hex]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][ssa]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Co][gfy]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Co][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Co][svk]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[La][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[CuSi][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Er][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cr][acs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Cu][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Sc][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[CeCu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[GaNi][cds]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][mog]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[CuTi][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zn][ant]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[ZnCr][lon]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[ZnFe][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[CeCo][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zr][sqc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Mn][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Mg][nia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][fes]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Fe][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[In][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Zn][rtl]3[ION]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Ga][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Co][nan]3[ASR]14": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Zn][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Zn][srs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][fog]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Tb][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[ZnCr][lon]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Nd][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[PrCo][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Mn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Mn][bcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Cu][srs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Ni][neb]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Zn][nan]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[InAg][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Eu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[V][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Co][nan]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Zr][she]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[Zn][pcu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][cds]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Cd][nan]3[ASR]30": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Sm][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Cu][nan]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Tb][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zr][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Ni][fes]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[V][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Al][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cd][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[V][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][ith]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Al][fon]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Zn][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zn][pcu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Eu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Cd][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Al][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][kgd]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[InTb][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][jaj]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[CuYb][stp]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][dia]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2012[Zn][nia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[In][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Ni][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]14": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][ith]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2012[Cd][uoc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Co][nan]3[ASR]24": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[ZnCr][lon]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Co][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Cd][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zr][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Zn][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Ni][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][dia]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Al][bpq]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Pr][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][nan]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][nan]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Zn][ith]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]12": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cu][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Co][nan]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][pts]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][pcu]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][sql]2[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Ho][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cd][tfz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Eu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Tb][fcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][dia]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][kgm]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Eu][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Ce][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Eu][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]11": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Co][pts]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][tfz]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cu][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cd][sql]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Mn][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][hww]3[ION]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cd][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[La][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cd][tfz]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Cu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Mn][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zn][acs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Cu][dia]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Eu][umc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[V][sea]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Co][sql]2[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Sm][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]12": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[DyCo][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cu][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]14": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cu][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zr][ftw]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[U][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Tb][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Er][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][sqc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2008[ZnSi][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Ce][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zn][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Mn][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Eu][umc]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Zn][nan]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][fgl]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][qtz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Zn][pcu]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[HoCo][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[NiW][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[Zn][srs]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[ZnCo][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Co][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][mab]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zr][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Co][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Gd][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[In][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Co][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Sc][ceq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Co][nia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Mn][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Sc][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Zn][fgl]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][bbf]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zr][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[ErCo][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][crs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Tb][urx]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Cd][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[CoMg][hex]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Zn][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Cu][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Eu][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][mrc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Co][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Ni][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2016[Cu][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Co][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]13": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][fgl]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[ZnSi][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Ce][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[CoTm][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Zr][fcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Ni][fmz]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Cd][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2010[Zn][pyr]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Pr][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][mog]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Tb][tfz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Ce][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2013[Y][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Co][nan]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cd][bey]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Y][pcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Co][hxl]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nan]3[ASR]15": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cd][hcb]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Zn][nan]3[ASR]21": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Pr][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Y][mog]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Cu][tbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Cu][tbo]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zr][fcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Fe][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][hww]3[ION]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][mog]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Zr][bcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Tb][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][rob]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Co][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cd][ins]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Co][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zr][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Eu][fcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Mn][hxl]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[La][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[In][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][llz]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Cu][tbo]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cd][dia]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[In][nuc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Cu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Th][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Tb][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Cu][sql]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "0000[Co][nan]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[La][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][nia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Fe][kag]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Co][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Mn][hxl]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]7": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[In][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zn][ith]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Cu][tbo]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Ag][nan]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Fe][nuc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cu][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Mg][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[U][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Nd][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Co][sql]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Fe][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Eu][esg]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Co][nia]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zr][flu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[Co][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Eu][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Co][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cd][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[CuEu][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[V][bpq]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Cu][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Cu][tbo]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Ag][nan]2[ION]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[ZnCr][lon]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zr][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Th][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Dy][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Cd][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Fe][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Mg][nia]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Co][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Cd][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Ni][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Eu][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Mn][kgm]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[In][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Fe][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Cu][gar]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Sc][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Cu][nan]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Eu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Zn][hcb]2[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "0000[U][bcu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[La][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Cu][bex]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Cd][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Cd][dia]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Mg][nia]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Zr][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Sc][bpq]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Tb][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Zn][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[U][hcb]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2023[Eu][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][nan]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Cd][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cd][kgd]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2015[Zn][hww]3[ION]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Ti][srs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[SiZr][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Ni][dia]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[Co][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cd][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Cd][dia]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]3[ASR]10": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zr][scu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2017[Cu][nbo]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Sc][bpq]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2011[Zn][pcu]3[ASR]8": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[V][bpq]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Zn][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[U][hcb]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2017[Cu][sql]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Eu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Co][nan]3[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2024[In][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[CrMn][nod]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2013[ZnTi][pcu]3[ION]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Co][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2024[Zn][sql]2[ASR]4": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zr][nan]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2018[Cd][dia]3[ASR]6": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2014[Zn][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Hf][scu]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Cu][pts]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][fsc]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2007[Zn][pcu]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[CuGd][nan]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2021[Zn][srs]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Er][hcb]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[CuNd][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2023[Eu][nan]2[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Co][nan]3[ASR]5": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2015[Zr][ftw]3[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2021[Mo][lvt]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2022[Cu][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2018[Zn][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[CoMn][sql]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2020[CuSi][pcu]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2019[Zn][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Zn][pcu]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2014[Zn][nan]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[In][bpq]3[ASR]2": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2020[Ni][bey]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2007[CuEu][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2016[Cd][kgd]2[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": []
+   },
+   "2012[Zn][nan]3[ASR]9": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2022[Sm][nan]3[ASR]1": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   },
+   "2019[Er][hcb]2[ASR]3": {
+    "verdict": "pass",
+    "reasons": [],
+    "missing": [],
+    "annotations": [
+     "has_oms"
+    ]
+   }
+  }
+ },
+ "falsified_if": "A benchmark framework whose structure is known to be sound is failed by one of the gating checks.",
+ "written_at": "2026-12-28T13:19:41+00:00",
+ "raw": [
+  {
+   "path": "results/raw/mofchecker/000.jsonl.gz",
+   "sha256": "6b6b9dc9862b06bc52b102a620634e0e7a6af9345504c9510c5dc0c42a0e5ca5"
+  },
+  {
+   "path": "results/raw/mofchecker/001.jsonl.gz",
+   "sha256": "68ae4b1f975884a4b12ae115a0a4d8b5b6d2b100233c08be32121d14ea51752e"
+  },
+  {
+   "path": "results/raw/mofchecker/002.jsonl.gz",
+   "sha256": "3b286db5d967954ba635dbae5c5481372c1541765172b03788ad0d6e6b0faa11"
+  },
+  {
+   "path": "results/raw/mofchecker/003.jsonl.gz",
+   "sha256": "05d998433dd1d1c8ff38ba801916e83cb205e17e8f58d27db607730c30e12e03"
+  },
+  {
+   "path": "results/raw/mofchecker/004.jsonl.gz",
+   "sha256": "4b1cbf5407553ca925476443790e6cf676e4ada520dae85fc7a3bf184e2ba139"
+  },
+  {
+   "path": "results/raw/mofchecker/005.jsonl.gz",
+   "sha256": "952a93174c0ba607abf207aab0918b56eafe9626433d93cea455395aad683b34"
+  },
+  {
+   "path": "results/raw/mofchecker/006.jsonl.gz",
+   "sha256": "bdfe8061063938809c2a70193452fd355734e742b3060cb11df8fca7e8ea1136"
+  },
+  {
+   "path": "results/raw/mofchecker/007.jsonl.gz",
+   "sha256": "1807535b36614fe900c237fa8af5a72ea568aabc688c9f1b64af55776335972a"
+  },
+  {
+   "path": "results/raw/mofchecker/008.jsonl.gz",
+   "sha256": "f7ca922d387a578d004ac2a4436413d9a6aeace18332ac89cce0efbad1bd0cbb"
+  },
+  {
+   "path": "results/raw/mofchecker/009.jsonl.gz",
+   "sha256": "33b07acfaaf570084bd96418aab5b3d10d6144352801a3c4ab675d4300a50272"
+  },
+  {
+   "path": "results/raw/mofchecker/010.jsonl.gz",
+   "sha256": "8de016b26050cfb268444ef64f379324e42950e32d4138d7e514da2f7ec60414"
+  },
+  {
+   "path": "results/raw/mofchecker/011.jsonl.gz",
+   "sha256": "e67953bfc85aeb477e27d5f94d04076a44c2cd3e1a88a777c110b47b02625d9c"
+  },
+  {
+   "path": "results/raw/mofchecker/012.jsonl.gz",
+   "sha256": "7110d34f03de07e2070f7ba7827bbbf9d4ad3b80771b431cb840cac910b71b41"
+  },
+  {
+   "path": "results/raw/mofchecker/013.jsonl.gz",
+   "sha256": "88f5bc6901c8b27a8eec0dafd77978f7e24cf17de631ae3ee2ee12df4a2ccb1a"
+  },
+  {
+   "path": "results/raw/mofchecker/014.jsonl.gz",
+   "sha256": "82bbebdf60f8b6c8b06e1429e615b60275b204f332458ed1778f956b49c1bc19"
+  },
+  {
+   "path": "results/raw/mofchecker/015.jsonl.gz",
+   "sha256": "8cb51f5845e92c98ff4c67f2fdc93d5689283d4a894b94911554debb4747be6a"
+  },
+  {
+   "path": "results/raw/mofchecker/016.jsonl.gz",
+   "sha256": "5da2054b598592778de4e6f0aa228be8ebdaf334b62c55148ffbabb172d91e6f"
+  },
+  {
+   "path": "results/raw/mofchecker/017.jsonl.gz",
+   "sha256": "c6b0f972dadac754f17f16118bd45c87759ec3eec4a08891c372e9e93d3095f5"
+  },
+  {
+   "path": "results/raw/mofchecker/018.jsonl.gz",
+   "sha256": "b1f061f1cbcef98daaf8b3e59c72b279adf7cd814007c074969350239b430401"
+  },
+  {
+   "path": "results/raw/mofchecker/019.jsonl.gz",
+   "sha256": "6920903e4e95489255c567ca829971ce7f1c7b5c7fb7a8e326ba74c8f0ecd551"
+  },
+  {
+   "path": "results/raw/mofchecker/020.jsonl.gz",
+   "sha256": "d1854c8455b086df6cb62f59986267a13e2b41572b30e55c094220c34bfd516b"
+  },
+  {
+   "path": "results/raw/mofchecker/021.jsonl.gz",
+   "sha256": "fa2716e45d9ef7013164a558dd8fecb6dc15ebff5f035327662266890208273b"
+  },
+  {
+   "path": "results/raw/mofchecker/022.jsonl.gz",
+   "sha256": "20426f83c967631c5243621b810d77018aa1ae7f55aa2654a86da6d60f4ef612"
+  },
+  {
+   "path": "results/raw/mofchecker/023.jsonl.gz",
+   "sha256": "b646306e4dc5d35898e6c5186dd5c1305631d4ec34c8875d5dca1aaa0aab0aed"
+  },
+  {
+   "path": "results/raw/mofchecker/024.jsonl.gz",
+   "sha256": "f5a53d27f627ab66508adbf45dd4a875c81199ce48c6a34cc6af9ef94ef88203"
+  },
+  {
+   "path": "results/raw/mofchecker/025.jsonl.gz",
+   "sha256": "1f00f488dee114870749838d46709b88c962ce736f2604387dffb443ebe9456f"
+  },
+  {
+   "path": "results/raw/mofchecker/026.jsonl.gz",
+   "sha256": "290f450deba58d8c5894291165464ebcad0fd2fe5819069f3f9b5910a6711120"
+  },
+  {
+   "path": "results/raw/mofchecker/027.jsonl.gz",
+   "sha256": "d3489f144f4959675de9a6f82bae4fa5a6b91ca746a099a8b4a4d6bd9a6d743f"
+  },
+  {
+   "path": "results/raw/mofchecker/028.jsonl.gz",
+   "sha256": "818f0335fac8699546b53be66eba53c119f4be83a41ce99a2cd9aad7363671dc"
+  },
+  {
+   "path": "results/raw/mofchecker/029.jsonl.gz",
+   "sha256": "af00c07edacf561dae759223c9c657fe77219bdfd3217f2a8015b69a351c8e8f"
+  },
+  {
+   "path": "results/raw/mofchecker/030.jsonl.gz",
+   "sha256": "66aa108f8bc4dc1331797ac1deedd87d3b518c9dcaf9b35a8f561c227a924078"
+  },
+  {
+   "path": "results/raw/mofchecker/031.jsonl.gz",
+   "sha256": "7bb203f79a47d50e2b3a774f90c8dad266b527a45387aa6d53ed7b5f219c86a6"
+  },
+  {
+   "path": "results/raw/mofchecker/032.jsonl.gz",
+   "sha256": "43335cd546f77874d6b9e5a93238fdc07f4ea5f772959a7f00f064284b4aaff5"
+  },
+  {
+   "path": "results/raw/mofchecker/033.jsonl.gz",
+   "sha256": "31a6f76de43ad1ab3a740b1f6cd26c2686a31be336ac0d5534c7a83db9cc554c"
+  },
+  {
+   "path": "results/raw/mofchecker/034.jsonl.gz",
+   "sha256": "7ce19133df6acd44f0d9af71d2ea7c05e8c4f997d22c5fdd6190e35f9ccc1b75"
+  },
+  {
+   "path": "results/raw/mofchecker/035.jsonl.gz",
+   "sha256": "cf97a771b10f33b0dee67d8ab88a4893f7160eba738ac99626b97988ffc1dad1"
+  },
+  {
+   "path": "results/raw/mofchecker/036.jsonl.gz",
+   "sha256": "59251f2a0ba9839526356ef6a021f0962c206f65868055524f86d6b5490a18c9"
+  },
+  {
+   "path": "results/raw/mofchecker/037.jsonl.gz",
+   "sha256": "64f6fe2a51115606b0e0892805479af20872f60e0ae9bb5a4a5fde233e3eb1a8"
+  },
+  {
+   "path": "results/raw/mofchecker/038.jsonl.gz",
+   "sha256": "d0529d30d59e7c4aa7ca1215fd7302b25c689588bd0f9356b91c992471448722"
+  },
+  {
+   "path": "results/raw/mofchecker/039.jsonl.gz",
+   "sha256": "3ba29c34816109e138d6050861cd2f2f56bc063aeeec4735d042dc57d95e06d5"
+  },
+  {
+   "path": "results/raw/mofchecker/040.jsonl.gz",
+   "sha256": "c220482ed46bf6875cd09de3bd6b7227387df9fff2e0529096675460492b9310"
+  },
+  {
+   "path": "results/raw/mofchecker/041.jsonl.gz",
+   "sha256": "cf97d9ef07c3ca49681e56ae40f2d8d325e4bdc5138b5c23dcc1f522d1cb5950"
+  }
+ ]
+}

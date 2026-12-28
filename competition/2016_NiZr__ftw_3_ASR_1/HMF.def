@@ -1,0 +1,48 @@
+# critical constants: Temperature [K], Pressure [Pa], Acentric factor
+1000.0
+5000000.0
+0.5
+# Number Of Atoms
+15
+# Number of groups
+1
+# G-group
+rigid
+# number of atoms
+15
+# atomic positions
+0 G0 -0.180184 -1.457915 -0.203539
+1 G1 -0.731138 -0.290244 0.279595
+2 G2 0.195295 0.713395 0.247610
+3 G3 1.349902 0.180033 -0.254015
+4 G4 1.159716 -1.155686 -0.544739
+5 G5 2.498790 1.033627 -0.390704
+6 G6 3.593462 0.680204 -0.822380
+7 G7 -2.072997 0.067715 0.792835
+8 G8 -2.658380 0.976990 -0.129903
+9 G9 -0.685663 -2.409190 -0.300951
+10 G10 1.905822 -1.822336 -0.956880
+11 G11 2.342832 2.078152 -0.071458
+12 G12 -2.007150 0.548912 1.773067
+13 G13 -2.719804 -0.810288 0.874029
+14 G14 -1.990502 1.666632 -0.292567
+# Chiral centers Bond BondDipoles Bend UrayBradley InvBend Torsion Imp.Torsion Bond/Bond Stretch/Bend Bend/Bend Stretch/Torsion Bend/Torsion IntraVDW IntraCoulomb
+0 15 0 0 0 0 0 0 0 0 0 0 0 0 0
+# Bond stretch: atom n1-n2, type, parameters
+0 1 RIGID_BOND
+1 2 RIGID_BOND
+2 3 RIGID_BOND
+3 4 RIGID_BOND
+3 5 RIGID_BOND
+5 6 RIGID_BOND
+1 7 RIGID_BOND
+7 8 RIGID_BOND
+4 0 RIGID_BOND
+0 9 RIGID_BOND
+4 10 RIGID_BOND
+5 11 RIGID_BOND
+7 12 RIGID_BOND
+7 13 RIGID_BOND
+8 14 RIGID_BOND
+# Number of config moves
+0

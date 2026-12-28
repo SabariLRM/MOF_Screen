@@ -1,0 +1,112 @@
+{
+ "stage": "s10_report",
+ "command": "bin/run.py report",
+ "tool": "hmfscreen.report",
+ "tool_version": "ea071dae419b",
+ "inputs": {
+  "results/target.json": "d31a8a5e3d32b2d077dff894b22803fbc01d0036925a8a3f6d66c53fa0df7994",
+  "results/sanity.json": "795deca42e0bf43da9a9d913e932507fe287cf1bd02467f750da1c0c524579f7",
+  "results/geometry.json": "37da3d99ca6edb012ed9be7363a12be6179a5005e466a3cf9ea4f74f5d7e5d70",
+  "results/geometry_reexecution.json": "d20f35d42105851333980ddaa78be9ce2d2d8eb451d5c47c9f6849601360082c",
+  "results/mofchecker.json": "d6ca36745828424d7ba5676e803698fe54ad5c782ef124ccf5487004422b9e0a",
+  "results/stability.json": "faabf9cffe58542c75eacbd38180cad156d02c27c764caca53a74ee1852f8980",
+  "results/identity.json": "222134ef9e5da0056c12f4f66fb0b6253cec721d7ecb301b5fa7381109a7caa3",
+  "results/channels.json": "a9265c53fc7dc0438a85d30b06ad183264f253772efa4f0940f648934c1cb585",
+  "results/channels_sensitivity.json": "9cc2cd0698715e63921ac5ef41a3c192064e81f0495e8093aa0f89c183c40930",
+  "results/packing.json": "8505c7726845f2a0d47aadd6c1606b4672c50e1d4ef6f646e6c926d4aa5352c0",
+  "results/henry.json": "1db34be1cc2d1857543fad494cf4ad907a9acb182230277a495402013a9e8537",
+  "results/charges.json": "d0a8d69cbda174146e042d2162245e28087181cf80d12b749f86b66d5e419012",
+  "results/zifs.json": "ce87f51ec1ffae01ae7119932de9ed4678c021dad63e18a7d581e0a4cece4188",
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "results/hydration.json": "8f183d24a5f096fe3dc07d70bf07a0cc7509db14b173ffdce3b450a815d72a85",
+  "results/torsions.json": "89e313b2452dbb654b0325147a5ac7383a87b39b6d68028d24c0cbffc142db57",
+  "results/node.json": "7d522ba3f2b16aa4bfa24cd7e4a36635fea0566470dde4f689b082c4fa7cc1f2",
+  "results/validation.json": "2bbaf4ccc70de1bf6382f3786e4e82ea06e880ec1aee56900d4a0556e9a26267",
+  "results/validation_zif8.json": "641169d519ec8f9af98c678feed295d07d308f0ae55933acca3d3f691a1b40e2",
+  "results/ml_isotherms.json": "8095553c820485f849bd2f6c8044bbb0d037b3a802038ce9dd19e7d5decf9eb9",
+  "results/ml_dft.json": "c2fae4a62dac109622b5ad15287e474bbf31102b9a14fd65e38a419fa8d7bfc5",
+  "results/literature.json": "0933d31ba0933bdfd53cbd3e906039e54d89ac6579c1cd66e8e437cd9834a796",
+  "results/sources.json": "c1639964939f3acdb7ddd57b1977d07db0c62bb53cf0bc67d15b4c1c5217852f",
+  "results/competition.json": "3465db7562c69059bcbc23de840995c16377942ca706dd8e364665b0767ed1fe",
+  "results/dft.json": "534c54ecc5348a0c3268baf7e702b009210af7ce7e934b6e04ce95e05beb4048",
+  "results/benchmark.json": "8312c7be82d6deea95e956854c8e34a468d47aa3f18825f923e55bbebd6995cd",
+  "config/benchmark.yaml": "4eb7e950cf312647a4abbeb82215e8bd422d81a75740f8d1e2bce831b8c53a7a",
+  "config/findings.yaml": "7e30ad14deabfaaec48eaf15da31eb2845245f5db93485189dfe0e73581bed6b",
+  "config/literature.yaml": "1ef6a02816d0b5854c4836390c97ee649c53cd0674b01c779fa346ca2a357ae2",
+  "config/notes.yaml": "b11d32b7376c893291325799b029c6402549f24aeeeeade6a7b8632332f18c4a",
+  "config/operating.yaml": "01066a3c4822c772b8071448c8e13988f5eb78199a04731500966ed38b9c3db5",
+  "config/sources.yaml": "2c8bfc06041c6cf4fd0b0b1ed8ba1ee7ed8bac91ec1e464effc43c1c190055d9",
+  "config/stages.yaml": "d5c3deee862c5f5e4e6ec4cf881f57e512cf0106fafef18ff4bc7af223e93b4f",
+  "config/thresholds.yaml": "87ac978d934bd6edc0071ebc05dc13e0c1053f3b68a297f0deb2f6d218429805",
+  "config/uma.yaml": "dbe6ecd341792e6f9426f3876398c9185909b962b804fea722412d88631306ef",
+  "config/flexible.yaml": "560fc66c79ff247771cf535360ed1f574a40ceb5388aaa18bd612f1fab576be0",
+  "src/hmfscreen/report.py": "ea071dae419bdcec345496dd0befcb90188fb5496e3d0b1186a31b1bf269d84f",
+  "src/hmfscreen/report_text.py": "6d85d0e02d8c016bbdad5fad325c7cfa4ce1410e9589497dd0c35e6c44f9f851",
+  "src/hmfscreen/rank.py": "a3612cd2239d0fec74dea963971da3924f69a67cab9046361fac5cc3c51f245f",
+  "src/hmfscreen/gates.py": "8edb88171b93accb94cd7846d44facf4189547c2578867086e3488d4ea3ed7a0",
+  "src/hmfscreen/tested.py": "583a0fd3947ea9f0844656a0928e100bf4bf66ffc94fa035635fbe8f30f65e29",
+  "src/hmfscreen/identity.py": "37471efcca4a8bb65e58989af60e43ba9e6858cbd980aa901234ac78141f5091",
+  "src/hmfscreen/sources.py": "3de99bd99666cd8d8057de3e3bb65c4420811a2b4e72bc16b68f4c3092ce3d7a",
+  "src/hmfscreen/stability.py": "8de736f849e6708b39973da1f69d44f05ae10cb11574e395c616b6e4ab3cbf6e",
+  "src/hmfscreen/literature.py": "fcea905b8ea5fa626c8256869581340491148801ff9b0b9a2bba454e061c4c2a",
+  "src/hmfscreen/all.py": "6116d8906ca026738599da1e5bb1b7d301c62b048457289f96a0cd592d05366e"
+ },
+ "output": {
+  "files": {
+   "shortlist_A": {
+    "rows": 257,
+    "sha256": "ad681ebf175b9d2f56cc8710b0ed3a101672340cde5e554cdb1deac7243a26d4"
+   },
+   "exclusions_A": {
+    "rows": 1181,
+    "sha256": "9d9454dd3f99fdd3be8a5b1528dfbb48881924a94ff09b59f8b8cd750d026d0b"
+   },
+   "shortlist_B": {
+    "rows": 641,
+    "sha256": "766d7e0c30bf6644cdace7f022cd71b49419c773e5633c46c23387a3c72cd51f"
+   },
+   "exclusions_B": {
+    "rows": 686,
+    "sha256": "6fd41ee694e4dbd9db3c8c09fb99ede3982b4d2152c0b6e111391f5ceec7bf8e"
+   },
+   "attrition": {
+    "rows": 10,
+    "sha256": "9b55dadfde5ae0bb14b30e6e77d5f2d4284315fcc0dbaee0e0cdb3e5b35802a0"
+   },
+   "benchmark": {
+    "rows": 23,
+    "sha256": "ab988c14bb2a4783810736fa78d3097fef89c70169d2e190a9daddd73526e19b"
+   },
+   "selectivity": {
+    "rows": 40,
+    "sha256": "68461b59dfb25bc873240afcf483b1351940c7bc5803ce1765f67eee616f9179"
+   },
+   "kinetics": {
+    "rows": 11,
+    "sha256": "2ba3e4b360206f995ce18c775752c8dbbd1b03a50a861e85f8f21a0d92386812"
+   },
+   "regeneration": {
+    "rows": 9,
+    "sha256": "f8c732d57f6f61c472e9eccd30f62e11cc56adff60e857578805e53961a2175e"
+   },
+   "pore_size_band": {
+    "rows": 606,
+    "sha256": "e7a3ce394e8c2be4d6f5d4ea3900b65355c7b0f7536da38761b21635a52bbb0d"
+   },
+   "corrections": {
+    "rows": 27,
+    "sha256": "20323687c400a121b1d19cdd7b8196904dbabd11f82fcf5b9ddf50767e0ce44a"
+   },
+   "verification": {
+    "rows": 23,
+    "sha256": "0f79719373907573b87d24032a9d9f348058d4c16415380cbdcdd91bdddb7ecd"
+   },
+   "REPORT.md": {
+    "words": 10871,
+    "sha256": "2551b91b7598a23454deef76f1881f666b64bebd20317c8c225151a3f58816ec"
+   }
+  }
+ },
+ "falsified_if": "A record it draws on is out of date, or a sentence states something the records do not support. Either stops the stage.",
+ "written_at": "2026-12-28T15:58:57+00:00"
+}

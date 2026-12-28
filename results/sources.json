@@ -1,0 +1,971 @@
+{
+ "stage": "s0b_sources",
+ "command": "bin/run.py sources FOLDER",
+ "tool": "pdftotext; hmfscreen.sources",
+ "tool_version": "pdftotext version 26.09.0",
+ "inputs": {
+  "config/sources.yaml": "2c8bfc06041c6cf4fd0b0b1ed8ba1ee7ed8bac91ec1e464effc43c1c190055d9",
+  "config/benchmark.yaml": "4eb7e950cf312647a4abbeb82215e8bd422d81a75740f8d1e2bce831b8c53a7a",
+  "config/literature.yaml": "1ef6a02816d0b5854c4836390c97ee649c53cd0674b01c779fa346ca2a357ae2",
+  "src/hmfscreen/sources.py": "3de99bd99666cd8d8057de3e3bb65c4420811a2b4e72bc16b68f4c3092ce3d7a"
+ },
+ "output": {
+  "files": 12,
+  "wrong_hash": [],
+  "printed_values": 196,
+  "found": 196,
+  "missing": [],
+  "widest_entry_lines": 135,
+  "not_checkable_as_text": 44,
+  "entries": [
+   {
+    "table": "benchmark",
+    "name": "NU-1000",
+    "block": "fitted",
+    "src": "nu1000_si",
+    "numbers": [
+     240.0,
+     3.0,
+     120.0,
+     16.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "NU-1000",
+    "block": "with_sugars",
+    "src": "nu1000_si",
+    "numbers": [
+     292.0,
+     8.0,
+     96.0,
+     21.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-8",
+    "block": "measured",
+    "src": "zif",
+    "numbers": [
+     465.0,
+     1339.0,
+     0.598,
+     47.0
+    ],
+    "lines": 30,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-8",
+    "block": "fitted",
+    "src": "zif",
+    "numbers": [
+     3.33,
+     0.9972
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-8",
+    "block": "mixture_points",
+    "src": "zif",
+    "numbers": [
+     5.8,
+     27.6,
+     51.2,
+     399.0,
+     453.0,
+     466.0
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-90",
+    "block": "measured",
+    "src": "zif",
+    "numbers": [
+     307.0,
+     1387.0,
+     0.623,
+     85.0
+    ],
+    "lines": 30,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-90",
+    "block": "fitted",
+    "src": "zif",
+    "numbers": [
+     3.5,
+     0.9749
+    ],
+    "lines": 6,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-93",
+    "block": "measured",
+    "src": "zif",
+    "numbers": [
+     279.0,
+     1679.0,
+     0.678,
+     42.0
+    ],
+    "lines": 30,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "ZIF-93",
+    "block": "fitted",
+    "src": "zif",
+    "numbers": [
+     7.1,
+     0.9953
+    ],
+    "lines": 6,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "MIL-53(Al)-TDC",
+    "block": "properties",
+    "src": "tdc_water",
+    "numbers": [
+     885.0,
+     1092.0,
+     0.41,
+     0.52,
+     8.0,
+     8.2
+    ],
+    "lines": 45,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "MIL-53(Al)-TDC",
+    "block": "fitted",
+    "src": "al5_si",
+    "numbers": [
+     579.58,
+     0.0896
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "UiO-67-2AS(10)",
+    "block": "measured",
+    "src": "uio67_si",
+    "numbers": [
+     36.0,
+     0.07
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "UiO-67-2AS(10)",
+    "block": "parent_measured",
+    "src": "uio67_si",
+    "numbers": [
+     2235.0,
+     1.34
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "UiO-67-2AS(10)",
+    "block": "fitted",
+    "src": "uio67_si",
+    "numbers": [
+     1644.5,
+     2.0625,
+     0.995
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "MOF-808",
+    "block": "measured",
+    "src": "mof808_si",
+    "numbers": [
+     203.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "MAF-5",
+    "block": "measured",
+    "src": "bd11",
+    "numbers": [
+     2.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "MAF-6",
+    "block": "measured",
+    "src": "bd11",
+    "numbers": [
+     58.9
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "XAD761 resin",
+    "block": "fitted",
+    "src": "xad",
+    "numbers": [
+     105.0,
+     1.415,
+     0.9758
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "XAD-4 resin",
+    "block": "fitted",
+    "src": "xad",
+    "numbers": [
+     45.0,
+     0.312,
+     0.9837
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "XAD7HP resin",
+    "block": "fitted",
+    "src": "xad",
+    "numbers": [
+     31.0,
+     0.247,
+     0.9915
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "BD-11 resin, pH 2.78",
+    "block": "fitted",
+    "src": "bd11",
+    "numbers": [
+     20.528,
+     0.183,
+     11.245,
+     0.009,
+     3.72,
+     0.01
+    ],
+    "lines": 3,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "BD-11 resin, pH 7.02",
+    "block": "fitted",
+    "src": "bd11",
+    "numbers": [
+     25.923,
+     0.197,
+     0.669,
+     0.013,
+     0.928,
+     0.012
+    ],
+    "lines": 3,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "amino biocarbon N-HC",
+    "block": "measured",
+    "src": "nhc",
+    "numbers": [
+     166.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "activated carbon MSC-30",
+    "block": "fitted",
+    "src": "nu1000_si",
+    "numbers": [
+     716.0,
+     18.0,
+     714.0,
+     450.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "benchmark",
+    "name": "activated carbon MSC-30",
+    "block": "takes_sugar_mg_g",
+    "src": "nu1000_si",
+    "numbers": [
+     208.0,
+     170.0
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "MOF-808",
+    "block": "initial_g_L",
+    "src": "mof808_si",
+    "numbers": [
+     20.0,
+     5.0,
+     5.0,
+     5.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "MOF-808",
+    "block": "alpha",
+    "src": "mof808_si",
+    "numbers": [
+     47.4,
+     41.3,
+     57.8
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "NU-1000",
+    "block": "removed_percent",
+    "src": "nu1000",
+    "numbers": [
+     74.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "ZIF-8",
+    "block": "uptake_mg_g",
+    "src": "zif",
+    "numbers": [
+     399.0,
+     0.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_mg_g",
+    "src": "uio67_si",
+    "numbers": [
+     1417.0,
+     87.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "initial_g_L",
+    "src": "uio67_si",
+    "numbers": [
+     50.0,
+     50.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_ratio",
+    "src": "uio67_si",
+    "numbers": [
+     16.3
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_mg_g",
+    "src": "uio67_si",
+    "numbers": [
+     1000.0,
+     24.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "initial_g_L",
+    "src": "uio67_si",
+    "numbers": [
+     50.0,
+     30.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_ratio",
+    "src": "uio67_si",
+    "numbers": [
+     41.7
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_mg_g",
+    "src": "uio67_si",
+    "numbers": [
+     1516.0,
+     35.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "initial_g_L",
+    "src": "uio67_si",
+    "numbers": [
+     50.0,
+     50.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_ratio",
+    "src": "uio67_si",
+    "numbers": [
+     43.3
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_mg_g",
+    "src": "uio67_si",
+    "numbers": [
+     1565.0,
+     159.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "initial_g_L",
+    "src": "uio67_si",
+    "numbers": [
+     50.0,
+     50.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "UiO-67-2AS(10)",
+    "block": "uptake_ratio",
+    "src": "uio67_si",
+    "numbers": [
+     9.8
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "MAF-5",
+    "block": "uptake_mg_g",
+    "src": "bd11",
+    "numbers": [
+     2.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "MAF-5",
+    "block": "alpha",
+    "src": "bd11",
+    "numbers": [
+     117.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "MAF-6",
+    "block": "uptake_mg_g",
+    "src": "bd11",
+    "numbers": [
+     58.9
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "MAF-6",
+    "block": "alpha",
+    "src": "bd11",
+    "numbers": [
+     7.6
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "BD-11 resin",
+    "block": "uptake_mg_g",
+    "src": "bd11",
+    "numbers": [
+     59.1
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "BD-11 resin",
+    "block": "initial_g_L",
+    "src": "bd11",
+    "numbers": [
+     5.0,
+     2.5,
+     1.0,
+     1.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "BD-11 resin",
+    "block": "alpha",
+    "src": "bd11",
+    "numbers": [
+     2.6,
+     11.3,
+     22.2
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "BD-11 resin",
+    "block": "uptake_mg_g",
+    "src": "bd11",
+    "numbers": [
+     69.5
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "BD-11 resin",
+    "block": "initial_g_L",
+    "src": "bd11",
+    "numbers": [
+     5.0,
+     2.5,
+     1.0,
+     1.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "BD-11 resin",
+    "block": "alpha",
+    "src": "bd11",
+    "numbers": [
+     73.0,
+     72.2,
+     49.2
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "XAD761 resin",
+    "block": "initial_g_L",
+    "src": "xad",
+    "numbers": [
+     5.021,
+     20.251,
+     9.103,
+     9.854
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "XAD761 resin",
+    "block": "alpha",
+    "src": "xad",
+    "numbers": [
+     3.01,
+     18.41,
+     42.42
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "XAD761 resin",
+    "block": "alpha_sd",
+    "src": "xad",
+    "numbers": [
+     0.1,
+     0.5,
+     5.84
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "uptake_mg_g",
+    "src": "nhc",
+    "numbers": [
+     127.5,
+     14.3
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "initial_g_L",
+    "src": "mof808_si",
+    "numbers": [
+     3.8,
+     0.5
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "uptake_ratio",
+    "src": "nhc",
+    "numbers": [
+     8.9
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "uptake_mg_g",
+    "src": "nhc",
+    "numbers": [
+     117.5,
+     36.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "initial_g_L",
+    "src": "mof808_si",
+    "numbers": [
+     3.8,
+     0.4
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "uptake_ratio",
+    "src": "nhc",
+    "numbers": [
+     3.3
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "uptake_mg_g",
+    "src": "nhc",
+    "numbers": [
+     173.4,
+     63.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "initial_g_L",
+    "src": "mof808_si",
+    "numbers": [
+     3.8,
+     1.9
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "amino biocarbon N-HC",
+    "block": "uptake_ratio",
+    "src": "nhc",
+    "numbers": [
+     2.8
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "HCLR resin",
+    "block": "alpha",
+    "src": "mof808_si",
+    "numbers": [
+     5.9
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "selectivity",
+    "name": "H-BEA zeolite",
+    "block": "alpha",
+    "src": "mof808_si",
+    "numbers": [
+     1.0,
+     6.1,
+     18.7
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "ZIF-8",
+    "block": "printed",
+    "src": "zif",
+    "numbers": [
+     47.0,
+     0.9982,
+     0.9944,
+     70.0
+    ],
+    "lines": 135,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "NU-1000",
+    "block": "printed",
+    "src": "nu1000_si",
+    "numbers": [
+     30.0,
+     297.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "UiO-67-2AS(10)",
+    "block": "printed",
+    "src": "uio67_si",
+    "numbers": [
+     1003.8,
+     4.018,
+     0.9991,
+     0.5213
+    ],
+    "lines": 3,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "MOF-808",
+    "block": "printed",
+    "src": "mof808_si",
+    "numbers": [
+     4.5,
+     13.5,
+     21.0,
+     33.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "XAD761 resin",
+    "block": "printed",
+    "src": "xad",
+    "numbers": [
+     0.0015,
+     0.0026,
+     0.0041,
+     0.0064,
+     65.1,
+     2.71
+    ],
+    "lines": 8,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "BD-11 resin",
+    "block": "printed",
+    "src": "bd11",
+    "numbers": [
+     12.0,
+     20.0,
+     7.02
+    ],
+    "lines": 2,
+    "missing": null
+   },
+   {
+    "table": "kinetics",
+    "name": "amino biocarbon N-HC",
+    "block": "printed",
+    "src": "nhc",
+    "numbers": [
+     70.9,
+     107.7,
+     134.7,
+     166.3,
+     10.0,
+     20.0,
+     50.0,
+     60.0
+    ],
+    "lines": 4,
+    "missing": null
+   },
+   {
+    "table": "regeneration",
+    "name": "ZIF-8 column",
+    "block": "capacity_mg_g",
+    "src": "zif",
+    "numbers": [
+     786.0,
+     798.0,
+     830.0
+    ],
+    "lines": 4,
+    "missing": null
+   },
+   {
+    "table": "regeneration",
+    "name": "MOF-808 column",
+    "block": "recovered_percent",
+    "src": "mof808_si",
+    "numbers": [
+     98.0
+    ],
+    "lines": 1,
+    "missing": null
+   },
+   {
+    "table": "regeneration",
+    "name": "amino biocarbon N-HC",
+    "block": "capacity_mg_g",
+    "src": "nhc",
+    "numbers": [
+     166.0,
+     148.0,
+     140.0,
+     140.0
+    ],
+    "lines": 4,
+    "missing": null
+   }
+  ]
+ },
+ "falsified_if": "A file's hash differs from the recorded one, or a printed value is missing from the file's text.",
+ "written_at": "2026-12-28T13:36:27+00:00"
+}

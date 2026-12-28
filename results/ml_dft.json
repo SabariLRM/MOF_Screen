@@ -1,0 +1,241 @@
+{
+ "stage": "s6d_ml_against_dft",
+ "command": "bin/run.py ml dft",
+ "tool": "CP2K PBE-D3(BJ)/DZVP-MOLOPT-SR-GTH, 500 Ry, counterpoise-corrected; UMA uma-s-1p2p1, task odac",
+ "tool_version": "CP2K not run; fairchem-core 2.27.0",
+ "inputs": {
+  "config/uma.yaml": "dbe6ecd341792e6f9426f3876398c9185909b962b804fea722412d88631306ef",
+  "bin/uma_run.py": "23fa383346453fb42b427586313e2855a9ced4d5c24ec4dfcbed491f81f066e5",
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "src/hmfscreen/ml.py": "b61d42f2f9f355791840513b575e9fa8bcfd8fe4f48d8ac9d9a6316ccc7131ae",
+  "src/hmfscreen/sampling.py": "1d2fccbe9d1a48b56d771e16af37fc33b8a16619db4ca1a3d64cfcea69ee97de",
+  "src/hmfscreen/sampling.c": "0ed12d798e9127e8802c5226b8d1eb48eb06578cf97ef3217036a1726ff508dc",
+  "src/hmfscreen/widom.py": "70b7dc207cd59c5f154e05e642b1cb3c8ea3ac9376bacebe0e5a4a57b981ac6a",
+  "src/hmfscreen/widom.c": "fbc00b18bc3c3349fcd3ef8fc65a43f3f720e5cc81f3d076abfe738865af7561",
+  "results/ml_geometries.json": "cb7fe2d07790810d124147cfd8d5eb35ba8b7394a1fd2536f3e1fdd93e0b1fd6",
+  "results/node.json": "7d522ba3f2b16aa4bfa24cd7e4a36635fea0566470dde4f689b082c4fa7cc1f2",
+  "src/hmfscreen/dft.py": "94aff15e709bf993e048ca7581da4691ff0f83c2c708c3f9f76430450058a481",
+  "config/thresholds.yaml#ml_energy_error": "8c1366c9b983883a5c15b80515a10b7fc0df245a72b1f07a0cc40c0749818087",
+  "config/stages.yaml#s6d_ml_against_dft": "42c5c14e9af0f21212c4dc1aea75450e9c07fcf02f3c01363bfdce01544d6ecf"
+ },
+ "output": {
+  "rows": [
+   {
+    "name": "ZIF-8 HMF",
+    "dft_kJ_mol": null,
+    "dft_dispersion_part_kJ_mol": null,
+    "dft_basis_set_error_kJ_mol": null,
+    "uma_kJ_mol": -71.68317884107819,
+    "uma_separate_runs_kJ_mol": -87.05994207069307,
+    "classical_kJ_mol": -71.384040625191
+   },
+   {
+    "name": "ZIF-8 levulinic_acid",
+    "dft_kJ_mol": null,
+    "dft_dispersion_part_kJ_mol": null,
+    "dft_basis_set_error_kJ_mol": null,
+    "uma_kJ_mol": -63.489622978362604,
+    "uma_separate_runs_kJ_mol": -68.68915591549921,
+    "classical_kJ_mol": -66.57792013877011
+   },
+   {
+    "name": "ZIF-8 water",
+    "dft_kJ_mol": null,
+    "dft_dispersion_part_kJ_mol": null,
+    "dft_basis_set_error_kJ_mol": null,
+    "uma_kJ_mol": -24.70804806452361,
+    "uma_separate_runs_kJ_mol": -12.508112944787626,
+    "classical_kJ_mol": -15.332423257773947
+   },
+   {
+    "name": "UiO-66 HMF",
+    "dft_kJ_mol": null,
+    "dft_dispersion_part_kJ_mol": null,
+    "dft_basis_set_error_kJ_mol": null,
+    "uma_kJ_mol": -88.57140295660065,
+    "uma_separate_runs_kJ_mol": -82.2822280501332,
+    "classical_kJ_mol": -81.35323962260014
+   },
+   {
+    "name": "UiO-66 levulinic_acid",
+    "dft_kJ_mol": null,
+    "dft_dispersion_part_kJ_mol": null,
+    "dft_basis_set_error_kJ_mol": null,
+    "uma_kJ_mol": -84.66520758856495,
+    "uma_separate_runs_kJ_mol": -84.09163970197187,
+    "classical_kJ_mol": -98.31755139033213
+   },
+   {
+    "name": "UiO-66 water",
+    "dft_kJ_mol": null,
+    "dft_dispersion_part_kJ_mol": null,
+    "dft_basis_set_error_kJ_mol": null,
+    "uma_kJ_mol": -42.33073608497216,
+    "uma_separate_runs_kJ_mol": -29.895192715426674,
+    "classical_kJ_mol": 171.35873568280877
+   }
+  ],
+  "runs": {
+   "ZIF-8_HMF_complex": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_HMF_host_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_HMF_guest_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_HMF_guest": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_host": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_levulinic_acid_complex": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_levulinic_acid_host_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_levulinic_acid_guest_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_levulinic_acid_guest": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_water_complex": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_water_host_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_water_guest_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "ZIF-8_water_guest": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_HMF_complex": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_HMF_host_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_HMF_guest_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_HMF_guest": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_host": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_levulinic_acid_complex": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_levulinic_acid_host_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_levulinic_acid_guest_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_levulinic_acid_guest": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_water_complex": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_water_host_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_water_guest_full_basis": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   },
+   "UiO-66_water_guest": {
+    "energy_Eh": null,
+    "converged": false,
+    "reason": "not run"
+   }
+  },
+  "rms_difference_kJ_mol": {
+   "uma_kJ_mol": null,
+   "uma_separate_runs_kJ_mol": null,
+   "classical_kJ_mol": null
+  },
+  "limit_kJ_mol": 5.7,
+  "out_of_reach": {
+   "HMF": {
+    "nearest_framework_atom_A": 11.980195551091038,
+    "separate_runs_kJ_mol": 13.89929542495156,
+    "links_cut_kJ_mol": -0.00022791646188125014
+   },
+   "levulinic_acid": {
+    "nearest_framework_atom_A": 12.026218479924196,
+    "separate_runs_kJ_mol": 11.637909454684632,
+    "links_cut_kJ_mol": 0.0002334636519663036
+   },
+   "water": {
+    "nearest_framework_atom_A": 14.868341237354201,
+    "separate_runs_kJ_mol": 20.029082903140306,
+    "links_cut_kJ_mol": 1.953565515577793e-05
+   }
+  },
+  "agrees": {
+   "usual_recipe": null,
+   "links_cut": null
+  },
+  "what": "Interaction energies at one geometry each: the guest relaxed by UMA in a rigid framework. They are not binding energies, which need three relaxed structures, and hold no hydration."
+ },
+ "falsified_if": "For HMF, levulinic acid and water in ZIF-8 and UiO-66, at identical geometries, the root-mean-square difference from counterpoise-corrected CP2K energies is above the threshold ml_energy_error; or a guest placed out of a framework's reach is given an interaction energy larger than that threshold.",
+ "written_at": "2026-12-28T15:58:45+00:00"
+}

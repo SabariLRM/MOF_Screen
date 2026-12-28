@@ -1,0 +1,190 @@
+# Published HMF uptake used to test the screening. Capacities come from different feeds, doses,
+# temperatures and particle sizes: they are not comparable with each other and are never fitted.
+# set   original: chosen before any gate was run on them
+#       added:    added on 2026-12-28 from papers supplied after the gates had been run. No gate was
+#                 changed because of them, and recall is reported for both sets.
+# role  positive: takes up HMF from water and is reported for it
+#       prefers_other: published to leave HMF and take another solute
+# measured   experimental values    fitted    parameters the authors fitted
+# digitised  points read here from the paper's plot (data/digitised.json)
+# properties surface area and pore volume from a paper on the same framework (properties_src)
+# from, src and access are explained in config/literature.yaml.
+# Stability evidence for the frameworks that are not in the database is in config/stability.yaml.
+frameworks:
+  - name: NU-1000
+    set: original
+    coreid: "2019[Zr][csq]3[ASR]1"
+    role: positive
+    match: Same framework; the CIF is from 10.1039/C8CE00455B.
+    conditions: {medium: "Milli-Q water, pH not stated", T_K: 297, dose: 5 mg in 1.5 mL, time: at least 30 min, analysis: HPLC}
+    fitted: {model: Langmuir, q_max_mg_g: 240, q_max_se: 3, K_per_M: 120, K_se: 16}
+    with_sugars: {beside: "glucose and fructose, equimolar", q_max_mg_g: 292, q_max_se: 8, K_per_M: 96, K_se: 21, note: More HMF than without sugar; the paper does not explain it.}
+    digitised: nu1000/single
+    src: nu1000_si
+    from: text
+    where: Tables S1 and S4; points from Fig. 1a of the paper
+  - name: ZIF-8
+    set: original
+    coreid: "2015[Zn][sod]3[ASR]1"
+    role: positive
+    match: Same framework.
+    conditions: {medium: "water, pH not stated", T_K: 298, dose: 50 mg in 0.50 mL, time: null, analysis: HPLC}
+    measured: {q_mg_g: 465, what: largest uptake, BET_m2_g: 1339, pore_volume_cm3_g: 0.598, particle_nm: 47}
+    fitted: {model: Langmuir, q_max_mg_g: null, K_L_per_mg: 3.33e-4, R2: 0.9972, note: The fitted plateau is shown only in a figure; the largest uptake stands in for it.}
+    mixture_points: {beside: "fructose, 1:1 by mass", c_g_L: [5.80, 27.6, 51.2], q_mg_g: [399, 453, 466]}
+    digitised: zifs/ZIF-8
+    src: zif
+    from: text
+    where: sections 2.4, 3.1 and 3.2; mixture from Table 1
+  - name: ZIF-90
+    set: original
+    coreid: null
+    role: positive
+    match: Not in the public CoRE MOF 2024 release; its crystal structure is COD 4108377.
+    conditions: {medium: "water, pH not stated", T_K: 298, dose: 50 mg in 0.50 mL, time: null, analysis: HPLC}
+    measured: {q_mg_g: 307, what: largest uptake, BET_m2_g: 1387, pore_volume_cm3_g: 0.623, particle_nm: 85}
+    fitted: {model: Langmuir, q_max_mg_g: null, K_L_per_mg: 3.5e-5, R2: 0.9749}
+    digitised: zifs/ZIF-90
+    src: zif
+    from: text
+    where: sections 3.1 and 3.2
+  - name: ZIF-93
+    set: original
+    coreid: null
+    role: positive
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water, pH not stated", T_K: 298, dose: 50 mg in 0.50 mL, time: null, analysis: HPLC}
+    measured: {q_mg_g: 279, what: largest uptake, BET_m2_g: 1679, pore_volume_cm3_g: 0.678, particle_nm: 42}
+    fitted: {model: Langmuir, q_max_mg_g: null, K_L_per_mg: 7.1e-5, R2: 0.9953}
+    digitised: zifs/ZIF-93
+    src: zif
+    from: text
+    where: sections 3.1 and 3.2
+  - name: MIL-53(Al)-TDC
+    set: original
+    coreid: null
+    role: positive
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water; the figure is captioned 'binary component' without naming the second", T_K: 298, dose: null, time: null, analysis: null}
+    digitised: aluminium/MIL-53(Al)-TDC
+    fitted: {model: Langmuir, q_max_mg_g: 579.58, K_L_per_g: 0.0896, contradicted: true, note: "Quoted by the authors as Qm, and in the abstract as the capacity. In their own plot 579.58 mg/g is the uptake at 20 g/L and the curve is still rising; these constants do not reproduce it. The refit of the points gives about 926."}
+    measured: {water_contact_angle_deg: [25.9, 25.7]}
+    measured_from: label
+    # Another laboratory's batches, not the sample that took up HMF. The pore volume says how much HMF the framework can hold.
+    properties: {BET_m2_g: [885, 1092], pore_volume_cm3_g: [0.41, 0.52], pore_A: [8, 8.2]}
+    properties_src: tdc_water
+    src: al5_si
+    from: text
+    where: SI section 1.7; points from Fig. S8, contact angle from Fig. S3
+  - name: UiO-67-2AS(10)
+    set: original
+    coreid: null
+    parent_coreid: "2015[Zr][fcu]3[ASR]2"
+    role: positive
+    match: The tested material is UiO-67 grafted with aminosilane; only the bare parent is in the database.
+    conditions: {medium: "water, pH not stated", T_K: 298, dose: 30 mg, time: 5 h, analysis: UV-vis}
+    fitted: {model: Langmuir, q_max_mg_g: 1644.5, K_L_per_mg: 2.0625e-4, R: 0.9950}
+    measured: {BET_m2_g: 36, pore_volume_cm3_g: 0.07}
+    parent_measured: {BET_m2_g: 2235, pore_volume_cm3_g: 1.34}
+    abstract_mg_g: 1530
+    caveat: >-
+      Not plausible as pore filling. The material's own pore volume, 0.07 cm3/g, holds about 84 mg/g of liquid HMF, and
+      even the empty parent's 1.34 cm3/g holds about 1,616 mg/g. Something other than filling pores must be taking HMF out of
+      solution: reaction with the amine, deposition outside the pores, or the assay. None of these has been tested, so the
+      number is kept as published and not used to rank anything.
+    src: uio67_si
+    from: text
+    where: Tables S1 and S3
+  - name: MOF-808
+    set: original
+    coreid: null
+    role: prefers_other
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water, pH not stated", T_K: 303, dose: 7.5 mg/mL, time: 2 h, analysis: null}
+    measured: {q_mg_g: 203, what: "HMF alone, at 100 mg/mL"}
+    note: Beside any of fructose, formic acid or levulinic acid it takes the other solute, 41 to 58 times over HMF. Uptakes of 245, 155 and 303 mg/g for fructose, formic and levulinic acid were seen only in a search summary.
+    src: mof808_si
+    from: text
+    where: Table S1
+  - name: UiO-66
+    set: added
+    coreid: "2015[Zr][fcu]3[ASR]1"
+    role: positive
+    match: Same framework. The sample is the paper's UiO-66-Std, one of three batches made by different recipes.
+    conditions: {medium: "water with levulinic acid, formic acid and fructose, 5 mg/g each; pH not stated", T_K: 303, dose: null, time: 2 h, analysis: null}
+    measured: {q_mg_g: 195, what: "beside three other solutes, HMF 20 mg/g at the start"}
+    not_comparable: measured only beside three other solutes, with HMF at 20 mg/g at the start
+    src: mof808_si
+    from: label
+    where: Fig. S3b
+  - name: HKUST-1
+    set: added
+    coreid: "2020[Cu][tbo]3[ASR]1"
+    role: positive
+    match: Same framework; the database holds 14 copies.
+    conditions: {medium: "water with fructose, 5 mg/g; pH not stated", T_K: 303, dose: null, time: 2 h, analysis: null}
+    measured: {q_mg_g: 243, what: "beside fructose, HMF 20 mg/g at the start; 210 beside levulinic acid and 148 beside formic acid"}
+    not_comparable: measured only beside one other solute, with HMF at 20 mg/g at the start
+    src: mof808_si
+    from: label
+    where: Fig. S10
+  - name: MIL-100(Al)
+    set: added
+    coreid: null
+    role: positive
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water with levulinic acid, formic acid and fructose, 5 mg/g each; pH not stated", T_K: 303, dose: null, time: 2 h, analysis: null}
+    measured: {q_mg_g: 121, what: "beside three other solutes, HMF 20 mg/g at the start"}
+    not_comparable: measured only beside three other solutes, with HMF at 20 mg/g at the start
+    src: mof808_si
+    from: label
+    where: Fig. S3b
+  - &al
+    name: CAU-23(Al)
+    set: added
+    coreid: null
+    role: positive
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water; the figure is captioned 'binary component' without naming the second", T_K: 298, dose: null, time: null, analysis: null}
+    digitised: aluminium/CAU-23(Al)
+    measured: {water_contact_angle_deg: [27.4, 26.8]}
+    src: al5_si
+    from: label
+    where: points from Fig. S8, contact angle from Fig. S2
+  - {<<: *al, name: MIL-53(Al)-FA, match: "Aluminium fumarate. Not in the public CoRE MOF 2024 release.", digitised: aluminium/MIL-53(Al)-FA, measured: {water_contact_angle_deg: [33.3, 32.1]}, where: "points from Fig. S8, contact angle from Fig. S1"}
+  - {<<: *al, name: MIL-53(Al)-NDC, digitised: aluminium/MIL-53(Al)-NDC, measured: {water_contact_angle_deg: [24.8, 24.8]}, where: "points from Fig. S8, contact angle from Fig. S4"}
+  - {<<: *al, name: MIL-53(Al)-BPDC, digitised: aluminium/MIL-53(Al)-BPDC, measured: {water_contact_angle_deg: [17.4, 16.7]}, where: "points from Fig. S8, contact angle from Fig. S5"}
+  - name: MAF-5
+    set: added
+    coreid: null
+    role: prefers_other
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water with furfural", T_K: null, dose: null, time: null, analysis: null}
+    measured: {q_mg_g: 2.0, what: beside furfural}
+    note: "Takes furfural and almost no HMF: 117 times more furfural per unit concentration."
+    doi: 10.1021/acs.iecr.0c01415
+    access: quoted
+    quoted_by: bd11
+    from: text
+    where: Table 4 of 10.1016/j.seppur.2022.121756
+  - name: MAF-6
+    set: added
+    coreid: null
+    role: prefers_other
+    match: Not in the public CoRE MOF 2024 release.
+    conditions: {medium: "water with furfural", T_K: null, dose: null, time: null, analysis: null}
+    measured: {q_mg_g: 58.9, what: beside furfural}
+    note: "Prefers furfural to HMF, 7.6 times per unit concentration."
+    doi: 10.1021/acs.iecr.0c01415
+    access: quoted
+    quoted_by: bd11
+    from: text
+    where: Table 4 of 10.1016/j.seppur.2022.121756
+references_not_mofs:
+  - {name: XAD761 resin, T_K: 298, basis: wet resin, fitted: {model: Langmuir, q_max_mg_g: 105, K_L_per_g: 1.415, R2: 0.9758}, src: xad, from: text, where: Table 3}
+  - {name: XAD-4 resin, T_K: 298, basis: wet resin, fitted: {model: Langmuir, q_max_mg_g: 45, K_L_per_g: 0.312, R2: 0.9837}, src: xad, from: text, where: Table 3}
+  - {name: XAD7HP resin, T_K: 298, basis: wet resin, fitted: {model: Langmuir, q_max_mg_g: 31, K_L_per_g: 0.247, R2: 0.9915}, src: xad, from: text, where: Table 3}
+  - {name: "BD-11 resin, pH 2.78", T_K: 298, basis: wet resin, fitted: {model: "competitive Langmuir, q = a c / (1 + sum of b c)", a_HMF: 20.528, b_HMF: 0.183, a_LA: 11.245, b_LA: 0.009, a_FA: 3.720, b_FA: 0.010}, src: bd11, from: text, where: Table 3}
+  - {name: "BD-11 resin, pH 7.02", T_K: 298, basis: wet resin, fitted: {model: "competitive Langmuir, q = a c / (1 + sum of b c)", a_HMF: 25.923, b_HMF: 0.197, a_LA: 0.669, b_LA: 0.013, a_FA: 0.928, b_FA: 0.012}, src: bd11, from: text, where: Table 3}
+  - {name: amino biocarbon N-HC, T_K: 298, basis: dry, measured: {q_mg_g: 166, what: "at 30 mmol/L, 2 h"}, src: nhc, from: text, where: Table 3}
+  - {name: activated carbon MSC-30, role: negative control, T_K: 297, basis: dry, fitted: {model: Langmuir, q_max_mg_g: 716, q_max_se: 18, K_per_M: 714, K_se: 450}, takes_sugar_mg_g: {glucose: 208, fructose: 170}, src: nu1000_si, from: text, where: Table S2, note: It takes sugar as well as HMF.}

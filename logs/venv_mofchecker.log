@@ -1,0 +1,218 @@
+  error: subprocess-exited-with-error
+  
+  × Building wheel for pyeqeq (pyproject.toml) did not run successfully.
+  │ exit code: 1
+  ╰─> [205 lines of output]
+      warning: no files found matching '*.c' under directory 'src'
+      warning: build_py: byte-compiling is disabled, skipping.
+      
+      In file included from src/main.cpp:9:
+      In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/iomanip:48:
+      In file included from /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__config:15:
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/c++/v1/__configuration/availability.h:204:4: warning: "The selected platform is no longer supported by libc++." [-W#warnings]
+        204 | #  warning "The selected platform is no longer supported by libc++."
+            |    ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:45:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/attr.h:13:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/cast.h:13:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pytypes.h:997:23: warning: identifier '_s' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+        997 | inline str operator"" _s(const char *s, size_t size) { return {s, size}; }
+            |            ~~~~~~~~~~~^~
+            |            operator""_s
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:45:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/attr.h:13:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/cast.h:446:36: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+        446 |                 "  " + handle(frame->f_code->co_filename).cast<std::string>() +
+            |                                    ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:45:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/attr.h:13:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/cast.h:448:29: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+        448 |                 handle(frame->f_code->co_name).cast<std::string>() + "\n";
+            |                             ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:45:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/attr.h:13:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/cast.h:449:26: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+        449 |             frame = frame->f_back;
+            |                          ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:45:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/attr.h:13:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/cast.h:479:12: warning: '_PyThreadState_UncheckedGet' is deprecated [-Wdeprecated-declarations]
+        479 |     return _PyThreadState_UncheckedGet();
+            |            ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/cpython/pystate.h:220:1: note: '_PyThreadState_UncheckedGet' has been explicitly marked deprecated here
+        220 | Py_DEPRECATED(3.14) static inline PyThreadState*
+            | ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pyport.h:281:54: note: expanded from macro 'Py_DEPRECATED'
+        281 | #define Py_DEPRECATED(VERSION_UNUSED) __attribute__((__deprecated__))
+            |                                                      ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:45:
+      In file included from /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/attr.h:13:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/cast.h:1954:26: warning: identifier '_a' preceded by whitespace in a literal operator declaration is deprecated [-Wdeprecated-literal-operator]
+       1954 | constexpr arg operator"" _a(const char *name, size_t) { return arg(name); }
+            |               ~~~~~~~~~~~^~
+            |               operator""_a
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:2291:49: error: no member named 'frame' in '_ts'
+       2291 |     PyFrameObject *frame = PyThreadState_Get()->frame;
+            |                            ~~~~~~~~~~~~~~~~~~~  ^
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:2292:41: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+       2292 |     if (frame && (std::string) str(frame->f_code->co_name) == name &&
+            |                                         ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:2293:14: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+       2293 |         frame->f_code->co_argcount > 0) {
+            |              ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:2296:18: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+       2296 |             frame->f_locals, PyTuple_GET_ITEM(frame->f_code->co_varnames, 0));
+            |                  ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      In file included from src/main.cpp:20:
+      In file included from src/main.h:1:
+      /private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include/pybind11/pybind11.h:2296:52: error: member access into incomplete type 'PyFrameObject' (aka '_frame')
+       2296 |             frame->f_locals, PyTuple_GET_ITEM(frame->f_code->co_varnames, 0));
+            |                                                    ^
+      /opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14/pytypedefs.h:22:16: note: forward declaration of '_frame'
+         22 | typedef struct _frame PyFrameObject;
+            |                ^
+      src/main.cpp:327:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+        327 |     sprintf(buffer, "_EQeq_%s_%4.2f_%4.2f", method.c_str(), lambda, hI0);
+            |     ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:810:18: warning: comparison of integers of different signs: 'int' and 'const typename basic_string<char, std::char_traits<char>, std::allocator<char>>::size_type' (aka 'const unsigned long') [-Wsign-compare]
+        810 |         if (sInd == string::npos)
+            |             ~~~~ ^  ~~~~~~~~~~~~
+      src/main.cpp:883:13: warning: variable 'trueCount' set but not used [-Wunused-but-set-variable]
+        883 |         int trueCount = 0;
+            |             ^
+      src/main.cpp:1037:22: warning: comparison of integers of different signs: 'int' and 'const typename basic_string<char, std::char_traits<char>, std::allocator<char>>::size_type' (aka 'const unsigned long') [-Wsign-compare]
+       1037 |             if (sInd == string::npos)
+            |                 ~~~~ ^  ~~~~~~~~~~~~
+      src/main.cpp:1221:9: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1221 |         sprintf(buf, "CRYST1    %5.2f    %5.2f    %5.2f  %3.2f  %3.2f  %3.2f P1\n",
+            |         ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1227:9: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1227 |         sprintf(buf, "ATOM    %3d %s   MOL A   0     % 7.3f % 7.3f % 7.3f % 5.2f                %s\n",
+            |         ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1258:9: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1258 |         sprintf(buf, "  %4d  % 8.4f % 8.4f % 8.4f  Mof_%s   % 6.3f  0  0\n",
+            |         ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1267:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1267 |     sprintf(buf, "        %8.4f      %8.4f      %8.4f\n", aLength, bLength, cLength);
+            |     ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1269:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1269 |     sprintf(buf, "        %8.4f      %8.4f      %8.4f\n", alphaAngle * 180 / PI,
+            |     ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1273:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1273 |     sprintf(buf, "        %8.4f      %8.4f      %8.4f\n", aLength, bLength, cLength);
+            |     ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1288:5: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1288 |     sprintf(buf, "PBC%10.4f%10.4f%10.4f%10.4f%10.4f%10.4f%7s\n", aLength, bLength, cLength,
+            |     ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1294:9: warning: 'sprintf' is deprecated: This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead. [-Wdeprecated-declarations]
+       1294 |         sprintf(buf, "%-5s %14.9f %14.9f %14.9f XXXX %-7d %-7s %2s %6.3f\n", Symbol[i].c_str(),
+            |         ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/_stdio.h:278:1: note: 'sprintf' has been explicitly marked deprecated here
+        278 | __deprecated_msg("This function is provided for compatibility reasons only.  Due to security concerns inherent in the design of sprintf(3), it is highly recommended that you use snprintf(3) instead.")
+            | ^
+      /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/usr/include/sys/cdefs.h:227:48: note: expanded from macro '__deprecated_msg'
+        227 |         #define __deprecated_msg(_msg) __attribute__((__deprecated__(_msg)))
+            |                                                       ^
+      src/main.cpp:1306:9: warning: unused variable 'i' [-Wunused-variable]
+       1306 |     int i, j; // generic counter;
+            |         ^
+      src/main.cpp:1306:12: warning: unused variable 'j' [-Wunused-variable]
+       1306 |     int i, j; // generic counter;
+            |            ^
+      src/main.cpp:1429:22: warning: unused variable 'aii' [-Wunused-variable]
+       1429 |         const double aii = A[i][i];
+            |                      ^~~
+      19 warnings and 8 errors generated.
+      error: Command '['clang++', '-fno-strict-overflow', '-Wsign-compare', '-Wunreachable-code', '-fno-common', '-dynamic', '-DNDEBUG', '-g', '-O3', '-Wall', '-Isrc', '-I/private/var/folders/lw/f2lthbh97rdg4lqym7_2ps4r0000gn/T/pip-build-env-pqsckxwk/overlay/lib/python3.14/site-packages/pybind11/include', '-I/Users/user45/Documents/mof-hmf/opt/venv-mofchecker/include', '-I/opt/homebrew/opt/python@3.14/Frameworks/Python.framework/Versions/3.14/include/python3.14', '-c', 'src/main.cpp', '-o', 'build/temp.macosx-26.0-arm64-cpython-314/src/main.o', '-std=c++17', '-mmacosx-version-min=10.14', '-fvisibility=hidden', '-g0', '-stdlib=libc++', '-O3']' returned non-zero exit status 1.
+      [end of output]
+  
+  note: This error originates from a subprocess, and is likely not a problem with pip.
+  ERROR: Failed building wheel for pyeqeq
+error: failed-wheel-build-for-install
+
+× Failed to build installable wheels for some pyproject.toml based projects
+╰─> pyeqeq

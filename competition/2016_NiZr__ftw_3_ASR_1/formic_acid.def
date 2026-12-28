@@ -1,0 +1,27 @@
+# critical constants: Temperature [K], Pressure [Pa], Acentric factor
+1000.0
+5000000.0
+0.5
+# Number Of Atoms
+5
+# Number of groups
+1
+# G-group
+rigid
+# number of atoms
+5
+# atomic positions
+0 N0 -0.421926 -0.008134 0.015227
+1 N1 -0.547171 1.201936 0.016811
+2 N2 0.783887 -0.595041 -0.026809
+3 N3 -1.231281 -0.752074 0.046197
+4 N4 1.416491 0.153313 -0.051425
+# Chiral centers Bond BondDipoles Bend UrayBradley InvBend Torsion Imp.Torsion Bond/Bond Stretch/Bend Bend/Bend Stretch/Torsion Bend/Torsion IntraVDW IntraCoulomb
+0 4 0 0 0 0 0 0 0 0 0 0 0 0 0
+# Bond stretch: atom n1-n2, type, parameters
+0 1 RIGID_BOND
+0 2 RIGID_BOND
+0 3 RIGID_BOND
+2 4 RIGID_BOND
+# Number of config moves
+0

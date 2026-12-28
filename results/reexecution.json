@@ -1,0 +1,764 @@
+{
+ "stage": "s11_reexecution",
+ "command": "bin/run.py all --force",
+ "tool": "hmfscreen.all",
+ "tool_version": "6116d8906ca0",
+ "inputs": {
+  "src/hmfscreen/all.py": "6116d8906ca026738599da1e5bb1b7d301c62b048457289f96a0cd592d05366e"
+ },
+ "output": {
+  "target": [
+   {
+    "at": "2026-12-28T13:10:01+00:00",
+    "seconds": 2.8,
+    "inputs_changed": [
+     "config/operating.yaml"
+    ],
+    "compared": {
+     "values": 377,
+     "different": 5,
+     "only_in_one": 5,
+     "largest_relative_change": 0.0,
+     "examples": {
+      "/furan_thermal_amplitude/amplitude_A": [
+       null,
+       0.031258305502730045
+      ],
+      "/furan_thermal_amplitude/T_K": [
+       null,
+       298.15
+      ],
+      "/furan_planar": [
+       null,
+       true
+      ],
+      "/furan_thermal_amplitude/lowest_wavenumber_cm": [
+       null,
+       24.176605024830423
+      ],
+      "/furan_thermal_amplitude/tool": [
+       null,
+       "GFN2-xTB 6.8.0"
+      ]
+     }
+    }
+   }
+  ],
+  "identity": [
+   {
+    "at": "2026-12-28T13:10:08+00:00",
+    "seconds": 7.5,
+    "inputs_changed": [],
+    "compared": null
+   }
+  ],
+  "geometry": [
+   {
+    "at": "2026-12-28T13:10:09+00:00",
+    "seconds": 0.7,
+    "inputs_changed": [
+     "results/target.json"
+    ],
+    "compared": {
+     "values": 5915,
+     "different": 45,
+     "only_in_one": 21,
+     "largest_relative_change": 0.5,
+     "examples": {
+      "/frameworks/2021[CuMn][tfz]3[ASR]1/verdict": [
+       "rejected",
+       "closed_form"
+      ],
+      "/frameworks/2020[U][hcb]2[ASR]2/open_copy": [
+       null,
+       "2020[U][hcb]2[ASR]3"
+      ],
+      "/frameworks/2022[Cd][nuc]3[ION]1/verdict": [
+       "rejected",
+       "closed_form"
+      ],
+      "/frameworks/2020[Cd][pcu]3[ASR]2/open_copy": [
+       null,
+       "2020[Cd][pcu]3[ASR]3"
+      ],
+      "/frameworks/2019[Cd][cem]2[ASR]2/open_copy": [
+       null,
+       "2019[Cd][cem]2[ASR]1"
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-28T13:16:37+00:00",
+    "seconds": 1.4,
+    "inputs_changed": [
+     "config/flexible.yaml",
+     "src/hmfscreen/geometry.py"
+    ],
+    "compared": {
+     "values": 5959,
+     "different": 48,
+     "only_in_one": 44,
+     "largest_relative_change": 0.3333333333333333,
+     "examples": {
+      "/frameworks/2023[Sc][nan]3[ASR]2/doubt/doi": [
+       null,
+       "10.1039/D2CC04649K"
+      ],
+      "/frameworks/2020[Cu][sql]2[ASR]5/doubt/text": [
+       null,
+       "its paper reports uptake of dyes (a dye can also sit on the outside of the particles)"
+      ],
+      "/frameworks/2018[Mn][nan]3[ASR]1/doubt/text": [
+       null,
+       "its paper reports uptake of dyes (the paper itself asks whether the dyes are adsorbed or degraded)"
+      ],
+      "/frameworks/2018[Cd][nan]3[ASR]4/doubt/text": [
+       null,
+       "its paper reports uptake of benzene and cyclohexane vapour (the outcome is not in the part of the abstract that was read)"
+      ],
+      "/frameworks/2023[Sc][nan]3[ASR]6/doubt/text": [
+       null,
+       "its paper reports uptake of isopentane (seen only at 50 bar and above)"
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-28T13:19:52+00:00",
+    "seconds": 0.5,
+    "inputs_changed": [
+     "src/hmfscreen/geometry.py"
+    ],
+    "compared": {
+     "values": 5959,
+     "different": 0,
+     "only_in_one": 0,
+     "largest_relative_change": 0.0,
+     "examples": {}
+    }
+   }
+  ],
+  "mofcheck": [
+   {
+    "at": "2026-12-28T13:12:44+00:00",
+    "seconds": 154.5,
+    "inputs_changed": [
+     "results/geometry.json",
+     "config/thresholds.yaml"
+    ],
+    "compared": {
+     "values": 1268,
+     "different": 28,
+     "only_in_one": 27,
+     "largest_relative_change": 0.024875621890547265,
+     "examples": {
+      "/frameworks/2021[CuMn][tfz]3[ASR]1/verdict": [
+       null,
+       "pass"
+      ],
+      "/frameworks/2019[V][bpq]3[ASR]3/verdict": [
+       null,
+       "pass"
+      ],
+      "/frameworks/2024[Ni][sql]2[ASR]2/verdict": [
+       null,
+       "pass"
+      ],
+      "/frameworks/2019[Zn][mog]3[ASR]1/annotations/0": [
+       null,
+       "has_oms"
+      ],
+      "/frameworks/2019[Er][hcb]2[ASR]1/annotations/0": [
+       null,
+       "has_oms"
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-28T13:19:41+00:00",
+    "seconds": 183.9,
+    "inputs_changed": [
+     "results/geometry.json"
+    ],
+    "compared": {
+     "values": 1269,
+     "different": 2,
+     "only_in_one": 1,
+     "largest_relative_change": 0.0012422360248447205,
+     "examples": {
+      "/frameworks/2015[Zr][fcu]3[ASR]1/verdict": [
+       null,
+       "pass"
+      ],
+      "/summary/pass": [
+       804,
+       805
+      ]
+     }
+    }
+   }
+  ],
+  "stability": [
+   {
+    "at": "2026-12-28T13:12:46+00:00",
+    "seconds": 1.8,
+    "inputs_changed": [
+     "config/stability.yaml",
+     "config/operating.yaml",
+     "src/hmfscreen/stability.py"
+    ],
+    "compared": {
+     "values": 19194,
+     "different": 201,
+     "only_in_one": 0,
+     "largest_relative_change": 0.9375,
+     "examples": {
+      "/frameworks/2011[Zn][sod]3[ASR]3/B_neutralised/note": [
+       "Azolate frameworks usually resist base but not acid, because protons bind azolates strongly. ZIF-8 is the tested member (10.1021/acsomega.5c13152).",
+       "About 40% of the crystalline phase lost within 2 h at pH 6.5, then no further loss to 24 h. The medium was phosphate-buffered, and phosphate itself attacks ZIF-8, so the loss in a phosphate-free stream may differ."
+      ],
+      "/frameworks/2019[Cu][tbo]3[ASR]1/B_neutralised/note": [
+       "Class evidence, not a test of this framework. MOF-5(Zn) and HKUST-1(Cu) are classed as water sensitive (10.1021/acs.chemrev.9b00746, full text); most Cu-O frameworks are described as prone to hydrolysis and Zn-MOF-74 as water sensitive (10.1039/d3sc06076d, full text); HKUST-1 is second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055). Exceptions are published, so an individual framework may be excluded wrongly.",
+       "Films unstable in neutral water; powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had changed clearly by 24 h (10.1038/s41598-019-47314-1, search summary). Against that, powder unchanged after 12 h in water (10.1039/d1ra00942g, search summary)."
+      ],
+      "/frameworks/2014[Cu][tbo]3[ASR]4/B_neutralised/evidence": [
+       "none",
+       "this_framework"
+      ],
+      "/frameworks/2020[Cu][tbo]3[ASR]2/A_as_received/access": [
+       "full_text",
+       "abstract"
+      ],
+      "/frameworks/2019[Cu][tbo]3[ASR]3/B_neutralised/access": [
+       null,
+       "abstract"
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-28T14:30:21+00:00",
+    "seconds": 0.8,
+    "inputs_changed": [
+     "config/stability.yaml"
+    ],
+    "compared": {
+     "values": 19195,
+     "different": 6,
+     "only_in_one": 0,
+     "largest_relative_change": 0.08695652173913043,
+     "examples": {
+      "/frameworks/2019[Al][bpq]3[ASR]3/A_as_received/call": [
+       "supported",
+       "contested"
+      ],
+      "/frameworks/2019[Al][bpq]3[ASR]3/A_as_received/note": [
+       "Stable in neutral and acidic water, transformed in base. The pH values tested were not seen.",
+       "Called stable and highly resistant to hydrolysis in neutral and acidic water up to 100 C, transformed in base. The pH values could not be found. Sister frameworks disagree: one is stable from pH 2 (10.1039/c7nr06019j), one partly decomposes at pH 1 (10.1039/c8ta04407d)."
+      ],
+      "/frameworks/2019[Al][bpq]3[ASR]4/A_as_received/call": [
+       "supported",
+       "contested"
+      ],
+      "/frameworks/2019[Al][bpq]3[ASR]4/A_as_received/note": [
+       "Stable in neutral and acidic water, transformed in base. The pH values tested were not seen.",
+       "Called stable and highly resistant to hydrolysis in neutral and acidic water up to 100 C, transformed in base. The pH values could not be found. Sister frameworks disagree: one is stable from pH 2 (10.1039/c7nr06019j), one partly decomposes at pH 1 (10.1039/c8ta04407d)."
+      ],
+      "/calls/A_as_received/contested": [
+       21,
+       23
+      ]
+     }
+    }
+   }
+  ],
+  "geometry reexecute": [
+   {
+    "at": "2026-12-28T13:21:32+00:00",
+    "seconds": 99.8,
+    "inputs_changed": [],
+    "compared": {
+     "values": 514,
+     "different": 450,
+     "only_in_one": 78,
+     "largest_relative_change": 0.7043459176518844,
+     "examples": {
+      "/rows/38/raw": [
+       null,
+       "s.res    13.76472 13.28490  13.76472"
+      ],
+      "/rows/5/coreid": [
+       "2019[Al][fon]3[ASR]2",
+       "2019[Eu][nan]3[ION]1"
+      ],
+      "/rows/15/agrees": [
+       false,
+       true
+      ],
+      "/rows/53/raw": [
+       null,
+       "s.res    4.12612 2.89726  4.00438"
+      ],
+      "/rows/54/raw": [
+       null,
+       "s.res    5.37255 3.53538  5.23037"
+      ]
+     }
+    }
+   }
+  ],
+  "channels": [
+   {
+    "at": "2026-12-28T13:23:53+00:00",
+    "seconds": 141.0,
+    "inputs_changed": [
+     "results/target.json",
+     "results/geometry.json",
+     "src/hmfscreen/channels.py",
+     "config/thresholds.yaml"
+    ],
+    "compared": {
+     "values": 19150,
+     "different": 1250,
+     "only_in_one": 1247,
+     "largest_relative_change": 0.08673469387755102,
+     "examples": {
+      "/frameworks/2020[Cd][pcu]3[ASR]2/any_specific_contact": [
+       null,
+       false
+      ],
+      "/frameworks/2019[Sm][sqc]3[ASR]1/seconds": [
+       0.1,
+       null
+      ],
+      "/frameworks/2011[Zn][sod]3[ASR]3/pi_stacking/rings": [
+       null,
+       12
+      ],
+      "/frameworks/2017[Al][fon]3[ASR]1/seconds": [
+       2.9,
+       null
+      ],
+      "/frameworks/2013[ZnTi][pcu]3[ION]1/seconds": [
+       1.9,
+       null
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-28T15:44:23+00:00",
+    "seconds": 254.8,
+    "inputs_changed": [
+     "src/hmfscreen/channels.py"
+    ],
+    "compared": {
+     "values": 21568,
+     "different": 3976,
+     "only_in_one": 2418,
+     "largest_relative_change": 1.0,
+     "examples": {
+      "/frameworks/2022[Zn][nan]3[ION]1/confinement/placements_that_fit": [
+       null,
+       74
+      ],
+      "/frameworks/2019[Cd][nan]2[ASR]1/confinement/fraction_below_if_none": [
+       null,
+       null
+      ],
+      "/frameworks/2019[Er][nan]3[ASR]1/confinement/placements_that_fit": [
+       null,
+       32
+      ],
+      "/frameworks/2015[PrCo][nan]3[ASR]1/any_channel": [
+       false,
+       true
+      ],
+      "/frameworks/2020[Hf][flu]3[ASR]1/confinement/placements_that_fit": [
+       null,
+       3173
+      ]
+     }
+    }
+   }
+  ],
+  "channels sensitivity": [
+   {
+    "at": "2026-12-28T13:24:06+00:00",
+    "seconds": 13.6,
+    "inputs_changed": [],
+    "compared": null
+   },
+   {
+    "at": "2026-12-28T15:45:06+00:00",
+    "seconds": 42.7,
+    "inputs_changed": [
+     "src/hmfscreen/channels.py"
+    ],
+    "compared": {
+     "values": 18,
+     "different": 2,
+     "only_in_one": 2,
+     "largest_relative_change": 0.0,
+     "examples": {
+      "/rows/2/changed/2021[CuMn][tfz]3[ASR]1/1": [
+       "any",
+       null
+      ],
+      "/rows/3/changed/2021[Mn][nan]2[ASR]2/1": [
+       "any",
+       null
+      ]
+     }
+    }
+   }
+  ],
+  "packing": [
+   {
+    "at": "2026-12-28T13:35:05+00:00",
+    "seconds": 102.3,
+    "inputs_changed": [
+     "src/hmfscreen/packing.py"
+    ],
+    "compared": {
+     "values": 8870,
+     "different": 0,
+     "only_in_one": 0,
+     "largest_relative_change": 0.0,
+     "examples": {}
+    }
+   }
+  ],
+  "henry": [
+   {
+    "at": "2026-12-28T13:38:59+00:00",
+    "seconds": 234.1,
+    "inputs_changed": [],
+    "compared": null
+   },
+   {
+    "at": "2026-12-28T14:34:26+00:00",
+    "seconds": 244.7,
+    "inputs_changed": [
+     "results/stability.json"
+    ],
+    "compared": {
+     "values": 2023,
+     "different": 0,
+     "only_in_one": 0,
+     "largest_relative_change": 0.0,
+     "examples": {}
+    }
+   }
+  ],
+  "charges": [
+   {
+    "at": "2026-12-28T13:47:09+00:00",
+    "seconds": 490.2,
+    "inputs_changed": [],
+    "compared": null
+   }
+  ],
+  "zifs": [
+   {
+    "at": "2026-12-28T13:47:27+00:00",
+    "seconds": 17.5,
+    "inputs_changed": [],
+    "compared": null
+   },
+   {
+    "at": "2026-12-28T15:45:29+00:00",
+    "seconds": 22.9,
+    "inputs_changed": [
+     "src/hmfscreen/zifs.py"
+    ],
+    "compared": {
+     "values": 74,
+     "different": 71,
+     "only_in_one": 67,
+     "largest_relative_change": 0.5509009923623834,
+     "examples": {
+      "/zif90_by_ring/regular/0": [
+       null,
+       1.9884459886673093e-06
+      ],
+      "/water/ZIF-90 version 3/u_ads_K": [
+       -1678.9963666823805,
+       null
+      ],
+      "/water/ZIF-90 published ring, version 2/seed": [
+       null,
+       1
+      ],
+      "/water/ZIF-90 version 1/henry_err": [
+       4.3522764264368515e-08,
+       null
+      ],
+      "/water/ZIF-90 regular ring, version 1/n_eff": [
+       null,
+       18698.902421677685
+      ]
+     }
+    }
+   }
+  ],
+  "node": [
+   {
+    "at": "2026-12-28T13:50:14+00:00",
+    "seconds": 167.9,
+    "inputs_changed": [
+     "src/hmfscreen/node.py"
+    ],
+    "compared": {
+     "values": 611,
+     "different": 5,
+     "only_in_one": 3,
+     "largest_relative_change": 1.8759850322480416,
+     "examples": {
+      "/cif_sha256": [
+       "31c66a830cf219974b4d943d4f6887af946e1508a055da17e2e8b74c9e09fbab",
+       "986ba57a534a70dbf24a38cecd35e059ac8fa05d010b7120976c729f92ebd251"
+      ],
+      "/raw/path": [
+       null,
+       "results/raw/node/best.out.gz"
+      ],
+      "/raw/sha256": [
+       null,
+       "28dc89fbd6649feb41b8967f7965145ee5e3e6706a3c2fb1b7c7818ccfd2d623"
+      ],
+      "/best_energy_Eh": [
+       null,
+       -171.098672925237
+      ],
+      "/net_charge_before_neutralising": [
+       4.5429999998347625e-05,
+       -3.979600001358108e-05
+      ]
+     }
+    }
+   }
+  ],
+  "validate zif8": [
+   {
+    "at": "2026-12-28T13:50:55+00:00",
+    "seconds": 40.2,
+    "inputs_changed": [
+     "src/hmfscreen/validate.py",
+     "config/benchmark.yaml#frameworks/ZIF-8"
+    ],
+    "compared": {
+     "values": 42,
+     "different": 0,
+     "only_in_one": 0,
+     "largest_relative_change": 0.0,
+     "examples": {}
+    }
+   },
+   {
+    "at": "2026-12-28T14:56:22+00:00",
+    "seconds": 201.2,
+    "inputs_changed": [
+     "src/hmfscreen/validate.py"
+    ],
+    "compared": {
+     "values": 81,
+     "different": 61,
+     "only_in_one": 39,
+     "largest_relative_change": 0.8255923144385289,
+     "examples": {
+      "/sampler_check/1/sigma_apart": [
+       null,
+       1.170672260563144
+      ],
+      "/models/this work's charges/conformers/0/blocks": [
+       null,
+       14
+      ],
+      "/sampler_check/0/sampler": [
+       null,
+       0.6994675066637001
+      ],
+      "/models/this work's charges/conformers/1/sites": [
+       null,
+       1500
+      ],
+      "/models/published charges, 10.1002/cssc.201300408/conformers/1/blocks": [
+       null,
+       14
+      ]
+     }
+    }
+   }
+  ],
+  "validate": [
+   {
+    "at": "2026-12-28T14:09:32+00:00",
+    "seconds": 1116.8,
+    "inputs_changed": [
+     "results/node.json",
+     "config/benchmark.yaml",
+     "config/stages.yaml",
+     "config/thresholds.yaml",
+     "src/hmfscreen/validate.py",
+     "src/hmfscreen/raspa.py"
+    ],
+    "compared": {
+     "values": 96,
+     "different": 33,
+     "only_in_one": 0,
+     "largest_relative_change": 0.48806011482890455,
+     "examples": {
+      "/raspa_cross_check/hmf/raspa/raw/sha256": [
+       "eceef637acb2d406ae1988e4fa9a6e968f802d39a276a642bd90fcf0a6c468b4",
+       "601f61e9114c515ba2fc882f3a6f2d594650e1fb562eff8bf37bdda2caab2f72"
+      ],
+      "/structures/as_measured/within_tolerance": [
+       false,
+       true
+      ],
+      "/raspa_cross_check/water/raspa/raw/sha256": [
+       "f34754c20c2482f8b6456926d8c2f3b6d15ef5bf0013156a1c0b39c0f7ec44fd",
+       "13fdc42f838cdd7178603c24e629cdb4161727659f5f83a8a4ef916a3ab1dbc3"
+      ],
+      "/structures/as_measured/conformers/1/henry_err": [
+       13.094621357595626,
+       25.57843554857866
+      ],
+      "/structures/as_measured/conformers/0/henry_err": [
+       62.9298514244255,
+       114.80951092336099
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-28T15:00:57+00:00",
+    "seconds": 275.3,
+    "inputs_changed": [
+     "src/hmfscreen/validate.py"
+    ],
+    "compared": {
+     "values": 108,
+     "different": 70,
+     "only_in_one": 24,
+     "largest_relative_change": 0.9639872213654088,
+     "examples": {
+      "/structures/database/conformers/2/n_eff": [
+       8.485187205952137,
+       null
+      ],
+      "/structures/database/conformers/1/sites": [
+       null,
+       1500
+      ],
+      "/structures/database/conformers/0/sites": [
+       null,
+       1500
+      ],
+      "/structures/as_measured/converged": [
+       false,
+       true
+      ],
+      "/structures/database/conformers/0/placements": [
+       null,
+       1400000
+      ]
+     }
+    }
+   }
+  ],
+  "compete": [
+   {
+    "at": "2026-12-28T15:45:32+00:00",
+    "seconds": 3.0,
+    "inputs_changed": [],
+    "compared": null
+   }
+  ],
+  "dft": [
+   {
+    "at": "2026-12-28T15:45:38+00:00",
+    "seconds": 6.3,
+    "inputs_changed": [],
+    "compared": null
+   }
+  ],
+  "ingest": [
+   {
+    "at": "2026-12-28T15:55:39+00:00",
+    "seconds": 6.9,
+    "inputs_changed": [
+     "src/hmfscreen/sanity.py"
+    ],
+    "compared": {
+     "values": 26671,
+     "different": 0,
+     "only_in_one": 0,
+     "largest_relative_change": 0.0,
+     "examples": {}
+    }
+   }
+  ],
+  "ml dft": [
+   {
+    "at": "2026-12-28T15:58:45+00:00",
+    "seconds": 95.7,
+    "inputs_changed": [],
+    "compared": null
+   }
+  ],
+  "benchmark": [
+   {
+    "at": "2026-12-28T15:58:46+00:00",
+    "seconds": 1.3,
+    "inputs_changed": [
+     "results/channels.json",
+     "results/zifs.json",
+     "config/findings.yaml",
+     "src/hmfscreen/gates.py"
+    ],
+    "compared": {
+     "values": 646,
+     "different": 72,
+     "only_in_one": 67,
+     "largest_relative_change": 0.5509009923623834,
+     "examples": {
+      "/hydrophobicity/zinc_azolates/water/ZIF-90 published ring, version 1/seed": [
+       null,
+       1
+      ],
+      "/hydrophobicity/zinc_azolates/water/ZIF-90 published ring, version 2/insertions": [
+       null,
+       1000000
+      ],
+      "/hydrophobicity/zinc_azolates/water/ZIF-90 version 2/insertions": [
+       1000000,
+       null
+      ],
+      "/hydrophobicity/zinc_azolates/water/ZIF-90 version 3/henry_err": [
+       4.220461131206881e-08,
+       null
+      ],
+      "/hydrophobicity/zinc_azolates/water/ZIF-90 published ring, version 2/henry_err": [
+       null,
+       4.644585556684273e-08
+      ]
+     }
+    }
+   }
+  ],
+  "report": [
+   {
+    "at": "2026-12-28T15:58:57+00:00",
+    "seconds": 10.7,
+    "inputs_changed": [],
+    "compared": null
+   }
+  ]
+ },
+ "falsified_if": "A number changes between two runs on unchanged inputs by more than the error stated with it.",
+ "written_at": "2026-12-28T15:58:57+00:00"
+}

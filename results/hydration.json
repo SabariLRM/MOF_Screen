@@ -1,0 +1,108 @@
+{
+ "stage": "s6_force_field",
+ "command": "bin/run.py hydration",
+ "tool": "PySCF SMD, M05-2X/6-31G*",
+ "tool_version": "2.15.0",
+ "inputs": {
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "data/freesolv/database.txt": "2d13f095713bc39b85f85dd7b4e5483fbb12fc694bf253bb1d92a4c4d484f260",
+  "src/hmfscreen/hydration.py": "c29b3e2676e1dbb5b24b02227f5c2e1f5299baf7efdc2f032f0f1e4c5dd455a1"
+ },
+ "output": {
+  "guests": {
+   "HMF": [
+    {
+     "converged": true,
+     "gas_Eh": -457.8048789525823,
+     "dG_hyd_kcal": -9.794179693824871
+    },
+    {
+     "converged": true,
+     "gas_Eh": -457.8037736562188,
+     "dG_hyd_kcal": -10.355394258038196
+    },
+    {
+     "converged": true,
+     "gas_Eh": -457.8039451165413,
+     "dG_hyd_kcal": -10.229852578762241
+    }
+   ],
+   "levulinic_acid": [
+    {
+     "converged": true,
+     "gas_Eh": -420.96906738510523,
+     "dG_hyd_kcal": -10.78486290213937
+    },
+    {
+     "converged": true,
+     "gas_Eh": -420.9676913299959,
+     "dG_hyd_kcal": -11.183760516133878
+    },
+    {
+     "converged": true,
+     "gas_Eh": -420.9610873304604,
+     "dG_hyd_kcal": -11.99082626316558
+    }
+   ],
+   "formic_acid": [
+    {
+     "converged": true,
+     "gas_Eh": -189.72170753368852,
+     "dG_hyd_kcal": -5.990177150775065
+    }
+   ]
+  },
+  "check": {
+   "acetic acid": {
+    "smd": -6.50300071229768,
+    "measured": -6.69,
+    "measured_err": 0.6,
+    "reference": "10.1021/ct050097l"
+   },
+   "propionic acid": {
+    "smd": -6.221879148740331,
+    "measured": -6.46,
+    "measured_err": 0.6,
+    "reference": "10.1021/ct050097l"
+   },
+   "benzaldehyde": {
+    "smd": -4.858768370168421,
+    "measured": -4.02,
+    "measured_err": 0.6,
+    "reference": "10.1021/ct050097l"
+   },
+   "propanal": {
+    "smd": -3.6821572020563242,
+    "measured": -3.43,
+    "measured_err": 0.6,
+    "reference": "10.1021/ct050097l"
+   },
+   "benzyl alcohol": {
+    "smd": -6.480194395957172,
+    "measured": -6.62,
+    "measured_err": 0.6,
+    "reference": "10.1021/ct050097l"
+   },
+   "methanol": {
+    "smd": -5.146279360790329,
+    "measured": -5.1,
+    "measured_err": 0.6,
+    "reference": "10.1021/ct050097l"
+   }
+  },
+  "check_summary": {
+   "n": 6,
+   "mean_signed_error": -0.0953798650017094,
+   "mean_unsigned_error": 0.2836884460033155,
+   "largest": 0.8387683701684212,
+   "missing": [
+    "formic acid",
+    "furan",
+    "2-methylfuran",
+    "furfural"
+   ]
+  }
+ },
+ "falsified_if": "The model's aqueous affinity for a benchmark framework lies outside the experimental value's uncertainty combined with the model's own.",
+ "written_at": "2026-12-28T12:20:43+00:00"
+}

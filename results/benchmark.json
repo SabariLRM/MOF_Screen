@@ -1,0 +1,920 @@
+{
+ "stage": "s9_benchmark",
+ "command": "bin/run.py benchmark",
+ "tool": "hmfscreen.benchmark",
+ "tool_version": "f70f84a03185",
+ "inputs": {
+  "results/sanity.json": "795deca42e0bf43da9a9d913e932507fe287cf1bd02467f750da1c0c524579f7",
+  "results/geometry.json": "37da3d99ca6edb012ed9be7363a12be6179a5005e466a3cf9ea4f74f5d7e5d70",
+  "results/mofchecker.json": "d6ca36745828424d7ba5676e803698fe54ad5c782ef124ccf5487004422b9e0a",
+  "results/stability.json": "faabf9cffe58542c75eacbd38180cad156d02c27c764caca53a74ee1852f8980",
+  "results/identity.json": "222134ef9e5da0056c12f4f66fb0b6253cec721d7ecb301b5fa7381109a7caa3",
+  "results/packing.json": "8505c7726845f2a0d47aadd6c1606b4672c50e1d4ef6f646e6c926d4aa5352c0",
+  "results/henry.json": "1db34be1cc2d1857543fad494cf4ad907a9acb182230277a495402013a9e8537",
+  "results/channels.json": "a9265c53fc7dc0438a85d30b06ad183264f253772efa4f0940f648934c1cb585",
+  "results/literature.json": "0933d31ba0933bdfd53cbd3e906039e54d89ac6579c1cd66e8e437cd9834a796",
+  "results/zifs.json": "ce87f51ec1ffae01ae7119932de9ed4678c021dad63e18a7d581e0a4cece4188",
+  "config/benchmark.yaml": "4eb7e950cf312647a4abbeb82215e8bd422d81a75740f8d1e2bce831b8c53a7a",
+  "config/findings.yaml": "7e30ad14deabfaaec48eaf15da31eb2845245f5db93485189dfe0e73581bed6b",
+  "src/hmfscreen/benchmark.py": "f70f84a03185431a48650b72c2ac221855e96d12215e7b4e27c4f674e74084fd",
+  "src/hmfscreen/gates.py": "8edb88171b93accb94cd7846d44facf4189547c2578867086e3488d4ea3ed7a0",
+  "src/hmfscreen/identity.py": "37471efcca4a8bb65e58989af60e43ba9e6858cbd980aa901234ac78141f5091"
+ },
+ "output": {
+  "rows": [
+   {
+    "name": "NU-1000",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "copies": 3,
+    "same_material": true,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "ZIF-8",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "copies": 2,
+    "same_material": true,
+    "verdict": "rejected",
+    "gate": "s3_stability",
+    "reason": "Fully decomposed in under one hour at pH 4.5; the feed is more acidic.",
+    "doi": "10.1021/acsomega.5c13152",
+    "investigation": "Upheld. ZIF-8's HMF measurements were made in water without added acid. A separate study finds it about 40% dissolved in 2 h at pH 6.5 and gone within 1 h at pH 4.5 in phosphate buffer (10.1021/acsomega.5c13152), and the feed here is at pH 2.2. Phosphate itself attacks ZIF-8, so the rate in this feed is not known; the direction is. The gate was not loosened."
+   },
+   {
+    "name": "ZIF-90",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "ZIF-93",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-TDC",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "UiO-67-2AS(10)",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2015[Zr][fcu]3[ASR]2",
+    "copies": 1,
+    "same_material": false,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MOF-808",
+    "set": "original",
+    "role": "prefers_other",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "UiO-66",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "copies": 1,
+    "same_material": true,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": "Wrongly rejected at first. The pore gate judged the rigid crystal (4.077 A against 4.137 A), and the list of frameworks known to flex held only ZIF-8. Published work shows larger guests entering UiO-66 (10.1021/acs.jpcc.6b06148, 10.1021/la3004118). The list was completed by one standard for every rejected framework; the gate was not changed."
+   },
+   {
+    "name": "HKUST-1",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "copies": 14,
+    "same_material": true,
+    "verdict": "rejected",
+    "gate": "s3_stability",
+    "reason": "Films of HKUST-1 are called rather unstable in acidic, neutral and basic water. No pH in the abstract. The framework is also second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055, search summary).",
+    "doi": "10.3390/membranes11030207",
+    "investigation": "Upheld, on evidence in water rather than in acid. Films of it are described as rather unstable in aqueous media (10.3390/membranes11030207, abstract). Powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had clearly changed by 24 h (10.1038/s41598-019-47314-1, search summary). Two papers disagree: unchanged after 12 h in water (10.1039/d1ra00942g, search summary) and stable to water vapour (10.1021/ie202325p, abstract). Its HMF uptake was lowest beside formic acid (148 mg/g against 243 beside fructose), and its crystallinity afterwards was not reported."
+   },
+   {
+    "name": "MIL-100(Al)",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "CAU-23(Al)",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-FA",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-NDC",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-BPDC",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MAF-5",
+    "set": "added",
+    "role": "prefers_other",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MAF-6",
+    "set": "added",
+    "role": "prefers_other",
+    "scenario": "A_as_received",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "NU-1000",
+    "set": "original",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "copies": 3,
+    "same_material": true,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "ZIF-8",
+    "set": "original",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "copies": 2,
+    "same_material": true,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "ZIF-90",
+    "set": "original",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "ZIF-93",
+    "set": "original",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-TDC",
+    "set": "original",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "UiO-67-2AS(10)",
+    "set": "original",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": "2015[Zr][fcu]3[ASR]2",
+    "copies": 1,
+    "same_material": false,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MOF-808",
+    "set": "original",
+    "role": "prefers_other",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "UiO-66",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "copies": 1,
+    "same_material": true,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": "Wrongly rejected at first, for two reasons: the pore gate, as in the acidic feed, and a stability test in phosphate buffer, which attacks zirconium nodes itself. The second call is now \"contested\"."
+   },
+   {
+    "name": "HKUST-1",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "copies": 14,
+    "same_material": true,
+    "verdict": "kept",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-100(Al)",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "CAU-23(Al)",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-FA",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-NDC",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MIL-53(Al)-BPDC",
+    "set": "added",
+    "role": "positive",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MAF-5",
+    "set": "added",
+    "role": "prefers_other",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   },
+   {
+    "name": "MAF-6",
+    "set": "added",
+    "role": "prefers_other",
+    "scenario": "B_neutralised",
+    "coreid": null,
+    "copies": 0,
+    "same_material": false,
+    "verdict": "not in the database",
+    "gate": null,
+    "reason": null,
+    "doi": null,
+    "investigation": null
+   }
+  ],
+  "recall": {
+   "A_as_received": {
+    "original": {
+     "as_first_run": {
+      "kept": 1,
+      "of": 2,
+      "value": 0.5,
+      "interval_95": [
+       0.01257911709342505,
+       0.9874208829065749
+      ],
+      "lost": [
+       "ZIF-8"
+      ]
+     },
+     "now": {
+      "kept": 1,
+      "of": 2,
+      "value": 0.5,
+      "interval_95": [
+       0.01257911709342505,
+       0.9874208829065749
+      ],
+      "lost": [
+       "ZIF-8"
+      ]
+     }
+    },
+    "enlarged": {
+     "as_first_run": {
+      "kept": 1,
+      "of": 4,
+      "value": 0.25,
+      "interval_95": [
+       0.006309463209709866,
+       0.8058795503167565
+      ],
+      "lost": [
+       "ZIF-8",
+       "UiO-66",
+       "HKUST-1"
+      ]
+     },
+     "now": {
+      "kept": 2,
+      "of": 4,
+      "value": 0.5,
+      "interval_95": [
+       0.06758598648854294,
+       0.932414013511457
+      ],
+      "lost": [
+       "ZIF-8",
+       "HKUST-1"
+      ]
+     }
+    }
+   },
+   "B_neutralised": {
+    "original": {
+     "as_first_run": {
+      "kept": 2,
+      "of": 2,
+      "value": 1.0,
+      "interval_95": [
+       0.15811388300841897,
+       1.0
+      ],
+      "lost": []
+     },
+     "now": {
+      "kept": 2,
+      "of": 2,
+      "value": 1.0,
+      "interval_95": [
+       0.15811388300841897,
+       1.0
+      ],
+      "lost": []
+     }
+    },
+    "enlarged": {
+     "as_first_run": {
+      "kept": 3,
+      "of": 4,
+      "value": 0.75,
+      "interval_95": [
+       0.19412044968324338,
+       0.9936905367902902
+      ],
+      "lost": [
+       "UiO-66"
+      ]
+     },
+     "now": {
+      "kept": 4,
+      "of": 4,
+      "value": 1.0,
+      "interval_95": [
+       0.3976353643835253,
+       1.0
+      ],
+      "lost": []
+     }
+    }
+   }
+  },
+  "corrected_after_benchmark": [
+   {
+    "name": "UiO-66",
+    "gate": "s2_geometry",
+    "scenarios": [
+     "A_as_received",
+     "B_neutralised"
+    ],
+    "was": "rejected",
+    "now": "admitted as a known flexible framework"
+   },
+   {
+    "name": "UiO-66",
+    "gate": "s3_stability",
+    "scenarios": [
+     "B_neutralised"
+    ],
+    "was": "degrades",
+    "now": "contested"
+   }
+  ],
+  "wrongly_rejected": [
+   {
+    "name": "ZIF-8",
+    "set": "original",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "copies": 2,
+    "same_material": true,
+    "verdict": "rejected",
+    "gate": "s3_stability",
+    "reason": "Fully decomposed in under one hour at pH 4.5; the feed is more acidic.",
+    "doi": "10.1021/acsomega.5c13152",
+    "investigation": "Upheld. ZIF-8's HMF measurements were made in water without added acid. A separate study finds it about 40% dissolved in 2 h at pH 6.5 and gone within 1 h at pH 4.5 in phosphate buffer (10.1021/acsomega.5c13152), and the feed here is at pH 2.2. Phosphate itself attacks ZIF-8, so the rate in this feed is not known; the direction is. The gate was not loosened."
+   },
+   {
+    "name": "HKUST-1",
+    "set": "added",
+    "role": "positive",
+    "scenario": "A_as_received",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "copies": 14,
+    "same_material": true,
+    "verdict": "rejected",
+    "gate": "s3_stability",
+    "reason": "Films of HKUST-1 are called rather unstable in acidic, neutral and basic water. No pH in the abstract. The framework is also second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055, search summary).",
+    "doi": "10.3390/membranes11030207",
+    "investigation": "Upheld, on evidence in water rather than in acid. Films of it are described as rather unstable in aqueous media (10.3390/membranes11030207, abstract). Powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had clearly changed by 24 h (10.1038/s41598-019-47314-1, search summary). Two papers disagree: unchanged after 12 h in water (10.1039/d1ra00942g, search summary) and stable to water vapour (10.1021/ie202325p, abstract). Its HMF uptake was lowest beside formic acid (148 mg/g against 243 beside fructose), and its crystallinity afterwards was not reported."
+   }
+  ],
+  "precision": null,
+  "precision_reason": "Precision needs published non-performers among the frameworks that were screened. MOF-808, MAF-5, MAF-6 are published to take other solutes instead of HMF, and none of them is in the database.",
+  "coverage": {
+   "in_database": 4,
+   "of": 16
+  },
+  "stability_pass_rate": {
+   "A_as_received": {
+    "database": 0.3702290076335878,
+    "database_n": 786,
+    "benchmark": 0.5,
+    "benchmark_n": 4,
+    "benchmark_interval_95": [
+     0.06758598648854294,
+     0.932414013511457
+    ]
+   },
+   "B_neutralised": {
+    "database": 1.0,
+    "database_n": 786,
+    "benchmark": 1.0,
+    "benchmark_n": 4,
+    "benchmark_interval_95": [
+     0.3976353643835253,
+     1.0
+    ]
+   }
+  },
+  "capacity": [
+   {
+    "name": "NU-1000",
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "largest_uptake_mg_g": 240,
+    "pores_hold_mg_g": [
+     2222.0737019999997
+    ],
+    "packed_mg_g": 827.2328925272881,
+    "exceeds": false
+   },
+   {
+    "name": "ZIF-8",
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "largest_uptake_mg_g": 466,
+    "pores_hold_mg_g": [
+     837.3826383999999,
+     721.3076
+    ],
+    "packed_mg_g": 173.17017172285307,
+    "exceeds": false
+   },
+   {
+    "name": "ZIF-90",
+    "coreid": null,
+    "largest_uptake_mg_g": 307,
+    "pores_hold_mg_g": [
+     751.4626
+    ],
+    "packed_mg_g": null,
+    "exceeds": false
+   },
+   {
+    "name": "ZIF-93",
+    "coreid": null,
+    "largest_uptake_mg_g": 279,
+    "pores_hold_mg_g": [
+     817.8036
+    ],
+    "packed_mg_g": null,
+    "exceeds": false
+   },
+   {
+    "name": "MIL-53(Al)-TDC",
+    "coreid": null,
+    "largest_uptake_mg_g": 579.58,
+    "pores_hold_mg_g": [
+     494.5419999999999,
+     627.224
+    ],
+    "packed_mg_g": null,
+    "exceeds": false
+   },
+   {
+    "name": "UiO-67-2AS(10)",
+    "coreid": null,
+    "largest_uptake_mg_g": 1644.5,
+    "pores_hold_mg_g": [
+     84.43400000000001
+    ],
+    "packed_mg_g": null,
+    "exceeds": true
+   },
+   {
+    "name": "UiO-66",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "largest_uptake_mg_g": 195,
+    "pores_hold_mg_g": [
+     586.7885574
+    ],
+    "packed_mg_g": 28.41912931233415,
+    "exceeds": false
+   },
+   {
+    "name": "HKUST-1",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "largest_uptake_mg_g": 243,
+    "pores_hold_mg_g": [
+     998.7770231999999
+    ],
+    "packed_mg_g": 228.0363655451071,
+    "exceeds": false
+   }
+  ],
+  "contacts": [
+   {
+    "name": "NU-1000",
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "any_channel": true,
+    "specific_contact": true,
+    "minus_log10_water_henry": -5.1372791568882175
+   },
+   {
+    "name": "ZIF-8",
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "any_channel": true,
+    "specific_contact": false,
+    "minus_log10_water_henry": 5.970867482892331
+   },
+   {
+    "name": "UiO-66",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "any_channel": true,
+    "specific_contact": false,
+    "minus_log10_water_henry": 5.699955290308193
+   },
+   {
+    "name": "HKUST-1",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "any_channel": true,
+    "specific_contact": true,
+    "minus_log10_water_henry": 5.156146765377584
+   }
+  ],
+  "hydrophobicity": {
+   "zinc_azolates": {
+    "T_K": 298.0,
+    "zif90_formula": "C96H72N48O24Zn12",
+    "water": {
+     "ZIF-8 2015[Zn][sod]3[ASR]1": {
+      "henry_mol_kg_Pa": 1.0639901595918243e-06,
+      "henry_err": 6.131864656294755e-09,
+      "u_ads_K": -907.292519196648,
+      "n_eff": 36930.848588837085,
+      "insertions": 1000000,
+      "accepted_fraction": 0.407582,
+      "seed": 1
+     },
+     "ZIF-8 2011[Zn][sod]3[ASR]3": {
+      "henry_mol_kg_Pa": 1.228075302381743e-06,
+      "henry_err": 6.266524115251703e-09,
+      "u_ads_K": -984.6038524267302,
+      "n_eff": 31465.65899150682,
+      "insertions": 1000000,
+      "accepted_fraction": 0.417368,
+      "seed": 1
+     },
+     "ZIF-90 published ring, version 1": {
+      "henry_mol_kg_Pa": 4.065261332562357e-06,
+      "henry_err": 3.934249626739077e-08,
+      "u_ads_K": -1636.022292399757,
+      "n_eff": 14307.274141488027,
+      "insertions": 1000000,
+      "accepted_fraction": 0.444996,
+      "seed": 1
+     },
+     "ZIF-90 published ring, version 2": {
+      "henry_mol_kg_Pa": 4.8783971697042765e-06,
+      "henry_err": 4.644585556684273e-08,
+      "u_ads_K": -1725.8989063242136,
+      "n_eff": 12501.573205398112,
+      "insertions": 1000000,
+      "accepted_fraction": 0.444905,
+      "seed": 1
+     },
+     "ZIF-90 published ring, version 3": {
+      "henry_mol_kg_Pa": 4.7155949468671765e-06,
+      "henry_err": 4.5851946936450445e-08,
+      "u_ads_K": -1707.4166166436748,
+      "n_eff": 12947.121524933205,
+      "insertions": 1000000,
+      "accepted_fraction": 0.444939,
+      "seed": 1
+     },
+     "ZIF-90 regular ring, version 1": {
+      "henry_mol_kg_Pa": 1.9884459886673093e-06,
+      "henry_err": 1.8804808023897963e-08,
+      "u_ads_K": -1306.2037452849324,
+      "n_eff": 18698.902421677685,
+      "insertions": 1000000,
+      "accepted_fraction": 0.414777,
+      "seed": 1
+     },
+     "ZIF-90 regular ring, version 2": {
+      "henry_mol_kg_Pa": 2.059466587794709e-06,
+      "henry_err": 1.3194100835478329e-08,
+      "u_ads_K": -1315.50040429605,
+      "n_eff": 20555.474350002332,
+      "insertions": 1000000,
+      "accepted_fraction": 0.41488,
+      "seed": 1
+     },
+     "ZIF-90 regular ring, version 3": {
+      "henry_mol_kg_Pa": 2.001258542096012e-06,
+      "henry_err": 1.6542588320266733e-08,
+      "u_ads_K": -1302.2581630405878,
+      "n_eff": 20561.27937605498,
+      "insertions": 1000000,
+      "accepted_fraction": 0.414939,
+      "seed": 1
+     }
+    },
+    "measured_mg_g": {
+     "ZIF-8": 465,
+     "ZIF-90": 307,
+     "ZIF-93": 279
+    },
+    "zif8": [
+     1.0639901595918243e-06,
+     1.228075302381743e-06
+    ],
+    "zif90": [
+     1.9884459886673093e-06,
+     4.8783971697042765e-06
+    ],
+    "zif90_by_ring": {
+     "published": [
+      4.065261332562357e-06,
+      4.8783971697042765e-06
+     ],
+     "regular": [
+      1.9884459886673093e-06,
+      2.059466587794709e-06
+     ]
+    },
+    "zif93": null,
+    "zif93_reason": "No open crystal structure was found; the CSD entry would be needed.",
+    "ratio_zif90_to_zif8": [
+     1.6191564025519403,
+     4.585002150373048
+    ],
+    "order_reproduced": true
+   },
+   "aluminium_carboxylates": {
+    "measure": "water contact angle, degrees; a larger angle means more hydrophobic",
+    "frameworks": [
+     {
+      "name": "MIL-53(Al)-FA",
+      "contact_angle_deg": 32.7,
+      "uptake_mg_g": 123.35532261607233
+     },
+     {
+      "name": "CAU-23(Al)",
+      "contact_angle_deg": 27.1,
+      "uptake_mg_g": 203.29706700269688
+     },
+     {
+      "name": "MIL-53(Al)-TDC",
+      "contact_angle_deg": 25.799999999999997,
+      "uptake_mg_g": 272.66100253271844
+     },
+     {
+      "name": "MIL-53(Al)-NDC",
+      "contact_angle_deg": 24.8,
+      "uptake_mg_g": 205.63026760703286
+     },
+     {
+      "name": "MIL-53(Al)-BPDC",
+      "contact_angle_deg": 17.049999999999997,
+      "uptake_mg_g": 130.16838068337893
+     }
+    ],
+    "spearman": -0.3,
+    "p": 0.623837664781073
+   }
+  },
+  "size_warning": "A benchmark of this size cannot support a claim about thousands of frameworks: the 95% limits on every recall figure span most of the possible range."
+ },
+ "falsified_if": "Any benchmark positive present in the database is rejected for a reason its own publication contradicts.",
+ "written_at": "2026-12-28T15:58:46+00:00"
+}

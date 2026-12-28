@@ -1,0 +1,149 @@
+{
+ "stage": "s6b_second_isotherm",
+ "command": "bin/run.py validate zif8",
+ "tool": "hmfscreen Widom kernel; PySCF SMD",
+ "tool_version": "fbc00b18bc3c",
+ "inputs": {
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "results/hydration.json": "8f183d24a5f096fe3dc07d70bf07a0cc7509db14b173ffdce3b450a815d72a85",
+  "config/thresholds.yaml#smd_error": "47ff548e12bdfb4197323e06ae38dc7af91f7cef51c68998c824a41194aa40c3",
+  "config/thresholds.yaml#raspa_cutoff": "3fe52b97445f0e465632d7c4f00e72e576f26c1ff34de6e267603b7ba7578d95",
+  "src/hmfscreen/validate.py": "340011486c2ad8fce71c0633b08e2fe0ff566ca6f0f27824dc10ada4d36e4a74",
+  "src/hmfscreen/sampling.py": "1d2fccbe9d1a48b56d771e16af37fc33b8a16619db4ca1a3d64cfcea69ee97de",
+  "src/hmfscreen/sampling.c": "0ed12d798e9127e8802c5226b8d1eb48eb06578cf97ef3217036a1726ff508dc",
+  "src/hmfscreen/widom.py": "70b7dc207cd59c5f154e05e642b1cb3c8ea3ac9376bacebe0e5a4a57b981ac6a",
+  "src/hmfscreen/widom.c": "fbc00b18bc3c3349fcd3ef8fc65a43f3f720e5cc81f3d076abfe738865af7561",
+  "config/benchmark.yaml#frameworks/ZIF-8/measured": "cb1da9cd12af645a335640e6c74bb13404569657f6aed0ebfb55d954cec3a3cb",
+  "config/benchmark.yaml#frameworks/ZIF-8/fitted": "5b7377fb7d817f6c50aadef8edc591b35a6f553b046a953eb9053706804d73e7",
+  "config/benchmark.yaml#frameworks/ZIF-8/mixture_points": "229b3159f556f76fc34042e174c6243f5d7306b924c5773ee0ea79087cb32200",
+  "config/benchmark.yaml#frameworks/ZIF-8/conditions": "a7fff4682ee4a3f00af6b0c27f3d36b7f789b7c194a87b6b14b52e69dd134115",
+  "config/stages.yaml#s6b_second_isotherm": "d1c289764917638be708dbc78d8c35451178a27cd35d4fc0f6ca7a147e39aa07"
+ },
+ "output": {
+  "framework": "2015[Zn][sod]3[ASR]1",
+  "T_K": 298,
+  "experiment_L_kg": 154.845,
+  "experiment_from_mixture_points_L_kg": 388.8819285885663,
+  "secant_at_lowest_point_L_kg": 68.79310344827586,
+  "models": {
+   "this work's charges": {
+    "conformers": [
+     {
+      "henry_mol_kg_Pa": 0.6994675066637001,
+      "henry_err": 0.005945995318998881,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -53.635710632653584
+     },
+     {
+      "henry_mol_kg_Pa": 0.6549646456926239,
+      "henry_err": 0.0054369760124792525,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -53.04028640805787
+     },
+     {
+      "henry_mol_kg_Pa": 0.9149363820432321,
+      "henry_err": 0.015380915878279298,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -54.51483341430792
+     }
+    ],
+    "converged": true,
+    "model_L_kg": 0.0784746428167649,
+    "log10_model_over_experiment": -3.295167838743672,
+    "tolerance_log10": {
+     "smd": 0.7333740489545988,
+     "sampling": 0.004640641339066516,
+     "experiment": 0.6564044473350754
+    },
+    "tolerance_total_log10": 1.3944191376287407,
+    "within_tolerance": false,
+    "omission_test": {
+     "without_desolvation_L_kg": 1830764.9753794665,
+     "factor": 23329382.710976183,
+     "expected_between": [
+      15233413.057854904,
+      39298630.44835923
+     ]
+    }
+   },
+   "published charges, 10.1002/cssc.201300408": {
+    "conformers": [
+     {
+      "henry_mol_kg_Pa": 0.6786067248825328,
+      "henry_err": 0.00802146449695361,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -53.53733742939424
+     },
+     {
+      "henry_mol_kg_Pa": 0.6216506282737014,
+      "henry_err": 0.00658342535675722,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -52.741747537857044
+     },
+     {
+      "henry_mol_kg_Pa": 0.8349378886738977,
+      "henry_err": 0.012339661454046436,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -53.91996716297468
+     }
+    ],
+    "converged": true,
+    "model_L_kg": 0.0746269582702113,
+    "log10_model_over_experiment": -3.3170014458797756,
+    "tolerance_log10": {
+     "smd": 0.7333740489545988,
+     "sampling": 0.005350846278439587,
+     "experiment": 0.6564044473350754
+    },
+    "tolerance_total_log10": 1.3951293425681137,
+    "within_tolerance": false,
+    "omission_test": {
+     "without_desolvation_L_kg": 1741000.8700418088,
+     "factor": 23329382.710976183,
+     "expected_between": [
+      15233413.057854904,
+      39298630.44835923
+     ]
+    }
+   }
+  },
+  "sampler_check": [
+   {
+    "plain_insertion": 0.7052795183153535,
+    "plain_err": 0.01887398717063744,
+    "sampler": 0.6994675066637001,
+    "sampler_err": 0.005945995318998881,
+    "sigma_apart": 0.29370745926420866
+   },
+   {
+    "plain_insertion": 0.6818849129725574,
+    "plain_err": 0.0223435716086979,
+    "sampler": 0.6549646456926239,
+    "sampler_err": 0.0054369760124792525,
+    "sigma_apart": 1.170672260563144
+   },
+   {
+    "plain_insertion": 0.9389864973740253,
+    "plain_err": 0.04622057470285334,
+    "sampler": 0.9149363820432321,
+    "sampler_err": 0.015380915878279298,
+    "sigma_apart": 0.4937148099704836
+   }
+  ],
+  "validated": false
+ },
+ "falsified_if": "ZIF-8's modelled aqueous slope lies outside the same tolerance. Either isotherm missed means the model is not validated.",
+ "written_at": "2026-12-28T14:56:22+00:00"
+}

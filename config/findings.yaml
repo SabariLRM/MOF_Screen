@@ -1,0 +1,173 @@
+# Written by hand: what was found wrong, why each rejected benchmark positive was rejected, and what was decided when.
+corrections:
+  - what: UiO-66 rejected by the pore gate
+    was: "Rejected in both feeds: rigid pore aperture 4.077 A against the 4.137 A HMF needs"
+    now: "Passes as a known flexible framework. It takes up 195 mg/g HMF, and published work shows guests wider than its rigid aperture getting in (10.1021/acs.jpcc.6b06148, 10.1021/la3004118)."
+    effect: "A wrong exclusion that the benchmark exposed. The cause was a list of flexible frameworks that held only ZIF-8. The abstracts of 441 of the 447 frameworks the pore gate rejected were then searched by the same standard, and no other framework met it. The gate itself was not changed."
+  - what: UiO-66 near neutral pH
+    was: "Degrades, on a test in phosphate buffer"
+    now: "Contested. Phosphate attacks zirconium nodes itself, so that test says little about this feed."
+    effect: Changed after seeing the benchmark. It returns UiO-66 to the neutralised feed's list.
+  - what: Iron(II) frameworks in acid
+    was: Four frameworks with iron(II) nodes were given iron(III)'s acid stability
+    now: They follow the rule for low-valent metals and fail in acid
+    effect: "Removed from the acidic feed's list: 2017[FeCr][hcb]2[ASR]1, 2020[Fe][nan]3[ASR]1, 0000[Fe][nbo]3[ASR]1, 2017[Fe][kag]3[ASR]1."
+  - what: Aluminium carboxylates in acid
+    was: Supported as a class, like zirconium, iron(III) and chromium
+    now: Contested. Published tests disagree from one framework to the next at pH 1 to 2.
+    effect: 15 entries moved from supported to contested.
+  - what: MIL-53(Al) in acid
+    was: "Supported, on its own paper (10.1016/j.ijhydene.2013.07.054)"
+    now: "Contested. The paper calls it stable in acidic water, but no pH could be found, and its class is contested."
+    effect: It had headed the untested shortlist for the acidic feed; it now stands in the contested list.
+  - what: One framework, two verdicts
+    was: Copies of a framework in the database were judged one by one, and two copies of ZIF-8 came out differently
+    now: "Copies are recognised by their bonding, topology and interpenetration, and evidence belongs to the framework"
+    effect: "1,472 entries are 1,211 frameworks. All counts are given both ways."
+  - what: Packed HMF as a bound on capacity
+    was: Described as a lower bound on what a framework takes up
+    now: "Wrong. NU-1000 packs 827 mg/g and takes up 240. Packing says how much fits, not how much adsorbs."
+    effect: Reworded everywhere. It is one of four ranking channels, never a capacity.
+  - what: Hydrophobicity as the strongest handle on HMF uptake
+    was: "The brief's starting point, from the ZIF and polymer papers"
+    now: "Contested. Across five aluminium frameworks measured in one laboratory, the more hydrophobic ones do not take up more HMF (10.1021/acsami.6c13523)."
+    effect: It is one of four ranking channels and gates nothing.
+  - what: MIL-53(Al)-TDC's published capacity
+    was: "579.58 mg/g, read as a plateau"
+    now: "It is the uptake at 20 g/L, on a curve still rising. It equals 92 to 117% of the framework's own pore volume filled with liquid HMF, so the last part of the curve cannot be pore filling. The constants printed in the supporting information do not reproduce the plot beside them."
+    effect: Frameworks are compared at the feed's 5.021 g/L, from the measured points.
+  - what: "The brief's 12:1 HMF/levulinic acid selectivity on amino biocarbon"
+    was: Read as a selectivity
+    now: "It is a ratio of uptakes after 20 minutes, with levulinic acid only bounded (below 10 mg/g). At 60 minutes the ratio is 8.9. Per unit of concentration the factor is about 1.2, and formic acid is preferred to HMF (0.34)."
+    effect: The paper's figure is quoted with this reading beside it.
+  - what: Biocarbon over cycles
+    was: "166 to 140 mg/g over four cycles, without a desorption solvent, for a Tris-modified biocarbon"
+    now: "The figures stand in the amino biocarbon paper's own Fig. 5 (10.1016/j.colsurfa.2021.128187): 166, 148, about 140 and about 140 mg/g, regenerated with ethyl acetate"
+    effect: The solvent is recorded with every cycle figure.
+  - what: Water vapour pressure
+    was: From a secondary source
+    now: "NIST Chemistry WebBook, Antoine constants"
+    effect: None on any ranking.
+  - what: CP2K on this computer
+    was: "Described as only present in a container that was busy with another calculation"
+    now: "CP2K 2026.1 has been installed directly on this Mac since April"
+    effect: "So PBE-D3(BJ) energies can be run here, and stage 6d compares UMA with them. The first version of the output reader also missed this release's energy line; it was fixed before any energy was read."
+  - what: Usual recipe for UMA interaction energies
+    was: "Energy of framework and guest together, minus two separate runs"
+    now: "Energy of the pair, minus the energy of the same atoms with every link between framework and guest cut"
+    effect: "By the usual recipe a molecule 12 to 16 A from the nearest atom of the database's NU-1000 is repelled by 24 to 27 kJ/mol, because the model picks its internal weights from the composition of the whole system. This was found, and the zero changed, before UMA had been compared with any measurement or with DFT. The fault changes with the framework: +14 kJ/mol for HMF in NU-1000 as measured and -14 to -15 in ZIF-8. Both push UMA's uptake towards the experiment, so the usual recipe lands inside the limits by accident. Results by both recipes are reported."
+  - what: The model of ZIF-90
+    was: "Built on the linker ring as published. Its water affinity came out 3.6 to 4.6 times that of ZIF-8."
+    now: "The published ring is out of shape (its carbon-carbon bond is 1.22 A long, about 1.36 in ZIF-8; 10.1021/ja805222x), so ZIF-90 was also built with ZIF-8's ring. The ratio is then 1.6 to 1.9."
+    effect: "ZIF-90 attracts more water than ZIF-8 with either ring, as its lower HMF uptake suggests. How much more depends on the ring, so only the order is used. A test of the code had failed on this structure and led to the ring."
+  - what: HMF treated as rigid
+    was: Assumed, with three conformers
+    now: "Turning the aldehyde costs 52 kJ/mol, but turning the hydroxymethyl group costs 4 and its hydroxyl 7, two to three times the thermal energy. The molecule changes shape freely there."
+    effect: "Three rigid conformers stand in for a flexible molecule. The classical model and UMA share this limit, so it does not favour either."
+  - what: UiO-66 without a single HMF contact
+    was: "No channel at all, not even room for HMF, from 3,000 random placements"
+    now: "HMF fits, but only about 5 in a million random placements do. No specific contact fits under the strict rule, which lets no two atoms overlap. The next entry says what that zero is worth."
+    effect: "The search was lengthened to the packing stage's 1.5 million tries, after seeing the benchmark. No criterion changed, and the ranking does not use this figure."
+  - what: Zeros in the contact search
+    was: "Read as proof that the rigid crystals of UiO-66 and ZIF-8 offer HMF no specific contact"
+    now: "They mean that none fits with every pair of atoms outside its van der Waals radii. UMA's relaxed structures show a hydrogen bond from UiO-66's metal node to HMF's hydroxyl oxygen (2.37 A, 171 degrees). In ZIF-8 they show HMF's O-H group pointing at the linker's ring, a contact the search does not look for."
+    effect: "A second pass allows overlaps of up to 0.4 A and is given beside the strict one. The strict counts still form the tiers, because loosening the rule after seeing the benchmark would favour UiO-66. The difference counts as an error in the share of trials in which a framework stays in the first tier."
+  - what: Water beside O-H and N-H groups in the classical model
+    was: "One kind of hydrogen for every framework atom, as in the published parameter table, and no error counted for it"
+    now: "The table keeps water too far from such groups: it puts water at a hydroxyl group of UiO-66 at +171 kJ/mol, where UMA finds a hydrogen bond. Water affinity is now computed a second time, with DREIDING's own hydrogen on O-H and N-H groups."
+    effect: "The published table still forms the tiers. The difference counts as an error in the share of trials in which a framework stays in the first tier."
+  - what: The classical model on NU-1000
+    was: "Too strong by a factor of 6.7: inside the tolerance, but one HMF conformer had not converged (61% error after 98 million insertions)"
+    now: "Too strong by a factor of 14 (3,211 against 228 L/kg), outside the tolerance, with every conformer converged to 4% or better by a sampler that also visits the rare tight sites"
+    effect: "An outright failure on both test frameworks. The tolerance rule was not changed; its sampling term shrank with the better sampling."
+  - what: Aqueous affinity of NU-1000 from the database structure
+    was: "Henry coefficient 1,820 +/- 4,533 mol/(kg Pa) from 400 RASPA insertions, and 2,101 +/- 3,179 from a repeat"
+    now: "Above 1e10. The rare configurations that bind HMF to bare zirconium had not been sampled, and RASPA's error bar gave no hint of it."
+    effect: Never reported as a result. It is why insertions now come from a faster kernel, checked against RASPA2 where RASPA2 converges, and why every average carries its effective sample size.
+  - what: The structure of NU-1000 in the database
+    was: Taken as the framework that was measured
+    now: "Its node has lost the eight terminal oxygens that the original crystal structure (COD 7230579) shows at full occupancy. The zirconium is bare."
+    effect: The force field is judged on the structure as measured. Any database framework with a bare metal that HMF can reach carries a flag.
+  - what: A statement about the dry-pore model
+    was: Leaving out the pore's water can only make HMF bind too strongly
+    now: Wrong. It also leaves out the water that hydrates the exposed face of adsorbed HMF, which makes HMF bind too weakly. The sign of the error is not known in advance.
+    effect: Corrected in the source before the validation result was recorded. The tolerance was not changed.
+  - what: Units of the model's aqueous slope
+    was: Labelled L/kg while in m3/kg
+    now: Converted, with a test that an ideal gas in 1 L of void gives exactly 1 L/kg
+    effect: Fixed before any value was used.
+  - what: EQeq charges
+    was: "Scrambled, because the tool assumes a column order the database files do not use (correlation with PACMAN 0.35 for ZIF-8)"
+    now: "Read from a plain CIF (correlation 0.88)"
+    effect: No scrambled value was used.
+  - what: Stability called by metal-linker class alone
+    was: All low-valent carboxylates called unstable in acid
+    now: Papers on individual frameworks override the class (for example JLU-MOF66 and JLU-MOF67, stable at pH 2)
+    effect: Survivors of the acid gate changed; the class rule applies only where no paper on the framework was found.
+  - what: ZIF-8 scored nothing on every contact channel
+    was: Confinement was computed but not counted as a channel
+    now: Counted, as the brief lists it
+    effect: Changed after seeing the benchmark. ZIF-8 still makes none of the pi, hydrogen-bond, amine and metal contacts that the search looks for.
+  - what: Sanity rules
+    was: The first version rejected sound frameworks, among them UiO-type nodes stored without their protons
+    now: Those pass with the flag "node protons missing"; undetermined charges pass with a flag
+    effect: 220 frameworks still fail, 184 of them on charge balance.
+  - what: Planarity tolerance for the furan ring
+    was: 0.05 A, quoted from memory
+    now: Computed from HMF's own vibrations
+    effect: None. The ring is flat to 0.002 A.
+# Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
+investigations:
+  ZIF-8:
+    A_as_received: >-
+      Upheld. ZIF-8's HMF measurements were made in water without added acid. A separate study finds it
+      about 40% dissolved in 2 h at pH 6.5 and gone within 1 h at pH 4.5 in phosphate buffer
+      (10.1021/acsomega.5c13152), and the feed here is at pH 2.2. Phosphate itself attacks ZIF-8, so the rate in this
+      feed is not known; the direction is. The gate was not loosened.
+  HKUST-1:
+    A_as_received: >-
+      Upheld, on evidence in water rather than in acid. Films of it are described as rather unstable in aqueous media (10.3390/membranes11030207,
+      abstract). Powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had clearly changed by 24 h
+      (10.1038/s41598-019-47314-1, search summary). Two papers disagree: unchanged after 12 h in water (10.1039/d1ra00942g,
+      search summary) and stable to water vapour (10.1021/ie202325p, abstract). Its HMF uptake was lowest beside formic
+      acid (148 mg/g against 243 beside fructose), and its crystallinity afterwards was not reported.
+  UiO-66:
+    A_as_received: >-
+      Wrongly rejected at first. The pore gate judged the rigid crystal (4.077 A against 4.137 A), and the list of frameworks known to
+      flex held only ZIF-8. Published work shows larger guests entering UiO-66 (10.1021/acs.jpcc.6b06148, 10.1021/la3004118).
+      The list was completed by one standard for every rejected framework; the gate was not changed.
+    B_neutralised: >-
+      Wrongly rejected at first, for two reasons: the pore gate, as in the acidic feed, and a stability test in phosphate buffer,
+      which attacks zirconium nodes itself. The second call is now "contested".
+# Verdicts changed after the benchmark had shown them to be wrong. Recall is given with and without them.
+changed_after_benchmark:
+  - {name: UiO-66, gate: s2_geometry, scenarios: [A_as_received, B_neutralised], was: rejected, now: admitted as a known flexible framework}
+  - {name: UiO-66, gate: s3_stability, scenarios: [B_neutralised], was: degrades, now: contested}
+decisions:
+  # Written 2026-12-28 at 17:53, while the NU-1000 run was in progress and before its result was seen.
+  - about: s6_force_field
+    text: >-
+      The full text of the ZIF paper (10.1016/j.ces.2014.07.017) became available during the NU-1000 run. It gives ZIF-8's
+      Langmuir constant and mixture points, so there are now two measured HMF isotherms on frameworks in the database.
+      The falsifier already reads "a benchmark framework", so ZIF-8 is held to the same tolerance as NU-1000 and the model is
+      validated only if it reproduces both. This makes the test stricter. It is not blind: ZIF-8's gas-phase Henry coefficient
+      for HMF (0.71 mol/(kg Pa)) was already known from the check against RASPA2, so failure could be foreseen.
+  - about: s9_benchmark
+    text: >-
+      The first set held seven MOFs. Nine more came from the supplied papers after the gates had been run once. No gate
+      threshold was changed for them. Recall is given for both sets, as first run and as it stands now.
+  - about: ranking
+    text: >-
+      No order is claimed inside a tier, and no channel is weighted. Nine frameworks have a comparable measured uptake and only two of
+      them, NU-1000 and ZIF-8, are in the database. That cannot support four fitted weights.
+  - about: s3_stability
+    text: >-
+      Aluminium carboxylates were split from the other high-valent carboxylates because published tests at pH 1 to 2 disagree
+      from one aluminium framework to the next.
+  # Written before UMA had been compared with any measurement or with DFT.
+  - about: s6c_ml_isotherms and s6d_ml_against_dft
+    text: >-
+      UMA is held to the classical model's tolerance on the same two isotherms, and to 5.7 kJ/mol against DFT. Both limits were written
+      before it was run here. If it passes the DFT test only, its energies may be used to prepare DFT runs and are reported
+      separately; they do not enter the ranking. The zero of its interaction energy was changed after the out-of-reach test
+      failed and before any comparison with measurement or DFT was seen.

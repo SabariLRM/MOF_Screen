@@ -1,0 +1,5 @@
+96 proton arrangements
+{"atoms": 558, "formula": "C264H180O96Zr18", "max_shift": 0.000392679000005126, "converged": "96/96", "spread_kcal": [0.0, 0.0, 0.0, 0.0, 0.0, 2.2, 2.2, 2.2], "net": 4.5429999998347625e-05}
+real 200.13
+user 1130.37
+sys 12.77

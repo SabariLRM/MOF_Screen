@@ -1,0 +1,16 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 237332,
+        "MolecularFormula": "C6H6O3",
+        "MolecularWeight": "126.11",
+        "SMILES": "C1=C(OC(=C1)C=O)CO",
+        "InChIKey": "NOEGNKMFWQHSLB-UHFFFAOYSA-N",
+        "IUPACName": "5-(hydroxymethyl)furan-2-carbaldehyde",
+        "XLogP": -0.6,
+        "TPSA": 50.4
+      }
+    ]
+  }
+}

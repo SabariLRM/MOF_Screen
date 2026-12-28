@@ -1,0 +1,157 @@
+{
+ "framework": "2019[Zr][csq]3[ASR]1",
+ "T_K": 297,
+ "experiment_L_kg": 228.37205614146382,
+ "experiment_err": 30.583126502237473,
+ "structures": {
+  "database": {
+   "conformers": [
+    {
+     "henry_mol_kg_Pa": 1338695961.477244,
+     "henry_err": 405295975.53603524,
+     "n_eff": 10.82630747782375,
+     "u_ads_kJ_mol": -117.8911371368908
+    },
+    {
+     "henry_mol_kg_Pa": 150744675132.1027,
+     "henry_err": 81614391091.33627,
+     "n_eff": 5.569611839916777,
+     "u_ads_kJ_mol": -129.96063335889747
+    },
+    {
+     "henry_mol_kg_Pa": 54045805997.99699,
+     "henry_err": 46804141630.69752,
+     "n_eff": 8.485187205952137,
+     "u_ads_kJ_mol": -132.6553090978708
+    }
+   ],
+   "converged": false,
+   "model_L_kg": 4044653291.896785,
+   "log10_model_over_experiment": 7.248238337706001,
+   "tolerance_log10": {
+    "smd": 0.7358433218467019,
+    "sampling": 0.2128321406813443,
+    "experiment": 0.05815984365023766
+   },
+   "tolerance_total_log10": 1.0068353061782838,
+   "within_tolerance": false,
+   "omission_test": {
+    "without_desolvation_L_kg": 9.985978684109504e+16,
+    "factor": 24689331.726197153,
+    "expected_between": [
+     16105778.449838856,
+     41681919.43840049
+    ]
+   }
+  },
+  "as_measured": {
+   "conformers": [
+    {
+     "henry_mol_kg_Pa": 311.13998696740555,
+     "henry_err": 62.9298514244255,
+     "n_eff": 327.6808659251231,
+     "u_ads_kJ_mol": -73.48603958414458
+    },
+    {
+     "henry_mol_kg_Pa": 321.0594695728123,
+     "henry_err": 13.094621357595626,
+     "n_eff": 388.4755527345908,
+     "u_ads_kJ_mol": -76.60543649941127
+    },
+    {
+     "henry_mol_kg_Pa": 110193.36818387391,
+     "henry_err": 67823.01966512603,
+     "n_eff": 33.06348716302673,
+     "u_ads_kJ_mol": -93.9486647089514
+    }
+   ],
+   "converged": false,
+   "model_L_kg": 2456.171462919493,
+   "log10_model_over_experiment": 1.0316157191296238,
+   "tolerance_log10": {
+    "smd": 0.7358433218467019,
+    "sampling": 0.2070932686762353,
+    "experiment": 0.05815984365023766
+   },
+   "tolerance_total_log10": 1.0010964341731747,
+   "within_tolerance": false,
+   "omission_test": {
+    "without_desolvation_L_kg": 60641232024.43832,
+    "factor": 24689331.726197153,
+    "expected_between": [
+     16105778.449838856,
+     41681919.43840049
+    ]
+   }
+  }
+ },
+ "cutoff_check": {
+  "cutoff_A": 14.0,
+  "log10_change_by_conformer": [
+   0.08111855623034196,
+   0.08173967038900684,
+   0.06802453412000535
+  ]
+ },
+ "raspa_cross_check": {
+  "water": {
+   "framework": "2015[Zn][sod]3[ASR]1",
+   "raspa": {
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "cycles": 300,
+    "version": "2.0.47",
+    "raw": {
+     "path": "results/raw/validate/zif8_water.data.gz",
+     "sha256": "f34754c20c2482f8b6456926d8c2f3b6d15ef5bf0013156a1c0b39c0f7ec44fd"
+    },
+    "henry_mol_kg_Pa": 1.12091e-06,
+    "henry_err": 5.82511e-08,
+    "u_ads_K": -934.7666653333,
+    "u_ads_err_K": 34.7785414939,
+    "finished": true
+   },
+   "kernel": {
+    "henry_mol_kg_Pa": 1.0785842613369718e-06,
+    "henry_err": 6.270844016118499e-09,
+    "u_ads_K": -909.1740351992652,
+    "n_eff": 36344.5825668971,
+    "insertions": 1000000,
+    "accepted_fraction": 0.407582,
+    "seed": 1
+   },
+   "sigma_apart": 0.7224343357468711
+  },
+  "hmf": {
+   "framework": "2015[Zn][sod]3[ASR]1",
+   "raspa": {
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "cycles": 300,
+    "version": "2.0.47",
+    "raw": {
+     "path": "results/raw/validate/zif8_hmf.data.gz",
+     "sha256": "eceef637acb2d406ae1988e4fa9a6e968f802d39a276a642bd90fcf0a6c468b4"
+    },
+    "henry_mol_kg_Pa": 0.692243,
+    "henry_err": 0.259106,
+    "u_ads_K": -6303.267883941,
+    "u_ads_err_K": 295.6114769205,
+    "finished": true
+   },
+   "kernel": {
+    "henry_mol_kg_Pa": 0.717389155794043,
+    "henry_err": 0.06628165260261258,
+    "u_ads_K": -6395.328438045197,
+    "n_eff": 127.2429749219781,
+    "insertions": 1000000,
+    "accepted_fraction": 0.078896,
+    "seed": 1
+   },
+   "sigma_apart": 0.09402210903077714
+  }
+ },
+ "validated": false,
+ "domain": null
+}
+real 1519.58
+user 7884.16
+sys 49.68

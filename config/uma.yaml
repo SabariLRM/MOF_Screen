@@ -1,0 +1,13 @@
+# The machine-learned potential tested in stage 6c. The weights are not part of this project and carry their own licence.
+weights: opt/uma/uma-s-1p2p1.pt
+sha256: b2673b85037b075674c25f55c34ffe1ff1e15db924be977b10a184765df0d5ce
+bytes: 2333393615
+origin: huggingface.co/facebook/UMA, checkpoints/uma-s-1p2p1.pt
+# The repository hides the hash of its large files but shows the git id of the pointer to each. The pointer rebuilt
+# from the hash above has the id shown there, so this is the published file.
+git_pointer_id: d52c46409b22cdbe7c3f490e272b38f66e1c6339
+licence: FAIR Chemistry License and its use policy, accepted by whoever downloads the file. Neither text could be read here. Do not pass the weights on.
+package: fairchem-core 2.27.0
+task: odac
+trained_on: "Metal-organic frameworks with CO2, water, N2 and O2, PBE with D3(BJ) dispersion in VASP at 600 eV (ODAC25, arXiv 2508.03162, Table S2). HMF and levulinic acid are not in that set; the model saw organic molecules in its other tasks, at other levels of theory."
+published_accuracy: "The previous small UMA, 1.1: mean error 0.110 eV on ODAC25 adsorption energies; Henry coefficients in three MOFs off by 0.027 eV for CO2 and 0.063 eV for N2, against 0.030 and 0.019 eV for the classical UFF (arXiv 2508.03162, Tables 1 and 3). No such figures were found for 1.2.1."

@@ -1,0 +1,173 @@
+# Evidence order: (a) this framework, (b) its series or metal-linker class, (c) unknown.
+# Calls: supported | contested | unknown | degrades. Only "degrades" fails the gate.
+#   supported  a publication reports stability at the scenario's pH, for the framework or its class
+#   contested  publications disagree, the only test used a medium with its own chemistry, the
+#              framework's own paper claims acid stability without a pH where its class degrades or
+#              is itself contested, or it was damaged in stronger acid than the feed and nothing
+#              nearer the feed was tested
+#   unknown    no evidence retrieved at this pH; never read as stable
+# Rule for a source paper: a call for scenario A needs a tested pH range that includes the feed's
+# pH, or a stated test in strong acid. A range that stops above it says nothing about scenario A.
+frameworks:
+  - coreid: "2015[Zn][sod]3[ASR]1"
+    name: ZIF-8
+    A_as_received: {call: degrades, pH_tested: 4.5, doi: 10.1021/acsomega.5c13152, access: full_text, note: Fully decomposed in under one hour at pH 4.5; the feed is more acidic.}
+    B_neutralised: {call: contested, pH_tested: 6.5, doi: 10.1021/acsomega.5c13152, access: full_text, note: "About 40% of the crystalline phase lost within 2 h at pH 6.5, then no further loss to 24 h. The medium was phosphate-buffered, and phosphate itself attacks ZIF-8, so the loss in a phosphate-free stream may differ."}
+    contradicts: 10.1016/j.ces.2014.07.017 reports a ZIF-8 column reused without discernible capacity loss in HMF/fructose solution, which contained no added acid.
+  - coreid: "2019[Zr][csq]3[ASR]1"
+    name: NU-1000
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: stomach acid, doi: 10.1021/jacs.8b02089, access: abstract, note: "Called acid-stable; it protects insulin in stomach acid. A second study says the same (10.1021/acsami.2c18452, abstract). Neither abstract gives the pH or the time."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c4cc02401j, access: abstract, note: Stable to linker hydrolysis in water but collapses when activated from water; exchange to a low-capillary-force solvent such as acetone avoids it.}
+  - coreid: "2015[Zr][fcu]3[ASR]2"
+    name: UiO-67
+    A_as_received: {call: supported, evidence_class: metal_linker_class, doi: 10.1016/j.micromeso.2015.11.055, access: search_summary, note: "Ranked 4th of 9 MOFs for resistance to acids and bases, but listed among the exceptions with poor hydrothermal stability. pH not given in the summary."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c4cc02401j, access: abstract, note: Same drying collapse as NU-1000.}
+  - coreid: "2015[Zr][fcu]3[ASR]1"
+    name: UiO-66
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 2, doi: 10.1038/srep16613, access: full_text, note: "Diffraction pattern unchanged after arsenate uptake at pH 2 (nitric acid, 25 C, 48 h contact). Also 3rd of 9 MOFs for resistance to acids and bases (10.1016/j.micromeso.2015.11.055, search summary)."}
+    # Was "degrades" until 2026-12-28. The rule above calls a test in a medium with its own chemistry contested, as it did for ZIF-8.
+    B_neutralised: {call: contested, evidence_class: this_framework, pH_tested: buffers, doi: 10.1039/d0qi00973c, access: abstract, note: "Decomposes in buffered solutions; terephthalate leached in TRIS, HEPES, NEM and phosphate (preprint of the same study, 10.26434/chemrxiv.12588269.v1, abstract). In unbuffered water at pH 7 it kept taking up arsenate over 48 h (10.1038/srep16613, full text), but its structure after that run is not shown. The neutralised feed holds about 0.37 mol/L of formate and levulinate, which may attack zirconium nodes as a buffer does; no test of this was found."}
+  - coreid: "2020[Cu][tbo]3[ASR]1"
+    name: HKUST-1
+    # Added 2026-12-28 with the HMF papers, when HKUST-1 became a benchmark framework. Its class already failed it in A.
+    A_as_received: {call: degrades, evidence_class: this_framework, pH_tested: acidic water, doi: 10.3390/membranes11030207, access: abstract, note: "Films of HKUST-1 are called rather unstable in acidic, neutral and basic water. No pH in the abstract. The framework is also second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055, search summary)."}
+    B_neutralised: {call: contested, evidence_class: this_framework, pH_tested: water, doi: 10.3390/membranes11030207, access: abstract, note: "Films unstable in neutral water; powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had changed clearly by 24 h (10.1038/s41598-019-47314-1, search summary). Against that, powder unchanged after 12 h in water (10.1039/d1ra00942g, search summary)."}
+  - coreid: "2019[Al][bpq]3[ASR]3"
+    name: MIL-53(Al)
+    # Supported until it headed the untested shortlist and its evidence was looked at again.
+    A_as_received: {call: contested, evidence_class: this_framework, pH_tested: acidic water, doi: 10.1016/j.ijhydene.2013.07.054, access: search_summary, note: "Called stable and highly resistant to hydrolysis in neutral and acidic water up to 100 C, transformed in base. The pH values could not be found. Sister frameworks disagree: one is stable from pH 2 (10.1039/c7nr06019j), one partly decomposes at pH 1 (10.1039/c8ta04407d)."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ijhydene.2013.07.054, access: search_summary, note: Same source.}
+
+# Benchmark frameworks that are not in the database. Where a scenario has no entry, the class rule applies.
+not_in_the_database:
+  MIL-53(Al)-TDC:
+    class: aluminium_carboxylate
+    A_as_received: {call: contested, evidence_class: this_framework, pH_tested: 1, doi: 10.1039/c8ta04407d, access: full_text, note: "Partly decomposed and lost crystallinity within 24 h at pH 1, and also at pH 12. The feed is about 16 times less acidic than pH 1, and nothing between pH 1 and plain water was tested."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c8ta04407d, access: full_text, note: "Structure kept through 40 cycles of water vapour; equilibrium water uptake fell 3.7% over the first 20 and 2.7% over the next 20. No liquid-water test near pH 7 is described in the main text."}
+  CAU-23(Al):
+    class: aluminium_carboxylate
+    A_as_received: {call: contested, evidence_class: same_series, pH_tested: 1, doi: 10.1039/c8ta04407d, access: full_text, note: "No acid test retrieved. MIL-53(Al)-TDC, the same metal and linker in another framework, partly decomposes at pH 1."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.1038/s41467-019-10960-0, access: abstract, note: At least 5000 cycles of water vapour.}
+  MIL-53(Al)-BPDC:
+    class: aluminium_carboxylate
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: [2, 11], doi: 10.1039/c7nr06019j, access: abstract, note: "Tested as hierarchically porous DUT-5, the same framework with extra defects. The abstract gives no exposure time."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: [2, 11], doi: 10.1039/c7nr06019j, access: abstract, note: Same source.}
+  MIL-53(Al)-NDC: {class: aluminium_carboxylate}
+  MIL-53(Al)-FA:
+    class: aluminium_carboxylate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.1039/c8dt04688c, access: abstract, note: Hydrothermal stability called proven.}
+  MIL-100(Al):
+    class: aluminium_carboxylate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.3390/nano12122092, access: abstract, note: Excellent hydrothermal stability; MIL-110(Al) from the same metal and linker lost its structure in the same test.}
+  MOF-808:
+    class: high_valent_carboxylate
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 0.5 mol/L HCl, doi: 10.1039/d5ta05030h, access: supporting_information, note: "Washed with 0.5 mol/L HCl for 1 h in each regeneration; pore volume 0.691 mL/g before and 0.643 after five cycles."}
+  UiO-67-2AS(10): {class: high_valent_carboxylate}
+  ZIF-90:
+    class: low_valent_azolate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ces.2014.07.017, access: full_text, note: "Diffraction pattern kept after one uptake and regeneration in water, pH not stated. ZIF-8 lost about 40% in phosphate buffer at pH 6.5."}
+  ZIF-93:
+    class: low_valent_azolate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ces.2014.07.017, access: full_text, note: "Diffraction pattern kept after one uptake and regeneration in water, pH not stated. ZIF-8 lost about 40% in phosphate buffer at pH 6.5."}
+  MAF-5: {class: low_valent_azolate}
+  MAF-6: {class: low_valent_azolate}
+
+# What the framework's own source paper reports, read from its abstract (bin/run.py abstracts lists
+# the candidates). A null call means the paper does not decide it and the class rule applies.
+# same: the database entry is the tested compound. series: a relative of it from the same paper.
+papers:
+  - {doi: 10.1021/acsami.0c04538, scope: same, pH: [2, 11], A: supported, B: supported, note: JLU-MOF66 and JLU-MOF67. A zinc carboxylate that contradicts its class rule.}
+  - {doi: 10.1039/c9cc09008h, scope: same, pH: [2, 12], A: supported, B: supported, note: Nickel polyoxometalate framework; tested at ambient and boiling temperature.}
+  - {doi: 10.1021/acsami.8b09333, scope: same, pH: [1, 10], A: supported, B: supported, note: BUT-46 series; also boiling water.}
+  - {doi: 10.1021/acsami.9b17569, scope: same, pH: [1, 14], A: supported, B: supported, note: Zr-DTPP and Zr-TTPP.}
+  - {doi: 10.1021/jacs.0c01626, scope: same, pH: [1, 14], A: supported, B: supported, note: Fe-HAF-1; negatively charged above pH 4.}
+  - {doi: 10.1021/ja5111317, scope: series, pH: [0, 12], A: supported, B: supported, note: "Tested on PCN-230, which this entry may or may not be; PCN-228, -229 and -230 share the topology."}
+  - {doi: 10.1021/jacs.0c00637, scope: same, pH: strong acid to weak base, A: supported, B: supported, note: Five chiral Zr frameworks; also boiling water. No pH values in the abstract.}
+  - {doi: 10.1038/ncomms15369, scope: series, pH: fuming acids, A: supported, B: supported, note: "Zirconium phosphonates SZ-1 to SZ-3; the entry is one of the three."}
+  - {doi: 10.1021/jacs.9b02294, scope: same, pH: acid and base, A: supported, B: supported, note: No pH values in the abstract; agrees with the class.}
+  - {doi: 10.1039/d0dt02120b, scope: series, pH: [2, 12], A: supported, B: supported, note: Tested on the europium member of six isostructural lanthanide frameworks.}
+  - {doi: 10.1021/acsami.9b19583, scope: same, pH: acid and base, A: contested, B: supported, note: Zinc carboxylate; the paper claims acid stability without a pH in the abstract and its class degrades.}
+  - {doi: 10.1039/d3dt00979c, scope: same, pH: acid and base, A: contested, B: supported, note: "GNU-1, a copper carboxylate; same conflict."}
+  - {doi: 10.1021/acs.inorgchem.6b02332, scope: same, pH: wide range, A: contested, B: supported, note: Cadmium carboxylates with a spiro multipyridine; range not given in the abstract.}
+  - {doi: 10.1039/d2ce01496c, scope: series, pH: null, A: null, B: null, note: High chemical stability claimed without a medium.}
+  - {doi: 10.1039/d0dt00402b, scope: same, pH: [4, 11], A: null, B: supported, note: Copper carboxylate; tested for 24 h. The range stops above the feed's pH.}
+  - {doi: 10.1039/c9dt02703c, scope: same, pH: [3, 12], A: null, B: supported, note: SCU-65; also boiling water.}
+  - {doi: 10.1039/d2dt02340g, scope: series, pH: [3, 13], A: null, B: supported, note: Tested on La-ONDI.}
+  - {doi: 10.1021/ja512973b, scope: series, pH: water, A: null, B: supported, note: "Tested on NU-1103, one of NU-1101 to NU-1104."}
+  - {doi: 10.1021/jacs.8b13710, scope: series, pH: water, A: null, B: supported, note: Tested on NU-1500-Cr.}
+  - {doi: 10.1039/d0cc01186j, scope: same, pH: water, A: null, B: supported, note: Methyl-siloxane linker; low water affinity reported.}
+  - {doi: 10.1039/c9ta10701k, scope: same, pH: water, A: null, B: supported, note: Two-dimensional Zr framework.}
+  - {doi: 10.1021/jacs.0c01314, scope: same, pH: water, A: null, B: supported, note: SIFSIX-23-Cu; over a year in water.}
+  - {doi: 10.1021/jacs.8b08316, scope: same, pH: boiling water, A: null, B: supported, note: CPM-300 and CPM-301.}
+  - {doi: 10.1021/jacs.9b04737, scope: series, pH: water, A: null, B: supported, note: Three months in water for the thorium members; the uranium one is not claimed.}
+  - {doi: 10.1021/jacs.9b13793, scope: same, pH: basic water, A: null, B: supported, note: Mg-CUK-1 family.}
+  - {doi: 10.1021/jacs.9b12924, scope: series, pH: water, A: null, B: supported, note: Aqueous stability stated for the series.}
+  - {doi: 10.1021/jacs.7b08632, scope: same, pH: water, A: null, B: supported, note: SCU-101.}
+  - {doi: 10.1039/c5cc09925k, scope: same, pH: water, A: null, B: supported, note: Three weeks in water.}
+  - {doi: 10.1039/c8ce00064f, scope: same, pH: water, A: null, B: supported, note: Copper rod framework.}
+  - {doi: 10.1039/c7qi00734e, scope: same, pH: water, A: null, B: supported, note: Magnesium framework.}
+  - {doi: 10.1039/d0dt00933d, scope: series, pH: water at 100 C, A: null, B: supported, note: Tested for 24 h on one of the paper's frameworks.}
+  - {doi: 10.1039/d0dt03952g, scope: same, pH: water, A: null, B: supported, note: Two years in water.}
+  - {doi: 10.1039/c9dt04229f, scope: series, pH: water, A: null, B: supported, note: PCMOF21-AcO.}
+  - {doi: 10.1039/c8cc10116g, scope: same, pH: water, A: null, B: supported, note: NJU-Bai51.}
+  - {doi: 10.1039/d1ay01050f, scope: same, pH: water, A: null, B: supported, note: Samarium framework.}
+  - {doi: 10.1039/d2ta07042a, scope: series, pH: boiling water, A: null, B: supported, note: Persistent-radical lanthanide frameworks.}
+  - {doi: 10.1039/d3dt01830j, scope: series, pH: water, A: null, B: supported, note: HNU-82.}
+  - {doi: 10.1021/ja500330a, scope: series, pH: water vapour, A: null, B: supported, note: Water stability stated for MOF-801-P and MOF-841 only.}
+
+classes:
+  source_doi: 10.1002/adma.201704303
+  source_access: abstract
+  source_says: Stable MOFs fall into high-valency metal-carboxylate frameworks and low-valency metal-azolate frameworks.
+  # Highest common oxidation state decides the group; no numeric threshold is applied to the frameworks.
+  high_valent: [Al, Zr, Hf, Ti, Cr, Fe]
+  low_valent: [Zn, Cu, Co, Ni, Cd, Mn, Mg, Ca, Sr, Ba, Li, Na, K, Ag, Pb]
+  # The state that makes a metal high-valent here. Iron and chromium also occur as 2+: where the linkers ask for less
+  # metal charge than these states add up to, they count as low-valent (added 2026-12-28; four iron entries were affected).
+  full_state: {Al: 3, Fe: 3, Cr: 3, Ti: 4, Zr: 4, Hf: 4}
+  variable: [Fe, Cr]
+  rules:
+    high_valent_carboxylate:
+      A_as_received: supported
+      B_neutralised: supported
+      doi: 10.1002/adma.201704303
+      access: abstract
+      note: >-
+        Zirconium, hafnium, titanium, chromium(III) and iron(III). In acid, a nine-framework comparison puts MIL-101(Cr) and
+        the UiO-66 family first (10.1016/j.micromeso.2015.11.055, search summary). Near neutral pH, UiO-66 decomposes in
+        buffers, and linker topicity rather than node connectivity is reported to govern stability in water
+        (10.1039/d4qi01366b).
+    aluminium_carboxylate:
+      # Split from the class above on 2026-12-28, when the full text of 10.1039/c8ta04407d was supplied.
+      A_as_received: contested
+      B_neutralised: supported
+      doi: 10.1039/c8ta04407d
+      access: full_text
+      note: >-
+        Tested members disagree in acid. MIL-53(Al)-TDC partly decomposes within 24 h at pH 1 (10.1039/c8ta04407d) and
+        NH2-MIL-101(Al) is last of nine in acid and base (10.1016/j.micromeso.2015.11.055, search summary); DUT-5 is stable
+        from pH 2 to 11 (10.1039/c7nr06019j, abstract) and MIL-53(Al) in acidic water (10.1016/j.ijhydene.2013.07.054,
+        search summary). In water vapour most are stable over many cycles, but MIL-110(Al) is not (10.3390/nano12122092, abstract).
+    low_valent_carboxylate:
+      A_as_received: degrades
+      B_neutralised: unknown
+      doi: 10.1039/d3sc06076d
+      access: full_text
+      note: >-
+        Class evidence, not a test of this framework. MOF-5(Zn) and HKUST-1(Cu) are classed as water
+        sensitive (10.1021/acs.chemrev.9b00746, full text); most Cu-O frameworks are described as
+        prone to hydrolysis and Zn-MOF-74 as water sensitive (10.1039/d3sc06076d, full text);
+        HKUST-1 is second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055).
+        Exceptions are published, so an individual framework may be excluded wrongly.
+    low_valent_azolate:
+      A_as_received: degrades
+      B_neutralised: supported
+      doi: 10.1039/c9sc03916c
+      access: full_text
+      note: Azolate frameworks usually resist base but not acid, because protons bind azolates strongly. ZIF-8 is the tested member (10.1021/acsomega.5c13152).
+    pyridyl_or_neutral_donor:
+      A_as_received: unknown
+      B_neutralised: unknown
+      doi: null
+      note: Protonation of pyridine at the feed's pH would be expected to break the bond, but no study of these frameworks in acid was retrieved, so no call is made.
+    other: {A_as_received: unknown, B_neutralised: unknown, doi: null, note: No class evidence retrieved.}

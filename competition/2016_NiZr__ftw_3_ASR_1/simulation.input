@@ -1,0 +1,68 @@
+SimulationType MonteCarlo
+NumberOfCycles 200000
+NumberOfInitializationCycles 50000
+PrintEvery 20000
+Forcefield local
+CutOffVDW 12.0
+CutOffChargeCharge 12.0
+ChargeMethod Ewald
+EwaldPrecision 1e-6
+UseChargesFromCIFFile yes
+Framework 0
+FrameworkName fw
+UnitCells 1 1 1
+HeliumVoidFraction 1.0
+ExternalTemperature 298
+ExternalPressure 3.1583558679e+03
+
+Component 0 MoleculeName HMF
+MoleculeDefinition local
+MolFraction 1.3388343137e-06
+FugacityCoefficient 1.0
+TranslationProbability 1.0
+RotationProbability 1.0
+ReinsertionProbability 1.0
+IdentityChangeProbability 1.0
+NumberOfIdentityChanges 4
+IdentityChangesList 0 1 2 3
+SwapProbability 2.0
+CreateNumberOfMolecules 0
+
+Component 1 MoleculeName levulinic_acid
+MoleculeDefinition local
+MolFraction 1.4256179816e-06
+FugacityCoefficient 1.0
+TranslationProbability 1.0
+RotationProbability 1.0
+ReinsertionProbability 1.0
+IdentityChangeProbability 1.0
+NumberOfIdentityChanges 4
+IdentityChangesList 0 1 2 3
+SwapProbability 2.0
+CreateNumberOfMolecules 0
+
+Component 2 MoleculeName formic_acid
+MoleculeDefinition local
+MolFraction 6.2761379864e-03
+FugacityCoefficient 1.0
+TranslationProbability 1.0
+RotationProbability 1.0
+ReinsertionProbability 1.0
+IdentityChangeProbability 1.0
+NumberOfIdentityChanges 4
+IdentityChangesList 0 1 2 3
+SwapProbability 2.0
+CreateNumberOfMolecules 0
+
+Component 3 MoleculeName water
+MoleculeDefinition local
+MolFraction 9.9372109756e-01
+FugacityCoefficient 1.0
+TranslationProbability 1.0
+RotationProbability 1.0
+ReinsertionProbability 1.0
+IdentityChangeProbability 1.0
+NumberOfIdentityChanges 4
+IdentityChangesList 0 1 2 3
+SwapProbability 2.0
+CreateNumberOfMolecules 0

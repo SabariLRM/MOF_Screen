@@ -1,0 +1,16 @@
+{
+  "PropertyTable": {
+    "Properties": [
+      {
+        "CID": 11579,
+        "MolecularFormula": "C5H8O3",
+        "MolecularWeight": "116.11",
+        "SMILES": "CC(=O)CCC(=O)O",
+        "InChIKey": "JOOXCMJARBKPKM-UHFFFAOYSA-N",
+        "IUPACName": "4-oxopentanoic acid",
+        "XLogP": -0.5,
+        "TPSA": 54.4
+      }
+    ]
+  }
+}

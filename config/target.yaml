@@ -1,0 +1,7 @@
+name: 5-hydroxymethylfurfural
+pubchem_cid: 237332
+smarts:
+  aldehyde_carbon: "[CX3H1](=O)c"
+  furan_ring: "o1cccc1"
+  hydroxyl: "[CH2][OX2H]"
+conformer: {embedder: ETKDGv3, seed: 20260101, n: 50, forcefield: MMFF94}

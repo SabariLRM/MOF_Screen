@@ -1,0 +1,12 @@
+# Python environments (3.4 GB), rebuilt from the exact versions in env/
+.venv/
+opt/venv-*/
+# Meta's UMA weights (2.3 GB). Their licence could not be read, so they are not passed on; config/uma.yaml holds origin and hash
+opt/uma/*.pt
+# Compiled kernels, rebuilt from src/hmfscreen/*.c on first use
+build/
+__pycache__/
+.pytest_cache/
+# Held only while a stage runs
+results/.expensive.lock
+.DS_Store

@@ -1,0 +1,95 @@
+# What each stage claims and what result would show it is wrong. Written before
+# the stage was run.
+s0_target:
+  claim: The HMF structure used downstream is HMF, with a correct envelope.
+  falsified_if: The perceived structure does not round-trip to the PubChem SMILES/InChIKey, or the furan ring is non-planar beyond the expected amplitude.
+s0b_sources:
+  claim: Every value marked as printed in a supplied paper stands in that paper as it was copied here.
+  falsified_if: A file's hash differs from the recorded one, or a printed value is missing from the file's text.
+s0c_literature:
+  claim: Factors and uptakes worked out from the papers' numbers follow from those numbers alone.
+  falsified_if: Where a paper prints the same quantity, the value worked out here differs from it by more than its stated error.
+s1_sanity:
+  claim: Structures passing are chemically complete experimental frameworks.
+  falsified_if: A framework passes but its formula does not balance, or solvent removal changed the framework's own atom count.
+s1b_mofchecker:
+  claim: Structures passing have no overlapping atoms, no impossible valence and no carbon or nitrogen missing a neighbour.
+  falsified_if: A benchmark framework whose structure is known to be sound is failed by one of the gating checks.
+s1c_identity:
+  claim: Entries grouped as copies are the same framework, whatever file they came from.
+  falsified_if: Two frameworks known to differ share a signature, or copies of a benchmark framework do not.
+s2_geometry:
+  claim: The pore-limiting diameter, with a flexibility band, separates frameworks HMF can enter from those it cannot.
+  falsified_if: The gate excludes a framework with a published HMF isotherm.
+s3_stability:
+  claim: Frameworks failing have published evidence of degradation, for themselves or for their metal-linker class, at the pH of the scenario.
+  falsified_if: A framework marked stable has a published degradation study at comparable pH, or the pass rate differs substantially between the benchmark set and the database.
+s4_channels:
+  claim: Constructive placement of HMF finds the contacts each framework can really make.
+  falsified_if: A framework with strong published HMF capacity scores zero on every channel.
+s4b_hydrophobicity:
+  claim: The water Henry coefficient of the dry framework captures the hydrophobicity that ZIF and polymer studies credit for HMF capacity.
+  falsified_if: Hydrophobicity does not separate the benchmark's performers from its non-performers.
+s5_charges:
+  claim: Adsorption energies do not depend on the charge scheme by more than the margin the ranking needs.
+  falsified_if: Two charge schemes give adsorption energies differing by more than the margin the ranking depends on.
+s6a_rigid_guest:
+  claim: HMF keeps its shape at 298 K, so a few rigid conformers stand in for the molecule.
+  falsified_if: Turning one of its single bonds costs less than about 10 kT, so that the molecule changes shape freely.
+  added: 2026-12-28, after a first look at the barriers. The brief asks for this justification and it had been missed.
+s6_force_field:
+  claim: The classical model reproduces a measured aqueous HMF isotherm.
+  falsified_if: The model's aqueous affinity for a benchmark framework lies outside the experimental value's uncertainty combined with the model's own.
+  rule: >-
+    NU-1000 is tested twice with one tolerance: as the database gives it, with the node
+    stripped to bare zirconium, and as it was measured, with the terminal oxygens of the
+    original crystal structure and the protons of the published node formula. Both results are
+    reported. Failing the second means the model is not validated and every stage that needs it
+    returns None. Passing only the second validates the model for frameworks whose metals were
+    not stripped bare, and for no others.
+s6b_second_isotherm:
+  claim: The model that is judged on NU-1000 also reproduces the measured ZIF-8 isotherm.
+  falsified_if: ZIF-8's modelled aqueous slope lies outside the same tolerance. Either isotherm missed means the model is not validated.
+  added: 2026-12-28, when the full text giving ZIF-8's Langmuir constant became available, before the NU-1000 result was seen (config/findings.yaml, decisions).
+s6e_filled_pores:
+  claim: With the pores as full as they were in the experiments, the classical model reproduces the measured HMF isotherms of ZIF-8 and NU-1000.
+  falsified_if: >-
+    In either framework the concentration at which the simulated uptake reaches half of the largest measured uptake differs from the
+    measured one by more than the combined error - SMD's published error, the reading error of the plotted points and the gap between
+    runs that start from an empty and from a filled pore. Or it is not reached between 0.01 and 100 g/L. Or the two starts differ by
+    more than a factor of two, which means the runs have not converged.
+  added: 2026-12-28 at 22:15, after the slope test (stages 6 and 6b) had failed and before any run at these concentrations. It was added because
+    the slope test compares an empty pore with points measured on pores that already held about one HMF per cage or more. The slope test stands as it was.
+s6c_ml_isotherms:
+  claim: The machine-learned potential UMA (uma-s-1p2p1, its MOF task "odac") can take the classical model's place, because it reproduces both measured HMF isotherms.
+  falsified_if: The aqueous slope worked out from UMA's energies lies outside stage 6's tolerance for NU-1000 or for ZIF-8, or either average is not converged. The tolerance, the hydration energies and the rule that both isotherms must be met are the classical model's, unchanged.
+  added: 2026-12-28 at 19:46, after the classical model had failed and before UMA was run here for the first time.
+s6d_ml_against_dft:
+  claim: UMA's interaction energies can stand in for PBE-D3(BJ), the method its MOF task was trained on.
+  falsified_if: >-
+    For HMF, levulinic acid and water in ZIF-8 and UiO-66, at identical geometries, the root-mean-square difference from
+    counterpoise-corrected CP2K energies is above the threshold ml_energy_error; or a guest placed out of a framework's
+    reach is given an interaction energy larger than that threshold.
+  added: 2026-12-28 at 19:46, before UMA or CP2K was run for it.
+s4_packing:
+  claim: No framework takes up more HMF than its pore volume could hold as liquid HMF. Random packing shows how much fits at least; it does not predict uptake from water.
+  falsified_if: A measured HMF capacity in the benchmark exceeds the pore-volume figure of its framework.
+  note: Written after both figures were known for ZIF-8 (173 and 837 mg/g, 465 measured) and NU-1000 (817 and 2222, 240 measured).
+s7_competition:
+  claim: Water and levulinic acid compete with HMF for the pore in the simulation.
+  falsified_if: The ranking is unchanged when water is removed.
+s7_ph:
+  claim: HMF/levulinic-acid selectivity rises as pH passes through the levulinic acid pKa on hydrophobicity-driven adsorbents.
+  falsified_if: Selectivity does not respond to pH in that direction on an adsorbent whose selectivity was attributed to hydrophobicity.
+s8_dft:
+  claim: Dispersion-corrected periodic DFT gives a binding energy from three relaxed calculations.
+  falsified_if: Any of the three calculations does not converge, or the energies move by more than the reported difference when the cutoff is raised.
+s11_reexecution:
+  claim: Running a stage again on the same inputs gives the same record.
+  falsified_if: A number changes between two runs on unchanged inputs by more than the error stated with it.
+s9_benchmark:
+  claim: The gates keep frameworks with published HMF uptake.
+  falsified_if: Any benchmark positive present in the database is rejected for a reason its own publication contradicts.
+s10_report:
+  claim: Every number in the report comes from a record that matches the present inputs, or from a table copied from a named paper.
+  falsified_if: A record it draws on is out of date, or a sentence states something the records do not support. Either stops the stage.

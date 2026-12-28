@@ -1,0 +1,27 @@
+# The stream being screened for. Composition is a published multicomponent feed,
+# so the simulated and measured competition refer to the same mixture.
+feed:
+  source_doi: 10.1021/acsomega.1c01894
+  source_location: Section 2.2.1 (selectivity factor testing)
+  temperature_K: 298
+  concentrations_g_per_L: {HMF: 5.021, levulinic_acid: 20.251, formic_acid: 9.103, glucose: 9.854}
+regime:
+  selected: near_saturation
+  figure_of_merit: capacity and competitive selectivity, not the Henry coefficient
+  basis: >-
+    The feed is g/L. NU-1000's measured K_ads = 120 1/M (10.1039/c6cc05864g)
+    gives K*c = 120 * 5.021/126.11 = 4.8, i.e. ~83% of Langmuir saturation.
+scenarios:
+  A_as_received:
+    description: In-situ or directly downstream of the dehydration; pH is whatever the acids make it.
+    pH: computed          # src/hmfscreen/target.py, from the feed and the pKa values below
+  B_neutralised:
+    description: Downstream recovery after neutralisation; the levulinic acid pH lever is available, at the cost of leaving the catalytic medium.
+    pH: 7.02
+    pH_source_doi: 10.1016/j.seppur.2022.121756
+primary_scenario: A_as_received
+pKa:
+  levulinic_acid: {value: 4.64, temperature_C: 18, source: "PubChem CID 11579, Dissociation Constants"}
+  formic_acid: {value: 3.75, temperature_C: 25, source: "PubChem CID 284, Dissociation Constants (data/pubchem/formic_pka.json)"}
+water_vapour_pressure:              # log10(P/bar) = A - B/(T + C), T in K; sets water's fugacity in the competition runs
+  {A: 5.40221, B: 1838.675, C: -31.737, range_K: [273, 303], source: "Bridgeman and Aldrich 1964, NIST Chemistry WebBook, SRD 69 (data/nist/water_antoine.html)"}

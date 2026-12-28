@@ -1,0 +1,90 @@
+"""Stage 3: aqueous and acid stability, from published evidence only."""
+from __future__ import annotations
+from . import db, identity, prov
+from .framework import NONMETAL, read_p1
+from .target import feed_pH
+
+MW = dict(HMF=126.11, levulinic_acid=116.11, formic_acid=46.03, glucose=180.16)
+SCENARIOS = ("A_as_received", "B_neutralised")
+
+
+def scenario_pH() -> dict:
+    op = prov.cfg("operating"); g = op["feed"]["concentrations_g_per_L"]
+    pk = {k: op["pKa"][k]["value"] for k in ("levulinic_acid", "formic_acid")}
+    return dict(A_as_received=feed_pH({k: g[k] / MW[k] for k in pk}, pk), B_neutralised=op["scenarios"]["B_neutralised"]["pH"])
+
+
+def reduced(metals, charge, c) -> bool:
+    """Must some iron or chromium be below its 3+ state? The linkers fix the metals' total charge. One charge may be
+    missing for each bare node oxygen, because the database strips the anion that closes an M3O node."""
+    full = c["full_state"]
+    if not set(metals) & set(c["variable"]) or not set(metals) <= set(full) or "metal_charge_required" not in charge: return False
+    return sum(full[m] for m in metals) - charge["metal_charge_required"] > charge["bare_oxygens"]
+
+
+def classify(link: dict, c: dict, low=()) -> str:
+    """The weakest linkage decides: one labile bond type is enough to lose the framework. low: metals found to be in a lower state."""
+    lo = set(c["low_valent"]) | set(low); hi = set(c["high_valent"]) - lo
+    kinds = {(("high" if m in hi else "low" if m in lo else "?"), k) for m, d in link.items() for k in d}
+    if ("low", "carboxylate") in kinds: return "low_valent_carboxylate"
+    if ("low", "pyridyl") in kinds: return "pyridyl_or_neutral_donor"
+    if ("low", "azolate") in kinds and all(v == "low" for v, _ in kinds): return "low_valent_azolate"
+    if ("high", "carboxylate") in kinds and all(v == "high" for v, _ in kinds): return "aluminium_carboxylate" if "Al" in link else "high_valent_carboxylate"
+    return "other"
+
+
+def check_ranges(papers, pH) -> list:
+    """A paper may support a scenario only if its tested pH range contains that scenario's pH."""
+    return [(p["doi"], s) for p in papers if isinstance(p["pH"], list) for s in SCENARIOS
+            if p[s[0]] == "supported" and not p["pH"][0] <= pH[s] <= p["pH"][1]]
+
+
+def paper(cid, doi, papers):
+    """The entry's own source paper if it reports stability, else one that tested a copy of the same framework."""
+    p = {x["doi"].lower(): x for x in papers}
+    return p.get(doi[cid]) or next((q for j in identity.groups()[cid] if (q := p.get(doi[j])) and q["scope"] == "same"), None)
+
+
+def entry(e) -> dict: return dict(call=e["call"], evidence=e.get("evidence_class", "this_framework"), pH_tested=e.get("pH_tested"), doi=e["doi"], access=e["access"], note=e.get("note"))
+
+
+def by_class(k, c, s) -> dict:
+    r = c["classes"]["rules"][k]; known = r[s] != "unknown"
+    return dict(call=r[s], evidence="metal_linker_class" if known else "none", pH_tested=None, doi=r["doi"] if known else None, access=r.get("access") if known else None, note=r["note"])
+
+
+def outside(name, s) -> dict:
+    """The call for a benchmark framework that is not in the database."""
+    c = prov.cfg("stability"); b = c["not_in_the_database"][name]; return entry(b[s]) if s in b else by_class(b["class"], c, s)
+
+
+def call(cid, doi, k, c, s) -> dict:
+    e = identity.spread({f["coreid"]: f for f in c["frameworks"]}).get(cid)
+    if e: return entry(e[s])
+    p = paper(cid, doi, c["papers"])
+    if p and p[s[0]]:
+        return dict(call=p[s[0]], evidence="this_framework" if p["scope"] == "same" else "same_series", pH_tested=p["pH"], doi=p["doi"], access="abstract", note=p["note"])
+    r = by_class(k, c, s); return dict(r, note=r["note"] + (f" Its own paper covers pH {p['pH']}, which does not decide this scenario." if p and p["pH"] else ""))
+
+
+def group(cid, r, c) -> str:
+    """Metal-linker class of an entry. The file is read only where a metal's oxidation state is in question."""
+    low = c["variable"] if set(r["linkages"]) & set(c["variable"]) and reduced([s for s in read_p1(prov.ROOT / db.cif(cid)).get_chemical_symbols() if s not in NONMETAL], r["charge"], c) else ()
+    return classify(r["linkages"], c, low)
+
+
+def main(args):
+    h = prov.hashes(["results/sanity.json", "results/identity.json", "config/stability.yaml", "config/operating.yaml", "src/hmfscreen/stability.py", "src/hmfscreen/framework.py", f"{db.BASE}/ASR_data_SI_20250204.csv"])
+    c = prov.cfg("stability"); prov.threshold("stability_evidence"); pH = scenario_pH(); doi = db.table().DOI.astype(str).str.strip().str.lower()
+    if bad := check_ranges(c["papers"], pH): raise ValueError(f"calls outside the tested pH: {bad}")
+    if lost := [p["doi"] for p in c["papers"] if p["doi"].lower() not in set(doi)]: raise ValueError(f"papers not in the database: {lost}")
+    kind = {i: group(i, r, c["classes"]) for i, r in prov.load("results/sanity.json")["frameworks"].items() if "linkages" in r}
+    out = {i: dict(metal_linker_class=k, **{s: call(i, doi, k, c, s) for s in SCENARIOS}) for i, k in kind.items()}
+    n = {s: {v: sum(o[s]["call"] == v for o in out.values()) for v in ("supported", "contested", "unknown", "degrades")} for s in SCENARIOS}
+    ev = {s: {v: sum(o[s]["evidence"] == v for o in out.values()) for v in ("this_framework", "same_series", "metal_linker_class", "none")} for s in SCENARIOS}
+    k = {x: sum(o["metal_linker_class"] == x for o in out.values()) for x in c["classes"]["rules"]}
+    prov.write_record(prov.ROOT / "results/stability.json", stage="s3_stability", command="bin/run.py stability",
+        tool="hmfscreen.stability (literature evidence table)", tool_version="config/stability.yaml", inputs=h,
+        output=dict(pH=pH, calls=n, evidence=ev, classes=k, frameworks=out,
+                    database_ml_note="The CoRE MOF table's water-stability column is a machine-learning prediction. It is carried as an annotation and never gates."))
+    print({k: round(v, 3) for k, v in pH.items()}, n, ev, k, sep="\n")

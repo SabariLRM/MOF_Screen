@@ -1,0 +1,37 @@
+# Frameworks whose rigid crystal structure understates the aperture. Each needs published evidence that
+# a molecule at least as large as HMF gets into its pores. No framework is listed because its rejection
+# is inconvenient.
+# Search of 2026-12-28, made after UiO-66 turned out to be rejected although it takes up HMF: the abstracts of all
+# entries rejected on pore size (441 of 447 had one) were read for flexible pores and for uptake of larger molecules.
+frameworks:
+  - coreid: "2015[Zn][sod]3[ASR]1"
+    name: ZIF-8
+    doi: 10.1021/ja202154j
+    evidence: >-
+      Swing of the imidazolate linkers under adsorption opens the windows and
+      admits molecules larger than the rigid aperture (experiment and simulation).
+    hmf_specific_doi: 10.1016/j.ces.2014.07.017
+  - coreid: "2015[Zr][fcu]3[ASR]1"
+    name: UiO-66
+    doi: 10.1021/acs.jpcc.6b06148
+    access: abstract
+    evidence: >-
+      Simulation finds o-xylene completely encapsulated in the pores and the framework's flexibility crucial for the
+      xylenes to diffuse; liquid-phase columns separate them (10.1021/la3004118, abstract). o-Xylene is larger than HMF
+      by both measures used here (narrowest width 4.18 against 4.14 A, smallest projection circle 7.66 against 6.65 A).
+    hmf_specific_doi: 10.1039/d5ta05030h
+    added_after_benchmark: true
+    note: The rigid aperture, 4.08 A, is 0.06 A below HMF's narrowest width.
+# Still rejected, but the exclusion may be wrong. The paper reports uptake of a molecule of HMF's size or larger, and the
+# abstract does not show that it goes inside this compound's pores at ordinary pressure.
+larger_guest_reported:
+  - {coreid: "2019[Co][nan]3[ASR]6", doi: 10.1039/C8QI01055B, guest: methylene blue and crystal violet, why_not: one of four frameworks in the paper; a cationic dye can also sit on the outside of the particles}
+  - {coreid: "2020[Co][fsc]3[ASR]1", doi: 10.1021/acsami.0c12992, guest: "toluene, less than benzene", why_not: "amounts not in the abstract, and benzene is thinner than HMF"}
+  - {coreid: "2019[Cd][nan]2[ASR]2", doi: 10.1039/C8DT04180F, guest: methylene blue, why_not: a cationic dye can also sit on the outside of the particles}
+  - {coreid: "2020[Co][nan]2[ASR]2", doi: 10.1039/C8TA12092G, guest: cationic dyes, why_not: a cationic dye can also sit on the outside of the particles}
+  - {coreid: "2018[Cd][nan]3[ASR]4", doi: 10.1021/acsami.8b06339, guest: benzene and cyclohexane vapour, why_not: the outcome is not in the part of the abstract that was read}
+  - {coreid: "2018[Co][flu]3[ASR]1", doi: 10.1039/C7NJ02904G, guest: dyes, why_not: the paper itself asks whether the dyes are adsorbed or degraded}
+  - {coreid: "2018[Mn][nan]3[ASR]1", doi: 10.1039/C7NJ02904G, guest: dyes, why_not: the paper itself asks whether the dyes are adsorbed or degraded}
+  - {coreid: "2020[Cu][sql]2[ASR]5", doi: 10.1039/C9CE01041F, guest: dyes, why_not: a dye can also sit on the outside of the particles}
+  - {coreid: "2020[Mn][sra]3[ION]1", doi: 10.1039/C9CE01691K, guest: dyes, why_not: "an anionic framework, one of a series; the dye may only exchange with its counterions"}
+  - {coreid: "2023[Sc][nan]3[ASR]1", doi: 10.1039/D2CC04649K, guest: isopentane, why_not: seen only at 50 bar and above}

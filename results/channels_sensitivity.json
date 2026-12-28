@@ -1,0 +1,67 @@
+{
+ "stage": "s4_channels",
+ "command": "bin/run.py channels sensitivity",
+ "tool": "hmfscreen.channels",
+ "tool_version": "ea304961deb9",
+ "inputs": {
+  "results/target.json": "d31a8a5e3d32b2d077dff894b22803fbc01d0036925a8a3f6d66c53fa0df7994",
+  "results/geometry.json": "37da3d99ca6edb012ed9be7363a12be6179a5005e466a3cf9ea4f74f5d7e5d70",
+  "results/sanity.json": "795deca42e0bf43da9a9d913e932507fe287cf1bd02467f750da1c0c524579f7",
+  "src/hmfscreen/channels.py": "ea304961deb9d4c4665cd633af21f281d17ba8daffd403ed9fe6fad71fb6488a",
+  "src/hmfscreen/framework.py": "747210feecbd61cde910d5fed9c92792e1442928e8ac298ed4441bb6be87116f",
+  "config/thresholds.yaml#pi_stack_max_centroid": "c281ea3c770964d4527e38f5630d2cb8dd194d4cac9af2cf71d49d25c842e879",
+  "config/thresholds.yaml#hbond_scan_start": "f06627af4bb55cff099149b1f44ed00dba8fbe37750fbc206921643fdf1c9c72",
+  "config/thresholds.yaml#hbond_tilt": "3842b75f23d18589e7403bf90ada6fb050a25ec070e28eaf322c5ba4ce10e74b",
+  "config/thresholds.yaml#donor_exempt_radius": "7ff9f5d255cd4e8c35abe5d27820ed34cacc49b585b435ab172c9cc72a2e7e5f",
+  "config/thresholds.yaml#amine_exempt_radius": "6a1ed0f485cc4860293c7d82559a529e16a005eb7cb5d8de28312f370733372c",
+  "config/thresholds.yaml#insertion_centre_distance": "3630a6b9a51906bd4abfeb4d8f807042e3a7078d6b073362d551d9c82eb81460",
+  "config/thresholds.yaml#probe_radius": "08b33f7cb9e31e515cb5129e4485e0fc98140f8cc6c4d8dc2b05231ef48662f9"
+ },
+ "output": {
+  "rows": [
+   {
+    "setting": "hbond_scan_start",
+    "value": 1.4,
+    "frameworks": 21,
+    "changed": {}
+   },
+   {
+    "setting": "hbond_scan_start",
+    "value": 1.8,
+    "frameworks": 21,
+    "changed": {}
+   },
+   {
+    "setting": "hbond_tilt",
+    "value": 20,
+    "frameworks": 21,
+    "changed": {
+     "2021[CuMn][tfz]3[ASR]1": [
+      "acceptor"
+     ],
+     "2019[Zr][scu]3[ASR]1": [
+      "acceptor"
+     ]
+    }
+   },
+   {
+    "setting": "hbond_tilt",
+    "value": 40,
+    "frameworks": 21,
+    "changed": {
+     "2021[Mn][nan]2[ASR]2": [
+      "acceptor"
+     ]
+    }
+   },
+   {
+    "setting": "insertion_centre_distance",
+    "value": 1.5,
+    "frameworks": 21,
+    "changed": {}
+   }
+  ]
+ },
+ "falsified_if": "A framework with strong published HMF capacity scores zero on every channel.",
+ "written_at": "2026-12-28T15:45:06+00:00"
+}

@@ -1,0 +1,4 @@
+{'pass': 784, 'fail': 1, 'not_processed': 0} {'has_atomic_overlaps': 0, 'has_overcoordinated_c': 0, 'has_overcoordinated_n': 0, 'has_overcoordinated_h': 0, 'has_undercoordinated_c': 1, 'has_undercoordinated_n': 0} []
+real 177.70
+user 1023.54
+sys 16.94

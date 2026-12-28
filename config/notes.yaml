@@ -1,0 +1,57 @@
+# Checked by hand on 2026-12-28: what the first-tier frameworks are called, and what their own papers say that the
+# channels do not show. Names come from the paper's title and abstract and from the linker in the crystal file; where the
+# paper has several members and the file does not say which one it is, neither does the name. No note changes a rank.
+HMF:
+  pKa: {value: 12.89, doi: 10.1016/j.seppur.2022.121756, access: full_text, note: "Stated in the discussion of its Fig. 2, without a source."}
+frameworks:
+  "2016[NiZr][ftw]3[ASR]1":
+    name: PCN-228 series, nickel porphyrin with biphenyl arms
+    caution: The pH 0 to 12 test was made on PCN-230, another member of the series.
+  "2019[Fe][acs]3[ASR]1":
+    name: NU-1500-Fe
+    caution: Its abstract reports stability in water for the chromium version only.
+  "2020[Fe][nuc]3[ASR]1":
+    name: iron analogue of In-TATAB
+    caution: The paper's abstract describes only the indium framework; this is the second structure from the same paper.
+  "2020[Zr][sod]3[ASR]1":
+    name: Zr-sod-ZMOF-1 or -2
+  "2021[Fe][acs]3[ASR]1":
+    name: iron terephthalate with the net of MIL-88B
+    caution: MIL-88 frameworks swell and shrink strongly and reversibly with the solvent, so the pore in water may not be the one in this crystal.
+    doi: 10.1126/science.1137975
+  "2015[Zr][fcu]3[ASR]1":
+    name: UiO-66
+  "2020[Fe][tbo]3[ASR]1":
+    name: Fe-HAF-1
+    caution: Its crystals are negatively charged above pH 4.
+  "2015[Zr][ftw]3[ASR]2":
+    name: NU-1100 series, porphyrin with biphenyl arms
+    caution: Stability in water was tested on NU-1103, another member of the series.
+  "2015[Zr][ftw]3[ASR]3":
+    name: NU-1100 series, porphyrin with phenylethynylphenyl arms
+    caution: Stability in water was tested on NU-1103, another member of the series.
+  "2016[Zr][buh]3[ASR]1":
+    name: NPF-200
+  "2017[Fe][fmz]3[ASR]1":
+    name: iron framework from an imidazole study
+    caution: The file does not say whether this is the parent framework or the one with imidazole bound to its iron.
+  "2017[Zr][csq]3[ASR]2":
+    name: zirconium tetracarboxylate with hydroxyl groups and the net of NU-1000
+  "2019[Al][bpq]3[ASR]3":
+    name: MIL-53(Al)
+    caution: It breathes. Its hydrated form has a cell a third smaller per formula unit, so the pore in water may be narrower than in this crystal.
+  "2017[Al][fon]3[ASR]1":
+    name: MOF-520
+  "2019[Al][fon]3[ASR]2":
+    name: MOF-520
+  "2017[Al][skl]3[ASR]2":
+    name: MOF-520-BPDC
+  "2021[Al][nan]3[ASR]23":
+    name: MFM-300 series, aluminium
+    caution: The paper's abstract names only the chromium and the mixed aluminium-chromium versions.
+  "2016[Co][pts]3[ASR]3":
+    name: Co(bdp) with a fluorinated linker
+    caution: It collapses when its pores are empty and opens under gas pressure. Whether it is open in water is not known.
+  "2016[Co][pts]3[ASR]4":
+    name: Co(bdp) with a modified linker
+    caution: It collapses when its pores are empty and opens under gas pressure. Whether it is open in water is not known.

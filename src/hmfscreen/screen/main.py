@@ -3,13 +3,14 @@
     bin/run.py screen FOLDER                inventory, pilot of 20 structures, quality gate, then everything, then the heavy queue
     bin/run.py screen FOLDER --pilot-only   stop after the pilot and its gate
     bin/run.py screen FOLDER --full         the same as the plain command; resumes a run that was stopped
+    bin/run.py screen FOLDER --export ID..  write the cleaned CIFs and the full record of single structures from a finished run
     options: --out DIR   --workers N   --heavy-hours H (how long the heavy queue may run; 0 leaves it queued)
 
 Everything goes to results/screen/<name>/. A run that was stopped picks up where it left off; a changed file, setting or
 piece of code has only its own results computed again.
 """
 from __future__ import annotations
-import argparse, hashlib, random, re, time
+import argparse, csv, hashlib, random, re, time
 from collections import Counter, defaultdict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
@@ -215,9 +216,14 @@ def choose(files, n, seed) -> list:
 
 def main(args):
     p = argparse.ArgumentParser(prog="bin/run.py screen", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("folder"); p.add_argument("--pilot-only", action="store_true"); p.add_argument("--full", action="store_true"); p.add_argument("--out"); p.add_argument("--workers", type=int); p.add_argument("--heavy-hours", type=float); a = p.parse_args(args)
+    p.add_argument("folder"); p.add_argument("--pilot-only", action="store_true"); p.add_argument("--full", action="store_true"); p.add_argument("--out"); p.add_argument("--workers", type=int); p.add_argument("--heavy-hours", type=float); p.add_argument("--export", nargs="+", metavar="ID"); a = p.parse_args(args)
     if not Path(a.folder).is_dir(): raise SystemExit(f"{a.folder} is not a folder")
     from . import gate, heavy
+    if a.export:
+        from . import outputs
+        s = Screen(a.folder, a.out, a.workers); s.files = s.st.files(); L = {r["mof_id"] for r in csv.DictReader(open(s.out / "structures.csv", encoding="utf-8")) if r["mof_id"] in a.export}; have = s.st.keys("clean"); rows = [r for r in s.files if r["sha"] in have]; s.read(rows); s.group(rows); s.evidence(); s.check(); s.stage_keys = {}
+        for i in a.export: outputs.export(s, i, s.out / "structures") if i in L else say(f"{i} is not in this run")
+        return say(f"written to {s.out / 'structures'}")
     with prov.exclusive("screen"):
         s = Screen(a.folder, a.out, a.workers); s.inventory()
         if not s.files: raise SystemExit("no CIF found")

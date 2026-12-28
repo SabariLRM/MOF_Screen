@@ -108,12 +108,13 @@ pacman_seed: 0          # one of PACMAN's two networks starts from random weight
 pilot: {structures: 20, seed: 20261228}
 weights: {trials: 5000, seed: 0}
 workers: 8
+export_first: 200        # frameworks of the ranking whose cleaned CIFs and full records are written out; --export writes any other
 
 # The heavy queue. None of these numbers can change a verdict or a rank.
 heavy:
   hours: 6                  # how long the queue may run after a full screen; --heavy-hours overrides it
   binding_only_hours: 0     # after that, only the binding estimates of the ranks that follow
-  pilot_hours: 0.5
+  pilot_hours: 0.2
   widest_image_A: 11.0      # cells are repeated until every width reaches this, so that a molecule about 9 A long does not touch its images
   uma_atoms: 1000           # largest cell for UMA in 24 GB of memory shared with other programs
   dft_atoms: 260            # largest cell for CP2K, molecule included; the limit of the original DFT stage

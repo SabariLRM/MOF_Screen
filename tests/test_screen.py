@@ -162,7 +162,7 @@ def test_20_statuses():
 
 
 # ---- order and missing values (21, 22)
-def some(n, seed=0): g = np.random.default_rng(seed); return [dict(id=f"S{i:03d}", core=i, names=[], others=[], measured=None, room=float(a), pi=float(b), hbond=float(c), dry=float(d), dry_eqeq=float(d + e)) for i, (a, b, c, d, e) in enumerate(g.normal(size=(n, 5)))]
+def some(n, seed=0): g = np.random.default_rng(seed); return [dict(id=f"S{i:03d}", core=i, names=[], others=[], measured=None, room=0.1 + abs(float(a)), pi=float(b), hbond=float(c), dry=float(d), dry_eqeq=float(d + e)) for i, (a, b, c, d, e) in enumerate(g.normal(size=(n, 5)))]
 def test_21_ranking():
     X = np.random.default_rng(3).integers(0, 5, (150, 4)); assert (order.tiers(X, 16) == rank.tiers(X)).all()
     R = some(30); R[7]["measured"] = dict(low_mg_g=100.0, high_mg_g=120.0, not_ranked_because=None); R[9]["measured"] = dict(low_mg_g=None, high_mg_g=None, not_ranked_because="a mixture"); o = order.put(R); assert o[0]["id"] == "S007" and [r["rank"] for r in o] == list(range(1, 31)) and [r["tier"] for r in o[1:]] == sorted(r["tier"] for r in o[1:])

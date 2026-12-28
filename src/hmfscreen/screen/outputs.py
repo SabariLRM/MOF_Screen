@@ -128,6 +128,15 @@ def warn_all(s) -> None:
         s.warned[i] = warn.warnings(c, r["props"], s.part(i), s.sibling(i), s.made(i)[0]); s.surface[i] = warn.surface_charge(c, k.get("acid_groups"), am)
 
 
+def export(s, i, folder) -> None:
+    """Everything known about one structure in files of its own: the cleaned CIF in the file's cell, the copy used for calculations, and a record of
+    where it came from, what was changed and what every stage found."""
+    d = Path(folder) / i; c = s.st.get("clean", s.sha_of[i]); have = {k: s.st.keys(k).get(i) if k not in s.stage_keys else s.stage_keys[k].get(i) for k in s.key}
+    if "cid" in c: calc = s.st.cif(i); text(d / f"{i}_calculation.cif", calc); text(d / f"{i}_cleaned.cif", (s.st.get("structure", i) or {}).get("as_in_file") or calc)
+    results = {k: x for k in (*s.key, *("_".join(t) for t in heavy.tasks())) if k != "clean" and (x := s.st.get(k, i))}
+    prov.write_json(d / f"{i}.json", dict(id=i, source_files=[{k: r[k] for k in ("path", "dataset", "part", "name", "size", "sha", "ref", "doi", "made", "evidence", "label")} for r in sorted(s.of[i], key=s.order_of)], cleaning=c, verdict=s.verdicts[i], stability=s.stability(i) if "cid" in c else None, results=results, result_keys={k: v for k, v in have.items() if v and k != "clean"} | dict(clean=s.key["clean"])))
+
+
 # ---- everything
 def write(s, rows, out, where) -> dict:
     """All tables of one run, for the whole set and for each collection, and the report. Returns the counts."""
@@ -152,7 +161,8 @@ def write(s, rows, out, where) -> dict:
         summary.append(dict(dataset=k, name=d["display_name"], directory=d["directory"], database_version=d["database_version"], licence=d["licence"], provenance=d["provenance"], provenance_evidence=d["evidence"], cifs_found=d["cifs"], cifs_in_this_run=n[k], cifs_unreadable=bad[k], unique_structures=len(ids), also_in_another_dataset=len(ids & in_all)) | {f"structures_{x.lower().replace(' ', '_')}": q["overall"][x] for x in STATUS} | {f"files_{x.lower().replace(' ', '_')}": files[x] for x in STATUS}
                        | {f"pH_{w}_{x.lower().replace(' ', '_')}": q[c][x] for c, w in (("A", "2.2"), ("B", "7")) for x in STATUS} | dict(made=made["made"], hypothetical=made["hypothetical"], synthesis_unknown=made["unknown"], ranked=sum(j in where_ranked for j in ids)))
         if n[k]: collection(s, out / "datasets" / k, k, ids, summary[-1], ranked, failed, review, opened)
-    table(out / "dataset_summary.csv", summary); heavy.listing(s, out)
+    table(out / "dataset_summary.csv", summary); heavy.listing(s, out); s.stage_keys = {k: s.st.keys(k) for k in s.key}
+    for r in s.ranking[:cfg()["export_first"]]: export(s, r["id"], out / "structures")
     c = dict(where=where, files=len(rows), distinct_contents=len({r["sha"] for r in rows}), structures=len(V), in_more_than_one_dataset=sum(len({r["dataset"] for r in s.of[i]}) > 1 for i in V), duplicate_files=len(rows) - len(V), status=counts(s), gates={k: gates(s, k) for k in judge.CASE}, unknown_stability=len(unknown), made=Counter(s.made(i)[0] for i in V),
              frameworks_ranked=len(s.ranking), frameworks_passing_without_rank=len(s.unranked), datasets=summary)
     prov.write_json(out / "summary.json", c); text(out / "REPORT.md", report.main(s, out, c, ranked)); say(f"{where}: {c['structures']:,} structures, " + ", ".join(f"{v:,} {k}" for k, v in c["status"]["overall"].items()) + f"; {len(s.ranking):,} frameworks ranked. {out}"); return c

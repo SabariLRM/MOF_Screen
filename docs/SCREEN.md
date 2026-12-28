@@ -75,6 +75,9 @@ repeated if nothing it rests on has changed.
 `prov.exclusive()` holds one lock file for the whole project. A second screen, or any expensive stage of the original pipeline, is refused
 while one is running; it is not queued. Heavy jobs run one at a time inside the same lock.
 
+UMA may take 0.6 of the graphics memory that macOS recommends as the most. Without a cap PyTorch kept freed memory: a cell of 573 atoms
+that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that needs more than the cap is recorded as not possible.
+
 ## What an answer can be
 
 | status | meaning |

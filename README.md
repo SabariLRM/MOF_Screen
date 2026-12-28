@@ -16,7 +16,7 @@ their structure allows, which says what to measure first and nothing more.
 | `report/` | The report and its tables |
 | `config/` | Everything entered by hand: the feed, the thresholds with their justification, the values copied from papers with DOI and conditions, stability evidence, corrections, and what would falsify each stage |
 | `results/` | One record per stage: command, tool version, hashes of its inputs, output, and what would falsify it. `results/raw/` keeps the tools' own output |
-| `src/hmfscreen/` | The code, one module per stage |
+| `src/hmfscreen/` | The code, one module per stage; `screen/` holds the `screen` command |
 | `data/` | The database, abstracts, crystal structures and parameter files as downloaded |
 | `dft/`, `competition/` | Inputs for CP2K and RASPA2 that are ready to run |
 | `opt/`, `env/` | External programs, and the exact package versions of the four Python environments |
@@ -30,6 +30,18 @@ their structure allows, which says what to measure first and nothing more.
 .venv/bin/python bin/run.py reparse          # reads the kept tool outputs again and compares; runs no tool
 .venv/bin/python -m pytest tests             # the tests
 ```
+
+To screen any folder of CIF files, large or small:
+
+```
+.venv/bin/python bin/run.py screen FOLDER                # inventory, a pilot of 20 structures and its quality gate, then everything
+.venv/bin/python bin/run.py screen FOLDER --pilot-only   # stop after the pilot
+```
+
+It reads the supplied files and never changes them, sends every structure through the same seven checks, ranks those that
+pass as an order in which to test them, and then spends a set number of hours on binding estimates from rank 1 downward. A
+stopped run goes on where it was. Results for this folder are in `results/screen/all/`, starting with `REPORT.md`.
+[docs/SCREEN.md](docs/SCREEN.md) explains how it works.
 
 A stage refuses to use a record whose inputs have changed since it was written, and names the stage to run again. Only one
 expensive stage runs at a time: a second one is refused, not queued.
@@ -49,6 +61,7 @@ expensive stage runs at a time: a second one is refused, not queued.
 | `guests`, `torsions`, `hydration` | Models of HMF and the acids, how freely HMF turns, and their energy in water | PySCF, xtb 6.8.0 |
 | `node` | Puts the stripped oxygens back on NU-1000 | xtb |
 | `validate`, `validate zif8` | The classical model against two measured isotherms | own sampler, checked against RASPA2 2.0.47 |
+| `filled` | The classical model on both isotherms again, with the pores as full as in the experiments | own Monte Carlo code, checked against RASPA2 |
 | `ml isotherms`, `ml dft` | The machine-learned model UMA on the same isotherms, and against DFT | fairchem-core 2.27.0 |
 | `literature` | Selectivities and uptakes worked out from the papers | own code |
 | `compete` | Mixture inputs, and the effect of pH | RASPA2 |
@@ -76,5 +89,6 @@ Five stages are run by hand and are not part of `all`:
 
 It was built on an Apple M4 with macOS 26. The four environments use Python 3.12 and the versions in `env/`: `main` in `.venv`, the
 others in `opt/venv-mofchecker`, `opt/venv-pacman` and `opt/venv-uma`. `opt/` also needs RASPA2 2.0.47, Zeo++ 0.3 and xtb 6.8.0.
+The `screen` command uses a faster build of the same Zeo++ source, made by `bin/build_zeopp.sh`.
 CP2K 2026.1 comes from Homebrew. PySCF's package for macOS lacks one term of its water model; `opt/pyscf-smd/build.sh` adds it. The C
 code compiles itself on first use. UMA is set to use an Apple GPU; on another machine, change `device` in `src/hmfscreen/ml.py`.

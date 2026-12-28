@@ -55,3 +55,25 @@ def test_at_most_one_molecule_gives_henrys_law():
 def test_fugacity_carries_the_hydration_energy_once():
     hyd = prov.load("results/hydration.json")["guests"]["HMF"]; mw = gcmc.guests_mw(); a, b = (gcmc.fugacities(1.0, [dict(g, dG_hyd_kcal=g["dG_hyd_kcal"] + x) for g in hyd], T, mw) for x in (0, 1)); assert np.allclose(b / a, math.exp(validate.KCAL / (widom.C.R * T))) and np.allclose(gcmc.fugacities(3.0, hyd, T, mw), 3 * a)
     K = np.array([1.0, 2.0, 3.0]); slope = validate.combine(K, [g["gas_Eh"] for g in hyd], [g["dG_hyd_kcal"] for g in hyd], T); assert (K * a).sum() * mw == pytest.approx(slope)
+
+
+def test_odds_between_neighbouring_numbers_are_exact_for_guests_that_ignore_each_other():
+    """Without forces the odds of N+1 against N are x/(N+1), whatever the bias and wherever the walk starts."""
+    h = sampling.host(db.cif(validate.ZIF8)); m = dict(symbols=["He"], charges=[0.0], lj=[(0.0, 3.0)], xyz=[[0, 0, 0]]); S = gcmc.System(h, [m]); P = gcmc.draw(h, [m], [(np.zeros((1, 3)), np.eye(3)[None])], 100_000, 3); x = 3.0 / float(np.exp(-P[3][0]).sum() / P[4])
+    stat, state = np.zeros((9, 4)), None
+    for b in range(4): _, state, _, s = S.run([math.log(x)], T, P, [(np.zeros((1, 3)), np.eye(3)[None])], 60_000, 60_000, 5 + b, state, nmax=8, eta=gcmc.bias(stat)); stat += s
+    r = gcmc.log_ratio(stat)[0]; assert np.allclose(r, np.log(3.0 / np.arange(1, 9)), atol=0.06) and gcmc.loading(np.log(3.0 / np.arange(1, 40)), 1.0) == pytest.approx(3.0)
+
+
+def test_half_uptake_is_read_and_found():
+    P = [dict(c=c, q=q, dc=0.1, dq=1.0) for c, q in ((1.0, 20.0), (2.0, 60.0), (8.0, 100.0))]; h, c, e = gcmc.half(P); assert (h, c) == (50.0, 1.75) and e == pytest.approx(math.hypot(0.1, math.hypot(1, 0.5) / 40))
+    r = np.log(3.0 / np.arange(1, 60)); assert gcmc.reaches(r, 2.0, 6.0) == pytest.approx(4.0) and gcmc.reaches(r[:4], 2.0, 9.0) is None
+    for n, half in (("ZIF-8", 2.16), ("NU-1000", 1.22)): assert gcmc.half(gcmc.measured(n))[1] == pytest.approx(half, abs=0.01)
+
+
+def test_numbers_never_reached_count_as_impossible():
+    s = np.zeros((3, 6, 4)); s[:, :3] = 1.0; s[:, 1, 2] = 0.5; w = dict(stat=np.concatenate([np.zeros((gcmc.SETTLE, 6, 4)), s])); r = gcmc.ladder([w]); assert len(r) == 2 and r[0] == pytest.approx(math.log(2))
+
+
+def test_two_runs_that_disagree_have_a_wide_error():
+    assert gcmc.pair([(1.0, 0.1), (1.0, 0.1)]) == (1.0, pytest.approx(0.0707, abs=1e-3)) and gcmc.pair([(1.0, 0.1), (3.0, 0.1)]) == (2.0, 1.0)

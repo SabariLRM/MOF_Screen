@@ -11,11 +11,13 @@ worked out from every attempted insertion and removal (transition-matrix Monte C
 Half of the walks start from an empty pore and half from a filled one. If the two halves disagree, the runs have not converged.
 """
 from __future__ import annotations
-import ctypes, functools, hashlib, json, math, os, subprocess, sys, time
+import ctypes, functools, hashlib, json, math, os, re, subprocess, sys, tempfile, time
 from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
 import numpy as np
 from scipy.ndimage import spline_filter
 from . import db, guests, prov, raspa, sampling, validate, widom
+from .framework import Framework
 from .widom import D, I, KE, BIN, C as SI
 
 SRC = [prov.ROOT / f"src/hmfscreen/{n}.c" for n in ("gcmc", "widom", "sampling")]
@@ -166,6 +168,49 @@ def isotherm(ex, name, hyd) -> dict:
                 points=[dict(p, simulated_mg_g=loading(A["all"], p["c"] / c0) * one, from_empty=loading(A["empty"], p["c"] / c0) * one, from_filled=loading(A["filled"], p["c"] / c0) * one) for p in P], henry_mol_kg_Pa=K, ln_odds={k: a.tolist() for k, a in A.items()}, odds_at_g_L=c0, accepted=np.mean([w["accepted"] for w in W], 0).tolist(), seconds=time.time() - t)
 
 
+CHECK = dict(guest="formic_acid", T_K=700.0, pressures_Pa=(2e6, 2e7), full_Pa=1e8, blocks=18, cycles=2000, raspa_cutoff_A=11.9)
+# A test of the code, not of formic acid at 700 K. At 298 K a pore full of it is close to a frozen liquid: runs of either program still drift after a million moves, and started empty and full they end apart.
+# At 550 K the two starts still ended 10% apart at 30 bar; at 700 K they meet. Energies, moves and acceptance rules are the same at any temperature. At a cutoff of 12.0 A RASPA would repeat the cell three times each way instead of two, as here
+
+
+def ours(job) -> tuple:
+    """An ordinary grand canonical run of one guest in ZIF-8, started empty or overfull: molecules per unit cell and the spread of its blocks."""
+    path, sites, f, T, blocks, full, seed = job; h = sampling.host(path); M = [guests.model(CHECK["guest"])]; S = System(h, M); n, state = [], None
+    if full: _, state, *_ = S.run(lnz([CHECK["full_Pa"]], S.V, 298.0), 298.0, draw(h, M, sites, 50_000, seed), sites, 100_000, 50, seed, None)
+    for b in range(blocks): t, state, *_ = S.run(lnz([f], S.V, T), T, draw(h, M, sites, 50_000, seed + 77 * b), sites, 100_000, 50, seed + b, state); n.append(t[:, 0].mean())
+    n = np.array(n[blocks // 3:]) / np.prod(S.cells); return float(n.mean()), float(n.std(ddof=1) / math.sqrt(len(n)))
+
+
+def raspas(job) -> dict:
+    """The same run with RASPA2. This build always uses the same random numbers, so the second run (k = 1) gets another mix of moves to be a run of its own.
+    RASPA prints 95% limits from five blocks, 2.776 standard errors; the standard error is kept."""
+    path, f, T, cycles, k = job; F = Framework(prov.ROOT / path); g = CHECK["guest"]
+    with tempfile.TemporaryDirectory(prefix="gcmc_") as d:
+        raspa.write_mixture(Path(d), F, F.atoms.info["q"], {g: (guests.model(g), f)}, cycles, T, CHECK["raspa_cutoff_A"]); i = Path(d, "simulation.input"); i.write_text(i.read_text().replace("TranslationProbability 1.0", f"TranslationProbability {1 + k / 2}")); subprocess.run([str(raspa.HOME / "bin/simulate"), "simulation.input"], cwd=d, env=dict(os.environ, RASPA_DIR=str(raspa.HOME), DYLD_LIBRARY_PATH=str(raspa.HOME / "lib")), capture_output=True)
+        o = next(Path(d, "Output/System_0").glob("*.data")).read_text()
+    m = re.search(r"Average loading absolute \[molecules/unit cell\]\s+([\d.eE+-]+)\s+\+/-\s+([\d.eE+-]+)", o); return dict(molecules_per_cell=float(m[1]), error=float(m[2]) / 2.776, cycles=cycles, raw=prov.keep_raw(prov.ROOT / f"results/raw/filled/{g}_{f:g}Pa_{k}.data.gz", o))
+
+
+def pair(x) -> tuple:
+    """Mean of two runs and its error: from the runs' own errors, or half the gap between them if that is larger."""
+    (a, e), (b, f) = x; return (a + b) / 2, max(math.hypot(e, f) / 2, abs(a - b) / 2)
+
+
+def against_raspa(ex):
+    """Start the runs that compare this kernel with RASPA2, and return a function that waits for them. Two runs of each program at each pressure, because a run's own error estimate assumes that it has settled."""
+    path, T = db.cif(validate.ZIF8), CHECK["T_K"]; P = CHECK["pressures_Pa"]; b = [[ex.submit(raspas, (path, f, T, CHECK["cycles"], k)) for k in range(2)] for f in P]; sites = [sampling.find_sites(ex, path, guests.model(CHECK["guest"]), T, 5, n=200_000)]
+    a = [[ex.submit(ours, (path, sites, f, T, CHECK["blocks"], full, 31 + 1000 * k + 500 * full)) for full in (0, 1)] for k, f in enumerate(P)]
+    def wait() -> list:
+        out = []
+        for f, x, y in zip(P, a, b):
+            K, R = [r.result() for r in x], [r.result() for r in y]
+            if R[0]["molecules_per_cell"] == R[1]["molecules_per_cell"]: raise RuntimeError("the two RASPA runs are the same run")
+            (m, e), (r, s) = pair(K), pair([(z["molecules_per_cell"], z["error"]) for z in R])
+            out.append(dict(guest=CHECK["guest"], framework=validate.ZIF8, fugacity_Pa=f, T_K=T, kernel_from_empty=K[0], kernel_from_full=K[1], kernel_molecules_per_cell=m, kernel_error=e, raspa=R, raspa_mean=r, raspa_error=s, sigma_apart=float(abs(m - r) / math.hypot(e, s)), relative_difference=float(m / r - 1)))
+        return out
+    return wait
+
+
 def henry_check(r, rec) -> dict:
     """The first rung of the ladder is Henry's law, which stage 6 worked out from single placements."""
     hyd = prov.load("results/hydration.json")["guests"]["HMF"]; e = np.array([g["gas_Eh"] for g in hyd]); f = fugacities(1.0, hyd, r["T_K"], guests_mw()); w = f / f.sum(); K = [c["henry_mol_kg_Pa"] for c in rec]; k = float((w * K).sum()); return dict(from_single_placements=k, error=float(math.sqrt(sum((a * c["henry_err"]) ** 2 for a, c in zip(w, rec)))), first_rung=r["henry_mol_kg_Pa"], ratio=r["henry_mol_kg_Pa"] / k)
@@ -174,9 +219,11 @@ def henry_check(r, rec) -> dict:
 def main(args):
     h = prov.hashes(CODE); hyd = prov.load("results/hydration.json")["guests"]["HMF"]; names = args or list(FRAMEWORKS); out = {}
     with prov.exclusive("filled"), ProcessPoolExecutor(8) as ex:
+        check = against_raspa(ex) if set(names) == set(FRAMEWORKS) else list
         for name in names: out[name] = isotherm(ex, name, hyd)
+        check = check()
     raw = {n: json.loads((prov.ROOT / f"results/{f}.json").read_text())["output"] for n, f in (("NU-1000", "validation"), ("ZIF-8", "validation_zif8"))}; rec = {"NU-1000": raw["NU-1000"]["structures"]["as_measured"]["conformers"], "ZIF-8": raw["ZIF-8"]["models"]["this work's charges"]["conformers"]}
     for n, r in out.items(): r["henry_check"] = henry_check(r, rec[n])
     print(json.dumps({n: {k: v for k, v in r.items() if k not in ("ln_odds", "points")} for n, r in out.items()}, indent=1))
     if set(names) != set(FRAMEWORKS): return print("not recorded: the stage needs both frameworks")
-    prov.write_record(prov.ROOT / "results/filled_pores.json", stage="s6e_filled_pores", command="bin/run.py filled", tool="hmfscreen grand canonical transition-matrix Monte Carlo; PySCF SMD", tool_version=hashlib.sha256(b"".join(p.read_bytes() for p in SRC)).hexdigest()[:12], inputs=h, output=dict(frameworks=out, validated=all(r["within_tolerance"] and r["converged"] for r in out.values())))
+    prov.write_record(prov.ROOT / "results/filled_pores.json", stage="s6e_filled_pores", command="bin/run.py filled", tool="hmfscreen grand canonical transition-matrix Monte Carlo; PySCF SMD", tool_version=hashlib.sha256(b"".join(p.read_bytes() for p in SRC)).hexdigest()[:12], inputs=h, output=dict(raspa_cross_check=check, frameworks=out, validated=all(r["within_tolerance"] and r["converged"] for r in out.values())))

@@ -18,6 +18,8 @@ import json, math, os, shutil, subprocess, tempfile, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
+from ase.data import atomic_numbers, covalent_radii
+from ase.geometry import cellpar_to_cell
 from .. import db, dft, guests, ml, prov, raspa, sampling, widom
 from ..framework import RVDW
 from . import judge, pores, props, store
@@ -88,6 +90,17 @@ def bind(text, q, guest) -> dict:
                 symbols=sym, n_host=n, xyz=np.round(x, 5).tolist(), contacts_inside_van_der_Waals_radii=[f"{t} {d} A" for d, t in sorted(near)[:8]], method="UMA uma-s-1p2p1, task odac, links between framework and molecule cut for the zero; molecule relaxed in the rigid framework from the best of the classical placements", protonation="neutral molecule", solvent="none")
 
 
+def touching(b) -> str | None:
+    """What a stored geometry shows beyond ordinary contact. A bond to the framework, to a metal above all, or a proton that both sides share is chemistry
+    rather than adsorption, and UMA's strongest numbers come from such places."""
+    if "xyz" not in b: return None
+    sym, n, X, H = b["symbols"], b["n_host"], np.array(b["xyz"]), np.array(cellpar_to_cell(b["cell"])); r = np.array([covalent_radii[atomic_numbers[s]] for s in sym]); inv = np.linalg.inv(H); out = []
+    for g in range(n, len(sym)):
+        v = X[:n] - X[g]; v -= np.rint(v @ inv) @ H; d = np.linalg.norm(v, axis=1); h = (np.array(sym[:n]) == "H") | (sym[g] == "H")
+        for k in np.flatnonzero(np.where(h, d < 1.5, d < 1.25 * (r[:n] + r[g]))): out.append((float(d[k]), f"proton shared between the molecule's {sym[g]} and the framework's {sym[k]}, {d[k]:.2f} A" if h[k] else f"{sym[g]} bound to {sym[k]}, {d[k]:.2f} A"))
+    return "; ".join(t for _, t in sorted(out)[:3]) or None
+
+
 def single_points(name, b, folder, seconds) -> dict:
     """Counterpoise-corrected PBE-D3(BJ) interaction energy at the geometry of a binding estimate. Each of the three runs is a checkpoint of its own."""
     odd = sorted(set(b["symbols"][:b["n_host"]]) - dft.CLOSED_SHELL - {"H", "B", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I", "Si"})
@@ -142,8 +155,8 @@ def machine() -> dict:
     return dict(cores=os.cpu_count(), memory_GiB=mem and round(mem, 1), free_disk_GiB=round(shutil.disk_usage(prov.ROOT).free / 2**30, 1), load=[round(x, 1) for x in os.getloadavg()], cp2k=Path(ml.CP2K).exists(), uma=(prov.ROOT / prov.cfg("uma")["weights"]).exists() and ml.PY.exists())
 
 
-def run(s, hours, out, extra=None, work=None) -> dict:
-    """Work through the queue until it is done or the time is used up. Then, for `extra` hours, only the binding estimates of the ranks that follow."""
+def run(s, hours, out, extra=None, work=None, pilot=False) -> dict:
+    """Work through the queue until it is done or the time is used up. Then, for `extra` hours, only the binding estimates of the ranks that follow. The pilot tries only the first framework's."""
     work = work or job; s.heavy_keys = keys(s); s.heavy_have = {t: s.st.keys("_".join(t)) for t in tasks()}; m = machine(); say(f"heavy queue: {len(s.ranking)} frameworks, {hours:g} h; {m}"); end = time.time() + hours * 3600; Q, why = queue(s), "every job was done"; n = 0
     def go(todo, end):
         nonlocal n
@@ -155,7 +168,8 @@ def run(s, hours, out, extra=None, work=None) -> dict:
             x = work(s, i, task, g); s.st.put("_".join(t), [(i, s.heavy_keys[t], x)]); s.heavy_have[t][i] = s.heavy_keys[t]; n += 1
             say(f"  rank {r['rank']} {i} {task} {g}: " + (f"{x['energy_kJ_mol']:.1f} kJ/mol" if "energy_kJ_mol" in x else x["not_assessed"][:120]) + f", {x.get('seconds', 0):.0f} s"); listing(s, out)
     why = go(Q, end) or why
-    if extra and why != "every job was done": go([q for q in Q if q[1] == "bind"], time.time() + extra * 3600)
+    if extra and why != "every job was done": go([q for q in Q if q[1] == "bind"][:len(GUESTS) if pilot else None], time.time() + extra * 3600)
+    if pilot: why = "the pilot only tries it out on the first framework"
     s.heavy_note = dict(stopped_because=why, jobs_done_now=n, machine=m); s.st.put("heavy_note", [("last", "-", s.heavy_note)]); listing(s, out); return s.heavy_note
 
 
@@ -184,6 +198,7 @@ def listing(s, out) -> None:
     outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows)
     outputs.text(out / "heavy_computation.md", "\n".join(["# Heavy calculations", "", f"Every energy here is an {LABEL}. It stands beside the ranking and never changes it.", "",
         "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT, but it failed both measured isotherms, so it does not predict uptake.",
+        "- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.",
         "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']}. Jobs: {p['jobs']}, of which {n('completed')} completed, {n('failed')} failed, {n('not applicable')} not applicable, {n('queued')} queued.",
         f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
         f"- Machine: {json.dumps(note['machine'])}." if note.get("machine") else "", f"- {WHY_NOT['gcmc']}", f"- {WHY_NOT['levulinate']}", ""]))

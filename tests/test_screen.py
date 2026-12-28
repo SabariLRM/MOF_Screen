@@ -192,11 +192,12 @@ def test_24_a_stopped_run_goes_on(tmp_path):
 
 
 def test_25_the_lock_refuses():
+    """In the pilot's gate the run itself holds the lock, and the first attempt must already be refused."""
     try:
         with prov.exclusive("test"):
             with pytest.raises(SystemExit, match="refused"):
                 with prov.exclusive("second"): pass
-    except SystemExit: pytest.skip("another expensive job holds the lock")
+    except SystemExit as e: assert str(e).startswith("refused: ") and str(e).endswith(" is running")
 
 
 class Heavy(SimpleNamespace):
@@ -352,3 +353,9 @@ def test_keys_are_the_same_in_every_process():
     a, b = (subprocess.run([sys.executable, "-c", code], cwd=prov.ROOT, capture_output=True, text=True) for _ in range(2)); assert a.returncode == 0, a.stderr[-500:]
     assert a.stdout == b.stdout
     with pytest.raises(TypeError): settings.key(object())
+
+
+def test_chemistry_is_told_from_adsorption():
+    b = lambda s, x: dict(symbols=["Zr", "O", *s], n_host=2, xyz=[[0, 0, 0], [2.1, 0, 0], *x], cell=[30, 30, 30, 90, 90, 90])
+    assert heavy.touching(b(["O", "C"], [[0, 2.3, 0], [0, 3.5, 0.4]])).startswith("O bound to Zr, 2.30 A") and "proton shared" in heavy.touching(b(["H", "O"], [[3.4, 0, 0], [4.5, 0, 0]])) and heavy.touching(b(["H", "O"], [[3.9, 0, 0], [4.9, 0, 0]])) is None
+    assert heavy.touching(dict(not_assessed="x")) is None and "bound to Zr" in heavy.touching(b(["O"], [[0, 27.8, 0]]))          # through the cell's edge

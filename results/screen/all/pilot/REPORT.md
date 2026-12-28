@@ -111,7 +111,7 @@ The first ten of the overall order in detail:
 - **Measured HMF uptake:** 181 to 244 mg/g at the feed's HMF concentration, [10.1039/c6cc05864g](https://doi.org/10.1039/c6cc05864g). From its own paper, at that paper's pH, temperature and dose; not measured in this feed and not directly comparable with other papers.
 - **Calculated:** opening 28.32 A, largest cavity 29.20 A, channels along a, b, c; geometric packing 743 mg/g; 5.36 mmol/g aromatic faces, 2.76 hydrogen-bond donors, 1.84 acceptors within reach; hydrophobicity 3.31 with PACMAN's and 5.47 with EQeq's charges.
 - **Stability in water:** pH 2.2: published evidence that it survives, for the exact MOF. Called acid-stable; it protects insulin in stomach acid. A second study says the same (10.1021/acsami.2c18452, abstract). Neither abstract gives the pH or the time. pH 7: published evidence that it survives, for the exact MOF. Stable to linker hydrolysis in water but collapses when activated from water; exchange to a low-capillary-force solvent such as acetone avoids it. Main source: [10.1021/jacs.8b02089](https://doi.org/10.1021/jacs.8b02089), [10.1039/c4cc02401j](https://doi.org/10.1039/c4cc02401j).
-- **HMF against levulinic acid:** fit ratio 0.99 (shape only); binding not estimated yet.
+- **HMF against levulinic acid:** fit ratio 0.99 (shape only); UNVALIDATED BINDING ESTIMATE: HMF -132, levulinic acid -194, water -91 kJ/mol.
 - **Warnings:** Zr node with 2.7 of 4 carboxylate oxygens per metal: its other sites may bind levulinic or formic acid instead of HMF.
 - **How steady is its place?** In the first ten in 100.0% of 5,000 random weightings (ranks 1 to 7); with EQeq's charges it moves by -1 places.
 
@@ -297,11 +297,11 @@ Every energy here is an UNVALIDATED BINDING ESTIMATE. It stands beside the ranki
 - **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.
 - **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.
 
-- Ranked frameworks: 10. Jobs: 60, of which 0 completed, 0 failed, 10 not applicable, 60 queued.
-- Highest rank with every job finished: none. Highest rank with all three binding estimates: none.
-- Next: rank 1, Sde1248e48e43794, bind HMF.
-- The queue has not been run.
-
+- Ranked frameworks: 10. Jobs: 60, of which 4 completed, 0 failed, 10 not applicable, 56 queued.
+- Highest rank with every job finished: none. Highest rank with all three binding estimates: 1.
+- Next: rank 1, Sde1248e48e43794, dft HMF.
+- The queue stopped because no time was given to it.
+- Machine: {"cores": 10, "memory_GiB": 24.0, "free_disk_GiB": 79.9, "load": [3.2, 3.7, 4.8], "cp2k": true, "uma": true}.
 - GCMC and MD are not in the queue: the classical model has failed its two measured isotherms, and a stage that fails its validation returns nothing.
 - At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions.
 

@@ -1,12 +1,12 @@
 rank,mof_id,name,operating_case,task,molecule,status,result_kJ_mol_UNVALIDATED,checkpoint,reason,seconds,finished
-1,Sde1248e48e43794,NU-1000,pH 2.2 and pH 7,UMA binding estimate,HMF,queued,,,,,
-1,Sde1248e48e43794,NU-1000,pH 2.2,UMA binding estimate,levulinic_acid,queued,,,,,
+1,Sde1248e48e43794,NU-1000,pH 2.2 and pH 7,UMA binding estimate,HMF,completed,-131.841,"store.sqlite, stage bind_HMF",,152.4,2026-12-29 02:29
+1,Sde1248e48e43794,NU-1000,pH 2.2,UMA binding estimate,levulinic_acid,completed,-194.101,"store.sqlite, stage bind_levulinic_acid",,297.8,2026-12-29 02:34
 1,Sde1248e48e43794,NU-1000,pH 7,UMA binding estimate,levulinate,not applicable,,,"At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions.",,
-1,Sde1248e48e43794,NU-1000,pH 2.2 and pH 7,UMA binding estimate,water,queued,,,,,
+1,Sde1248e48e43794,NU-1000,pH 2.2 and pH 7,UMA binding estimate,water,completed,-90.9847,"store.sqlite, stage bind_water",,152.2,2026-12-29 02:37
 1,Sde1248e48e43794,NU-1000,pH 2.2 and pH 7,DFT check,HMF,queued,,,,,
 1,Sde1248e48e43794,NU-1000,pH 2.2,DFT check,levulinic_acid,queued,,,,,
 1,Sde1248e48e43794,NU-1000,pH 2.2 and pH 7,DFT check,water,queued,,,,,
-2,S424309cc499cc68,,pH 7,UMA binding estimate,HMF,queued,,,,,
+2,S424309cc499cc68,,pH 7,UMA binding estimate,HMF,completed,-81.2687,"store.sqlite, stage bind_HMF",,190.5,2026-12-29 02:40
 2,S424309cc499cc68,,"neither: neutral acid, for comparison only",UMA binding estimate,levulinic_acid,queued,,,,,
 2,S424309cc499cc68,,pH 7,UMA binding estimate,levulinate,not applicable,,,"At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions.",,
 2,S424309cc499cc68,,pH 7,UMA binding estimate,water,queued,,,,,

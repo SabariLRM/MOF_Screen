@@ -36,7 +36,8 @@ def pore(z, fit, flex) -> list:
     if z is None: return [("D", OPEN, "no pore size yet")]
     if "not_assessed" in z: return [("D", OPEN, f"Zeo++: {z['not_assessed']}")]
     w, p = pores.width(), z["limiting_A"]; gap = f"opening {p:.2f} A, {'%.2f A narrower than' % (w - p) if p < w else '%.2f A wider than' % (p - w)} HMF ({w:.2f} A)"; kind = pores.network(z)
-    if z["accuracy"] == "quick": gap += "; quick Zeo++ value, decided with its error margin"
+    if z["accuracy"] != "full": gap += "; from Zeo++'s quick setting, which reads up to 0.5 A too wide, and decided with that margin"
+    elif min(abs(p - w), abs(p - w + limit("pore_review_margin")["value_A"])) < limit("zeo_shortcuts")["scatter_A"]: gap += "; closer to the limit than Zeo++'s own scatter of 0.03 A"
     v = z["verdict"]; out = []
     if v == "pass": out += [("D", PASS, gap), ("E", PASS, "along " + ", ".join(pores.directions(z)) if pores.directions(z) else kind)]
     elif flex: out += [("D", *ok(gap)), ("E", *ok(kind))]

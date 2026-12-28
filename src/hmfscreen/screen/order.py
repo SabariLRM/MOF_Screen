@@ -3,7 +3,7 @@
 1. Frameworks whose HMF uptake has been measured, by the uptake their own papers give at the feed's HMF concentration.
 2. The rest by the original pipeline's unweighted tiers: tier 1 holds the frameworks no other matches or beats on room,
    aromatic faces, hydrogen-bonding sites and hydrophobicity together, tier 2 those left without tier 1, and so on.
-   Inside a tier the equal-weight score only settles the listing.
+   Inside a tier the equal-weight score only settles the listing. Frameworks that HMF fits into only with a small overlap come last.
 The equal-weight score and the ranking without hydrophobicity stand beside it as further columns, never in its place.
 """
 from __future__ import annotations
@@ -58,8 +58,12 @@ def places(s) -> list:
 
 
 def tiered(R, **swap) -> np.ndarray:
-    """Tiers of the rows. A missing water affinity counts as the least hydrophobic seen, as in the original pipeline, and the row says so."""
-    low = min((r[swap.get("dry", "dry")] for r in R if r[swap.get("dry", "dry")] is not None), default=0.0); return tiers([[low if (v := r[swap.get(c, c)]) is None else v for c in TIERED] for r in R]) if R else np.array([], int)
+    """Tiers of the rows. As in the original pipeline, a missing water affinity counts as the least hydrophobic seen, and a framework whose rigid
+    crystal has no room for HMF is not compared with the others: it comes after the last tier."""
+    if not R: return np.array([], int)
+    low = min((r[swap.get("dry", "dry")] for r in R if r[swap.get("dry", "dry")] is not None), default=0.0); has = np.array([r["room"] > 0 for r in R]); T = np.zeros(len(R), int)
+    if has.any(): T[has] = tiers([[low if (v := r[swap.get(c, c)]) is None else v for c in TIERED] for r in R if r["room"] > 0])
+    T[~has] = T.max() + 1; return T
 
 
 def put(R) -> list:
@@ -71,7 +75,7 @@ def put(R) -> list:
         r["top_in_both"] = bool(by_s[i] and by_p[i] and by_s[i] <= TOP and by_p[i] <= TOP)
     use = lambda r: r["measured"] and not r["measured"]["not_ranked_because"]; key = lambda r: (0, -(r["measured"]["low_mg_g"] + r["measured"]["high_mg_g"]) / 2, 0, r["id"]) if use(r) else (1, r["tier"], -(r["equal_weight_score"] or 0), r["id"])
     R = sorted(R, key=key)
-    for i, r in enumerate(R, 1): r.update(rank=i, ranked_by="measured HMF uptake" if use(r) else "unweighted tier")
+    for i, r in enumerate(R, 1): r.update(rank=i, ranked_by="measured HMF uptake" if use(r) else "unweighted tier" if r["room"] > 0 else "last: HMF fits only if atoms overlap by up to 0.4 A")
     return R
 
 

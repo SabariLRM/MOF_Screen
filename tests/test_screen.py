@@ -1,0 +1,327 @@
+"""bin/run.py screen: the 39 behaviours the brief asks to be tested, in its order. Small structures and stand-ins; nothing here runs UMA, CP2K or a long search."""
+import csv, functools, gzip, json, math
+from collections import Counter
+from pathlib import Path
+from types import SimpleNamespace
+import numpy as np
+import pytest
+from ase import Atoms
+from hmfscreen import db, prov, rank, raspa
+from hmfscreen.framework import read_p1
+from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, judge, main, order, outputs, pores, props, protect, settings, store, warn
+from hmfscreen.screen.clean import Graph
+
+MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
+WATER = [("O", (0, 0, 0)), ("H", (0.96, 0, 0)), ("H", (-0.24, 0.93, 0))]
+METHANOL = [("C", (0, 0, 0)), ("O", (1.42, 0, 0)), ("H", (1.74, 0.91, 0)), ("H", (-0.36, 1.03, 0)), ("H", (-0.36, -0.51, 0.89)), ("H", (-0.36, -0.51, -0.89))]
+
+
+@functools.lru_cache
+def atoms(i): return read_p1(prov.ROOT / db.cif(i))
+
+
+def cif(a, extra=None) -> str:
+    """A CIF of the atoms; extra: {column: values}."""
+    t = db.cif_text(a, name="t")
+    if not extra: return t
+    head, rows = t[:t.rindex("_atom_site_")], t[t.rindex("_atom_site_"):].splitlines(); return head + "\n".join([rows[0], *(f"_atom_site_{k}" for k in extra), *(" ".join([r, *(str(v[n]) for v in extra.values())]) for n, r in enumerate(rows[1:]))]) + "\n"
+
+
+@functools.lru_cache
+def hole(i) -> tuple:
+    """The point of a framework farthest from every atom."""
+    a = atoms(i); g = np.stack(np.meshgrid(*[np.arange(12) / 12] * 3, indexing="ij"), -1).reshape(-1, 3); d = g[:, None] - a.get_scaled_positions()[None]; d -= np.rint(d); return tuple(g[np.linalg.norm(d @ np.array(a.cell), axis=2).min(1).argmax()] @ np.array(a.cell))
+
+
+def plus(i, mol, at=None): a = atoms(i).copy(); a.info.clear(); x = np.array(at if at is not None else hole(i)); return a + Atoms([s for s, _ in mol], positions=[x + np.array(p) for _, p in mol])
+@functools.lru_cache
+def cleaned(i): return clean.process((prov.ROOT / db.cif(i)).read_bytes())
+def proc(a, **k): return clean.process(cif(a, **k).encode())
+
+
+@pytest.fixture
+def folder(tmp_path):
+    """Two collections, one nested and one with a table of papers, and folders that must not be searched."""
+    r = tmp_path / "given"; (r / "alpha").mkdir(parents=True); (r / "deep/er/beta").mkdir(parents=True); (r / "results").mkdir(); (r / "tmp_x").mkdir(); (r / ".venv/lib").mkdir(parents=True)
+    (r / "alpha/README.md").write_text("Some structures"); (r / "alpha/mil.cif").write_text(cif(atoms(MIL))); (r / "alpha/uio.cif.gz").write_bytes(gzip.compress(cif(atoms(UIO)).encode()))
+    a = atoms(UIO).copy(); a.positions += (1.0, 2.0, 0.5); a.wrap(); (r / "deep/er/beta/same.cif").write_text(cif(a[::-1])); (r / "deep/er/beta/broken.cif").write_text("data_x\n_cell_length_a 10\n"); (r / "deep/er/beta/zif.cif").write_text(cif(atoms(ZIF)))
+    (r / "deep/er/beta/table.csv").write_text("coreid,refcode,DOI,name\nzif,ABCDEF_x,10.1000/zif,ZIF-8\n")
+    for d in ("results", "tmp_x", ".venv/lib"): (r / d / "old.cif").write_text(cif(atoms(MIL)))
+    return r
+
+
+@pytest.fixture
+def screen(folder, tmp_path): s = main.Screen(folder, tmp_path / "out", 2); s.inventory(); return s
+
+
+def stand_in(s, work):
+    """Ranking values made up per framework, so that ordering and writing can be tested without the slow calculations."""
+    def fill(ids):
+        for k, i in enumerate(sorted(ids)):
+            v = dict(geometry=dict(limiting_A=5.0 + k, largest_cavity_A=9.0 + k, cavity_on_path_A=9.0 + k, along_a_A=5.0 + k, along_b_A=0.0, along_c_A=0.0, density_g_cm3=1.0, surface_m2_g=1000.0, volume_cm3_g=0.4, void_fraction=0.4), room=dict(packed_mg_g=100.0 * (k + 1), spread_mg_g=5.0), acid=dict(HMF=dict(fits=0, attempts=10), levulinic_acid=dict(fits=0, attempts=10)),
+                     contacts=dict(strict=dict(faces_mmol_g=1.0 + k, donors_mmol_g=0.0, acceptors_mmol_g=0.5), soft=dict(faces_mmol_g=1.0, donors_mmol_g=0.0, acceptors_mmol_g=0.5), amines={}), water=dict(henry_mol_kg_Pa=1e-6, converged=True, dry=6.0, dry_error=0.1), water_eqeq=dict(not_assessed="stand-in"))
+            for st, x in v.items(): s.st.put(st, [(i, "test", x)])
+    work.setattr(s, "properties", fill)
+
+
+# ---- input, cleaning, duplicates (1 to 8)
+def test_01_any_folder_of_cifs(tmp_path):
+    (tmp_path / "in").mkdir(); (tmp_path / "in/a.cif").write_text(cif(atoms(MIL))); (tmp_path / "in/b.CIF").write_text("x"); (tmp_path / "in/c.cif.gz").write_bytes(gzip.compress(cif(atoms(ZIF)).encode())); (tmp_path / "in/notes.txt").write_text("no")
+    f = discover.find(tmp_path / "in"); assert sorted(r["name"] for r in f["files"]) == ["a.cif", "b.CIF", "c.cif.gz"] and [d["provenance"] for d in f["datasets"]] == ["unresolved"]
+    assert clean.process((tmp_path / "in/c.cif.gz").read_bytes())["formula"] == cleaned(ZIF)["formula"]
+
+
+def test_02_several_sources(folder): assert {d["id"]: d["cifs"] for d in discover.find(folder)["datasets"]} == {"alpha": 2, "beta": 3}
+
+
+def test_03_cleaning_keeps_the_framework_and_says_what_it_did():
+    a = plus(MIL, WATER); c = proc(a); assert c["n"] == len(atoms(MIL)) and c["atoms_read"] == len(a) and any(x["action"] == "removed" and "water" in x["what"] and x["count"] == 1 for x in c["audit"]); assert c["signature"] == cleaned(MIL)["signature"]
+
+
+def test_04_counterions_stay(): c = proc(plus(MIL, [("Cl", (0, 0, 0))])); assert "Cl" in c["elements"] and "counterions" in c["flags"] and any(x["action"] == "kept" and x["what"] == "Cl" for x in c["audit"])
+
+
+def test_05_coordinated_water_stays():
+    f = clean.Graph(atoms(HKUST).copy()); m = clean.open_sites(f)[0]; w = np.array([v for _, v in f.nb[m]]); u = -w.sum(0); u = u / np.linalg.norm(u) if np.linalg.norm(u) > 0.3 else np.cross(w[0], w[1]) / np.linalg.norm(np.cross(w[0], w[1])); d = min((u, -u), key=lambda x: (w @ x).max()); e = np.cross(d, w[0]); e /= np.linalg.norm(e); at = f.pos[m] + 2.2 * d
+    c = proc(plus(HKUST, [("O", (0, 0, 0)), ("H", 0.6 * d + 0.75 * e), ("H", 0.6 * d - 0.75 * e)], at)); assert c["n"] == len(atoms(HKUST)) + 3 and c["coordinated"] == {"water": 1} and c["core"] == cleaned(HKUST)["core"]
+
+
+def test_06_solvent_goes(): c = proc(plus(MIL, METHANOL)); assert c["n"] == len(atoms(MIL)) and any(x["action"] == "removed" and "methanol" in x["what"] for x in c["audit"])
+
+
+def test_07_disorder_and_missing_hydrogens_are_flagged():
+    a = atoms(MIL).copy(); h = next(i for i, s in enumerate(a.get_chemical_symbols()) if s == "H" and min(a.get_distances(i, [j for j, t in enumerate(a.get_chemical_symbols()) if t == "C"], mic=True)) < 1.2); b = a.copy(); del b[h]; c = proc(b)
+    assert "hydrogens_added_on_carbon" in c["flags"] and c["n"] == len(b) and c["n_calc"] == len(a) and "H" in c["calc"]
+    d = plus(MIL, [("O", (0, 0, 0)), ("O", (0.5, 0, 0))]); n = len(d); occ = ["1"] * (n - 2) + ["0.6", "0.4"]
+    named = proc(d, extra=dict(occupancy=occ, disorder_group=["."] * (n - 2) + ["1", "2"])); assert "disorder" in named["flags"] and "disorder_unresolved" not in named["flags"] and any("less occupied" in str(x.get("what")) for x in named["audit"])
+    unnamed = proc(d, extra=dict(occupancy=occ)); assert "disorder_unresolved" in unnamed["flags"] and judge.verdict(unnamed)["status"] == judge.OPEN
+
+
+def test_08_duplicates_are_found_and_relatives_are_not(screen):
+    screen.read(screen.files); screen.group(screen.files); at = {r["name"]: screen.rep[r["sha"]] for r in screen.files}; assert at["uio.cif.gz"] == at["same.cif"] and len({at["mil.cif"], at["uio.cif.gz"], at["zif.cif"]}) == 3
+    a = atoms(MIL).copy(); h = next(i for i, s in enumerate(a.get_chemical_symbols()) if s == "H"); a.symbols[h] = "F"; assert clean.process(cif(a).encode())["signature"] != cleaned(MIL)["signature"]
+
+
+# ---- checks (9 to 20)
+def test_09_unsupported_elements_fail_check_a(): c = dict(cleaned(MIL), elements=["Al", "C", "No"]); v = judge.verdict(c); assert (v["status"], v["check"]) == (judge.FAIL, "A") and "No" in v["reason"]
+
+
+def test_10_overlapping_atoms_fail_check_b(): a = atoms(MIL).copy(); a += Atoms("C", positions=[a.positions[[*a.symbols].index("C")] + (0.5, 0, 0)]); v = judge.verdict(proc(a)); assert (v["status"], v["check"]) == (judge.FAIL, "B") and "overlaps" in v["reason"]
+
+
+def test_11_formula_and_charge():
+    c = cleaned(MIL); assert c["charge"]["verdict"] == "balanced" and judge.early(c)[-1][:2] == ("C", judge.PASS)
+    q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q)[-1][:2] == ("C", judge.FAIL) and judge.early(q, "neutral")[-1][:2] == ("C", judge.REVIEW)
+    assert judge.early(dict(c, charge=dict(c["charge"], verdict="undetermined")))[-1][:2] == ("C", judge.PASS)          # not knowing the charge is not a failure
+    f = clean.Graph(Atoms("SCN", positions=[(0, 0, 0), (1.63, 0, 0), (2.79, 0, 0)], cell=[20] * 3, pbc=True)); assert f.fragment_charge({0, 1, 2}) == -1
+
+
+def test_12_opening_against_hmfs_width(): w = pores.width(); assert abs(w - 4.137) < 0.01 and pores.settle(w, 0, 0) == "pass" and pores.settle(w - 0.01, 0, 0) == "review" and pores.settle(w - 0.1, 0, 0.2) is None
+
+
+def test_13_one_angstrom_margin_goes_to_review():
+    w = pores.width(); assert pores.settle(w - 0.999, 0, 0) == "review" and pores.settle(w - 1.001, 0, 0) == "fail" and settings.limit("pore_review_margin")["kind"] == "judgement_call"
+    z = dict(limiting_A=w - 0.5, largest_cavity_A=9.0, along_a_A=0, along_b_A=0, along_c_A=0, accuracy="full", verdict="review"); s = judge.pore(z, dict(fits=True, attempts=5), None); assert [x[:2] for x in s] == [("D", judge.REVIEW), ("E", judge.REVIEW), ("F", judge.PASS)] and "judgement call" in s[0][2]
+
+
+def test_14_channels():
+    z = dict(limiting_A=5.0, largest_cavity_A=8.0, along_a_A=5.0, along_b_A=1.0, along_c_A=4.5); assert pores.directions(z) == ["a", "c"] and pores.network(z) == "continuous channel"
+    assert pores.network(dict(z, limiting_A=2.0)).startswith("cavity behind") and pores.network(dict(z, limiting_A=0.0)) == "closed cavity" and pores.network(dict(z, limiting_A=2.0, largest_cavity_A=3.0)).startswith("no cavity")
+
+
+def test_15_placement_search():
+    f = pores.load(cleaned(MIL)["cif"]); r = pores.place(f, 0.4, most=100_000); assert r["fits"] and r["attempts"] <= 5 * 100_000 and len(r["xyz"]) == 15 and r == pores.place(f, 0.4, most=100_000)
+    x = np.array(r["xyz"]); d = x[:, None] - f.atoms.positions[None]; d -= np.rint(d @ np.linalg.inv(f.cell)) @ f.cell; from hmfscreen.framework import RVDW; rad = np.array([RVDW[s] for s in f.sym]); assert (np.linalg.norm(d, axis=2) + 0.4 + 1e-2 > rad[None] + 1.1).all()
+    tight = clean.Graph(Atoms("Al", positions=[(0, 0, 0)], cell=[3.5] * 3, pbc=True)); n = pores.place(tight, 0.4, most=20_000); assert not n["fits"] and n["stopped"] == "search budget used up" and n["attempts_per_conformer"] == [20_000] * len(n["attempts_per_conformer"])
+
+
+FLEX = dict(name="X", doi="10.1000/flex", evidence="it opens")
+def test_16_published_flexibility_overrides_the_rigid_crystal():
+    z = dict(limiting_A=2.0, largest_cavity_A=9.0, along_a_A=0, along_b_A=0, along_c_A=0, accuracy="full", verdict="fail"); s = judge.pore(z, dict(fits=False, attempts=10), FLEX); assert [x[:2] for x in s] == [(k, judge.PASS) for k in "DEF"] and all("flexibility_override" in x[2] and "10.1000/flex" in x[2] and "not decisive" in x[2] for x in s)
+    assert judge.pore(z, None, None) == [("D", judge.FAIL, s[0][2].split("flexibility_override: ")[1].split(" in the rigid")[0])]
+
+
+def test_17_stability_evidence_and_unknown(tmp_path):
+    st = store.Store(tmp_path / "s.sqlite"); names = evidence.names(evidence.references(st)); c = cleaned(ZIF); z = evidence.stable(c, "A", names[evidence.core(c)], None); assert "ZIF-8" in names[evidence.core(c)] and z["call"] == "degrades" and z["doi"].startswith("10.") and z["evidence"] == "this_framework"
+    u = evidence.stable(dict(cleaned(MIL), linkages={}, metals={"Mn": 1}, charge={}), "A", [], None); assert u["call"] == "unknown" and judge.stability(u) == ("G", judge.PASS, "stability = unknown")
+
+
+def passed(call_a, call_b): z = dict(limiting_A=9.0, largest_cavity_A=9.0, along_a_A=9.0, along_b_A=0, along_c_A=0, accuracy="full", verdict="pass"); one = lambda c: dict(call=c, note="n.", evidence="this_framework", doi="10.1000/x"); return judge.verdict(cleaned(MIL), z, dict(fits=True, attempts=3), {"A": one(call_a), "B": one(call_b)})
+def test_18_the_two_ph_cases_are_judged_apart():
+    v = passed("degrades", "supported"); assert v["cases"]["A"]["status"] == judge.FAIL and v["cases"]["B"]["status"] == judge.PASS and v["status"] == judge.PASS and "pH 2.2: FAIL" in v["differs"] and passed("supported", "supported")["differs"] is None
+
+
+def test_19_nothing_is_checked_after_the_first_failure():
+    v = judge.verdict(dict(cleaned(MIL), defects=dict(overlaps=dict(n=1, first=["a"]))), dict(verdict="fail"), None, None); assert [x[0] for x in v["cases"]["A"]["steps"]] == ["A", "B"]
+    z = dict(limiting_A=1.0, largest_cavity_A=2.0, along_a_A=0, along_b_A=0, along_c_A=0, accuracy="quick", verdict="fail"); assert [x[0] for x in judge.verdict(cleaned(MIL), z)["cases"]["A"]["steps"]] == ["A", "B", "C", "D"]
+
+
+def test_20_statuses():
+    P, F, R, O = judge.PASS, judge.FAIL, judge.REVIEW, judge.OPEN; assert judge.status([("A", P, None), ("D", R, "r"), ("F", F, "f")]) == (F, "F", "f") and judge.status([("D", R, "r"), ("F", O, "o")]) == (O, "F", "o") and judge.status([("D", R, "r")]) == (R, "D", "r") and judge.status([("A", P, None)]) == (P, None, None)
+    assert judge.verdict(dict(not_assessed="crash"))["status"] == O and judge.verdict(dict(unreadable="no cell"))["status"] == F and judge.verdict(cleaned(MIL), dict(not_assessed="Zeo++ crashed"))["status"] == O
+
+
+# ---- order and missing values (21, 22)
+def some(n, seed=0): g = np.random.default_rng(seed); return [dict(id=f"S{i:03d}", core=i, names=[], others=[], measured=None, room=float(a), pi=float(b), hbond=float(c), dry=float(d), dry_eqeq=float(d + e)) for i, (a, b, c, d, e) in enumerate(g.normal(size=(n, 5)))]
+def test_21_ranking():
+    X = np.random.default_rng(3).integers(0, 5, (150, 4)); assert (order.tiers(X, 16) == rank.tiers(X)).all()
+    R = some(30); R[7]["measured"] = dict(low_mg_g=100.0, high_mg_g=120.0, not_ranked_because=None); R[9]["measured"] = dict(low_mg_g=None, high_mg_g=None, not_ranked_because="a mixture"); o = order.put(R); assert o[0]["id"] == "S007" and [r["rank"] for r in o] == list(range(1, 31)) and [r["tier"] for r in o[1:]] == sorted(r["tier"] for r in o[1:])
+    s = [r["equal_weight_score"] for r in o]; assert all(0 <= x <= 1 for x in s) and [r["equal_weight_rank"] for r in o] == [1 + sum(y > x for y in s) for x in s]; order.weights(o, trials=400); again = {r["id"]: r["weights"] for r in o}; order.weights(o, trials=400); assert again == {r["id"]: r["weights"] for r in o} and sum(r["weights"]["times_in_top_10"] for r in o) >= 4000          # ties share a place, so ten or more are among the first ten
+    order.other_charges(o); assert all(r["other_charges"]["moves_by"] == r["other_charges"]["rank_eqeq"] - r["other_charges"]["rank_pacman"] for r in o)
+
+
+def test_22_missing_values_stay_missing():
+    R = some(12); R[3]["dry"] = R[3]["dry_eqeq"] = None; o = {r["id"]: r for r in order.put(R)}; assert o["S003"]["equal_weight_score"] is None and o["S003"]["equal_weight_rank"] is None and o["S003"]["tier"] >= 1 and o["S003"]["rank"]; order.weights(list(o.values()), trials=50); order.other_charges(list(o.values())); assert o["S003"]["weights"] is None and o["S003"]["other_charges"] is None
+    assert outputs.cell(None) == "" and np.isnan(order.share([1.0, None, 3.0])[1])
+
+
+# ---- records (23 to 28)
+def test_23_a_changed_setting_or_code_recomputes(tmp_path):
+    st = store.Store(tmp_path / "s.sqlite"); jobs = [("a", 1), ("b", 2)]; assert store.compute(st, "t", jobs, double, "k1", 2, 20) == 2 and store.compute(st, "t", jobs, double, "k1", 2, 20) == 0 and store.compute(st, "t", jobs, double, "k2", 2, 20) == 2
+    assert settings.key(1, "a") != settings.key(1, "b") and settings.key(clean) != settings.key(judge) and settings.key(double) == settings.key(double)
+
+
+def double(x):
+    if x == 13: raise ValueError("unlucky")
+    return dict(y=2 * x)
+
+
+def test_24_a_stopped_run_goes_on(tmp_path):
+    st = store.Store(tmp_path / "s.sqlite"); store.compute(st, "t", [("a", 1), ("c", 13)], double, "k", 2, 20); assert store.compute(st, "t", [("a", 1), ("b", 2), ("c", 13)], double, "k", 2, 20) == 1
+    r = dict(st.all("t")); assert r["b"]["y"] == 4 and "unlucky" in r["c"]["not_assessed"]; assert store.guarded(__import__("time").sleep, 0.2, 5)["not_assessed"].startswith("stopped after")
+
+
+def test_25_the_lock_refuses():
+    try:
+        with prov.exclusive("test"):
+            with pytest.raises(SystemExit, match="refused"):
+                with prov.exclusive("second"): pass
+    except SystemExit: pytest.skip("another expensive job holds the lock")
+
+
+class Heavy(SimpleNamespace):
+    """A ranking of n frameworks and a stand-in for the calculations."""
+    def __init__(self, tmp, n, fail=()):
+        R = order.put(some(n)); v = passed("supported", "supported"); super().__init__(st=store.Store(tmp / "h.sqlite"), out=tmp, ranking=R, key=dict(pacman="k"), verdicts={r["id"]: v for r in R}, log=[], busy=False, fail=fail)
+    def work(self, s, i, task, g):
+        assert not self.busy; self.busy = True; self.log.append((i, task, g)); self.busy = False; return dict(not_assessed="SCF did not converge", kind="failed") if (i, task) in self.fail else dict(energy_kJ_mol=-50.0, seconds=0.0)
+    def go(self, hours, **k): return heavy.run(self, hours, self.out, work=self.work, **k)
+
+
+def test_26_one_heavy_job_at_a_time(tmp_path): s = Heavy(tmp_path, 3); s.go(1); assert len(s.log) == 3 * len(heavy.tasks()) == len(set(s.log))
+
+
+@pytest.mark.parametrize("i", [MIL, ZIF, UIO, HKUST])
+def test_27_core_baseline(i):
+    """Verdicts of the original screen, with the one change the new brief makes for these four: up to 1 A too narrow is no longer rejected outright."""
+    c = cleaned(i); e = baseline.entries()[i]; text = c["calc"] or c["cif"]; z = pores.opening(text); assert abs(pores.diameters(text, "full")["limiting_A"] - float(e["pld_table_A"])) < 0.05
+    f = pores.fit(text) if z["verdict"] != "fail" else None; new = judge.verdict(c, z, f, {k: dict(call="degrades" if e[n]["failed"] == "s3_stability" else "unknown", note="", evidence="none", doi=None) for k, n in settings.CASES.items()}, FLEX if i in (ZIF, UIO) else None)
+    for k, n in settings.CASES.items(): assert baseline.why(e[n], new["cases"][k], c, z, f, float(e["pld_table_A"]))[0] == "same"
+
+
+def test_28_protected_work_is_unchanged(): assert protect.changed() == []
+
+
+# ---- collections (29 to 35)
+def test_29_nested_folders(folder): f = discover.find(folder); assert {r["path"] for r in f["files"]} == {"alpha/mil.cif", "alpha/uio.cif.gz", "deep/er/beta/same.cif", "deep/er/beta/broken.cif", "deep/er/beta/zif.cif"}
+
+
+def test_30_registry_and_manifest(screen, folder):
+    m = list(csv.DictReader(open(screen.out / "dataset_manifest.csv"))); g = json.loads((screen.out / "dataset_registry.json").read_text()); assert len(m) == 5 and all(len(r["sha256"]) == 64 and int(r["bytes"]) > 0 and r["stable_id"] for r in m) and {d["id"] for d in g["datasets"]} == {"alpha", "beta"} and g["log"]["left_out"]
+    (folder / "alpha/mil.cif").write_text("changed"); (folder / "alpha/new.cif").write_text("x"); (folder / "deep/er/beta/zif.cif").unlink(); d = discover.changes(screen.st.files(), discover.find(folder)["files"]); assert d == dict(added=["alpha/new.cif"], removed=["deep/er/beta/zif.cif"], changed=["alpha/mil.cif"])
+
+
+def test_31_provenance_of_every_file(screen):
+    r = {x["name"]: x for x in screen.files}; assert (r["zif.cif"]["dataset"], r["zif.cif"]["doi"], r["zif.cif"]["made"]) == ("beta", "10.1000/zif", "made") and "10.1000/zif" in r["zif.cif"]["evidence"]
+    assert r["mil.cif"]["made"] == "unknown" and r["mil.cif"]["doi"] is None                    # being in a folder of structures proves nothing
+
+
+def test_32_duplicates_keep_every_source(screen): screen.read(screen.files); screen.group(screen.files); i = next(i for i, R in screen.of.items() if len(R) == 2); assert {r["path"] for r in screen.of[i]} == {"alpha/uio.cif.gz", "deep/er/beta/same.cif"} and sum(map(len, screen.of.values())) == 5
+
+
+def test_33_outputs_and_temporary_folders_are_not_input(folder): f = discover.find(folder); assert not any("old.cif" in r["path"] for r in f["files"]) and f["log"]["left_out"] == {"results": 1, "tmp_x": 1, ".venv": 1}
+
+
+@pytest.mark.parametrize("ok, flags, done", [(True, [], ["pilot", "full", "heavy", "final", "write"]), (True, ["--full"], ["pilot", "full", "heavy", "final", "write"]), (True, ["--pilot-only"], ["pilot"]), (False, [], ["pilot"])])
+def test_34_the_full_run_follows_the_pilot(folder, tmp_path, monkeypatch, ok, flags, done):
+    import contextlib
+    log = []; monkeypatch.setattr(prov, "exclusive", lambda job: contextlib.nullcontext()); monkeypatch.setattr(gate, "pilot", lambda s: log.append("pilot") or ok); monkeypatch.setattr(main.Screen, "run", lambda s, rows, where: log.append(where) or len(rows) == 5); monkeypatch.setattr(heavy, "run", lambda *a, **k: log.append("heavy")); monkeypatch.setattr(gate, "final", lambda s: log.append("final")); monkeypatch.setattr(outputs, "write", lambda *a: log.append("write"))
+    go = lambda: main.main([str(folder), "--out", str(tmp_path / "o"), *flags])
+    if ok: go()
+    else:
+        with pytest.raises(SystemExit, match="quality gate"): go()
+    assert log == done
+
+
+def test_35_counts_and_rankings_per_collection_and_overall(screen, monkeypatch):
+    stand_in(screen, monkeypatch); c = screen.run(screen.files, "full"); assert gate.reconcile(screen, screen.files) == [] and c["files"] == 5 and c["structures"] == 4 and sum(c["status"]["overall"].values()) == 4 and c["status"]["overall"][judge.FAIL] == 1
+    read = lambda p: list(csv.DictReader(open(screen.out / p))); R = read("ranking.csv"); assert [r["rank"] for r in R] == [str(k) for k in range(1, len(R) + 1)] and len(R) == c["status"]["overall"][judge.PASS] and "unreadable" not in R[0]["notes_and_missing_values"]
+    d = {r["dataset"]: r for r in read("dataset_summary.csv")}; assert (d["alpha"]["unique_structures"], d["beta"]["unique_structures"], d["beta"]["cifs_unreadable"], d["beta"]["also_in_another_dataset"]) == ("2", "3", "1", "1")
+    a, b = read("datasets/alpha/ranking.csv"), read("datasets/beta/ranking.csv"); assert {r["mof_id"] for r in a} | {r["mof_id"] for r in b} == {r["mof_id"] for r in R} and (screen.out / "datasets/beta/summary.md").exists() and "recommended experimental testing order" in (screen.out / "REPORT.md").read_text()
+    s = read("structures.csv"); assert sum(r["all_source_files"].count(": ") for r in s) == 5 and read("failed.csv")[0]["original_filename"] == "broken.cif"
+
+
+# ---- heavy queue (36 to 39)
+def test_36_rank_one_first(tmp_path): s = Heavy(tmp_path, 4); s.go(1); first = list(dict.fromkeys(i for i, _, _ in s.log)); assert first == [r["id"] for r in s.ranking] and [x[1:] for x in s.log[:6]] == heavy.tasks()
+
+
+def test_37_no_cap_at_ten(tmp_path): s = Heavy(tmp_path, 23); s.go(1); assert len({i for i, _, _ in s.log}) == 23 and heavy.progress(s)["highest_rank_complete"] == 23 and heavy.progress(s)["next"] is None
+
+
+def test_38_a_failed_job_changes_nothing_else(tmp_path):
+    ids = [r["id"] for r in order.put(some(5))]; s = Heavy(tmp_path, 5, fail={(ids[1], "dft")}); before = json.dumps(s.ranking, default=str); s.go(1); assert json.dumps(s.ranking, default=str) == before and len(s.log) == 30
+    q = list(csv.DictReader(open(tmp_path / "heavy_computation_queue.csv"))); bad = [r for r in q if r["status"] == "failed"]; assert {r["mof_id"] for r in bad} == {ids[1]} and all(r["reason"] == "SCF did not converge" for r in bad) and [r["rank"] for r in q] == sorted((r["rank"] for r in q), key=int)
+
+
+def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):
+    s = Heavy(tmp_path, 4); s.go(0); assert s.log == [] and heavy.progress(s)["next"]["rank"] == 1 and "no time was given" in (tmp_path / "heavy_computation.md").read_text()
+    stop = SimpleNamespace(n=0); real = s.work
+    def seven(*a):
+        stop.n += 1
+        if stop.n > 7: raise KeyboardInterrupt
+        return real(*a)
+    with pytest.raises(KeyboardInterrupt): heavy.run(s, 1, tmp_path, work=seven)
+    p = heavy.progress(s); assert p["jobs_done"] == 7 and p["highest_rank_complete"] == 1 and p["next"] == dict(rank=2, mof_id=s.ranking[1]["id"], task="bind levulinic_acid"); s.go(1); assert len(s.log) == 24 == len(set(s.log)) and heavy.progress(s)["next"] is None
+
+
+def test_warnings_have_a_source():
+    c = cleaned(HKUST); w = warn.warnings(c, {}, "all solvent removed"); assert {"bare_metal", "stripped_water"} <= set(w) and "toxic" not in w and "Q3D" in warn.warnings(dict(c, metals={"Cd": 1}), {})["toxic"] and "radioactive" in warn.warnings(dict(c, metals={"U": 1}), {}) and "never made" in warn.warnings(c, {}, made="hypothetical")["hypothetical"]
+
+
+# ---- further checks on what the numbers rest on
+def test_molecules_are_the_ones_named():
+    V = feed.verify(); assert all(v["verified"] and v["inchikey_pubchem"] == v["inchikey_rdkit_from_3d_record"] == v["inchikey_rdkit_from_smiles"] for v in V.values()) and V["HMF"]["inchikey_pubchem"] == "NOEGNKMFWQHSLB-UHFFFAOYSA-N"
+    m, e = feed.shapes("HMF"); assert m.GetNumConformers() > 2 and np.abs(m.GetConformer(0).GetPositions() - feed.pubchem(237332).GetConformer().GetPositions()).max() < 1e-9
+    s, x = "OCHOH", [(0, 0, 0), (1.2, 0, 0), (1.8, 0.95, 0), (1.9, -1.15, 0), (1.3, -1.9, 0)]; assert feed.perceived(list(s), x) == V["formic_acid"]["inchikey_pubchem"] != V["HMF"]["inchikey_pubchem"]
+
+
+def test_acids_are_ions_at_ph_7_and_not_at_ph_2():
+    a, b = feed.case("A"), feed.case("B"); assert a["concentrations_g_per_L"] == b["concentrations_g_per_L"] and abs(a["pH"] - 2.21) < 0.01 and b["pH"] == 7.02 and a["fraction_ionised"]["levulinic_acid"] < 0.01 and b["fraction_ionised"]["levulinic_acid"] > 0.99 and b["fraction_ionised"]["formic_acid"] > 0.99
+    assert abs(sum(b["species_mol_per_L"][k] for k in ("levulinate", "formate")) - b["strong_base_needed_mol_per_L"]) < 1e-3 and feed.ionised(5.0, 5.0) == 0.5
+
+
+def test_smaller_cell_is_the_same_crystal():
+    a = atoms(MIL); b = a.repeat((2, 1, 1)); c, m = clean.primitive(b); assert m >= 2 and len(b) == m * len(c) and abs(b.get_volume() / c.get_volume() - m) < 1e-6
+    f, g = Graph(b), Graph(c); deg = lambda f: Counter((str(f.sym[k]), len(f.nb[k])) for k in range(f.n)); assert {k: v for k, v in deg(f).items()} == {k: m * v for k, v in deg(g).items()}; x = b.copy(); x.positions[0] += 0.1; assert clean.primitive(x)[1] < m
+
+
+def test_force_field_covers_every_element_and_changes_none():
+    old, new = raspa.framework_lj(), props.lj(); assert all(new[k] == v for k, v in old.items()) and {"Na", "Tb", "Ba", "I", "W", "Y"} <= set(new) - set(old); uff = {}
+    for l in props.UFF.read_text().splitlines():
+        w = l.split("\t")
+        if len(w) == 12 and w[0][0] != "#": uff[w[0][:2].rstrip("_")] = (float(w[4]) / raspa.KB, float(w[3]) * 2 ** (-1 / 6))
+    for m in ("Zn", "Cu", "Co", "Ni", "Zr", "Cd", "Mn", "Fe", "Cr", "Mg", "Ti", "V"): assert np.allclose(old[m], uff[m], rtol=2e-3), m
+    with props.every_element(): assert raspa.framework_lj() == new
+    assert raspa.framework_lj() == old
+
+
+def test_class_that_usually_survives_is_no_evidence():
+    f = dict(cleaned(UIO)); s = evidence.stable(f, "A", [], None); assert s["call"] == "unknown" and s["evidence"] == "none" and "pointer" in s["note"] and "stability = unknown" == judge.stability(s)[2]
+
+
+def test_hydrogen_free_crystals_go_through_zeo():
+    a = atoms(MIL); a = a[[k for k, s in enumerate(a.get_chemical_symbols()) if s != "H"]]; a.info.clear(); t = db.cif_text(a); assert " H " in pores.hide(t) and pores.diameters(t, "S4")["limiting_A"] > 0
+
+
+def test_frameworks_without_room_come_last():
+    R = some(20); R[4]["room"], R[4]["pi"], R[4]["dry"] = 0.0, 1e3, 1e3; o = order.put(R); assert o[-1]["id"] == "S004" and o[-1]["ranked_by"].startswith("last") and o[-1]["tier"] == 1 + max(r["tier"] for r in o[:-1])

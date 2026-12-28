@@ -11,6 +11,7 @@ from collections import Counter
 from pathlib import Path
 import gemmi, numpy as np
 from ase import Atoms
+from ase.build import niggli_reduce
 from ase.data import atomic_numbers, covalent_radii
 from ase.geometry import cellpar_to_cell
 from ase.neighborlist import neighbor_list
@@ -288,6 +289,35 @@ def open_sites(f) -> list:
     return out
 
 
+CENTRED = np.array([(3, 3, 0), (3, 0, 3), (0, 3, 3), (3, 3, 3), (3, 0, 0), (0, 3, 0), (0, 0, 3), (4, 2, 2), (2, 4, 4), (2, 4, 2), (4, 2, 4), (4, 4, 2), (2, 2, 4)])          # sixths of the cell: face-, side- and body-centred, doubled along an axis, rhombohedral
+
+
+def primitive(a, tol=0.01) -> tuple:
+    """The same crystal in its smallest cell, if a fraction of the file's cell already repeats: (atoms, how many times smaller). Atoms keep their places."""
+    s, h, z = a.get_scaled_positions() % 1.0, np.array(a.cell), a.numbers; kinds, n = np.unique(z, return_counts=True); order = [kinds[i] for i in np.argsort(n)]; g, first, moves = math.gcd(*n.tolist()), np.arange(len(a)), []
+    for t in CENTRED:
+        if g % (3 if (t % 3).any() else 2): continue
+        to = np.empty(len(a), int)
+        for e in order:
+            i = np.where(z == e)[0]; tree = cKDTree(s[i] % 1.0, boxsize=1.0); q = (s[i] + t / 6) % 1.0; q[q >= 1.0] = 0.0; _, k = tree.query(q); d = q - s[i][k]; d -= np.rint(d)
+            if (np.linalg.norm(d @ h, axis=1) > tol).any() or len(set(k.tolist())) < len(i): break
+            to[i] = i[k]
+        else: moves.append(t); first = np.minimum(first, to)
+    if not moves: return a, 1
+    while (first != first[first]).any(): first = first[first]
+    B = [r for r in (np.vstack([np.eye(3, dtype=int) * 6, *moves])).tolist()]; H = []          # a basis of the lattice these translations span with the cell's own
+    for c in range(3):
+        while sum(1 for r in B if r[c]) > 1:
+            B.sort(key=lambda r: abs(r[c]) or 10 ** 6); p = B[0]; B = [p] + [[x - r[c] // p[c] * y for x, y in zip(r, p)] for r in B[1:]]
+        k = next(i for i, r in enumerate(B) if r[c]); H.append(B.pop(k))
+    keep = np.unique(first); m = round(6 ** 3 / abs(np.linalg.det(np.array(H, float))))
+    if len(keep) * m != len(a): return a, 1
+    out = a[keep]; out.info.clear(); out.set_cell(np.array(H) / 6 @ h); short = out.copy()
+    try: niggli_reduce(short)
+    except RuntimeError: short = out          # no convergence: a skewed cell is as good, only slower
+    short.wrap(); return short, m
+
+
 def amd(cell, frac, k=NEIGHBOURS) -> list:
     """Mean distance from an atom to its first, second, ... k-th neighbour. The same for every choice of cell and origin."""
     n, V = len(frac), abs(np.linalg.det(cell)); r = (3 * (k + 1) * V / (4 * math.pi * n)) ** (1 / 3) * 1.25; pos = (frac - np.floor(frac)) @ cell
@@ -317,8 +347,10 @@ def process(raw: bytes, name="x") -> dict:
     new, bare = hydrogens(f); full = None; g = f
     if new: full = f.atoms + Atoms("H" * len(new), positions=new); g = Graph(full); flags.append("hydrogens_added_on_carbon"); notes.append(dict(action="added", what="hydrogens on carbon", count=len(new), reason="missing in the file; their places follow from the neighbours. Only in the copy used for calculations"))
     if bare: flags.append("hydrogens_missing_on_oxygen_or_nitrogen"); notes.append(dict(action="note", what=", ".join(f"{v} {k}" for k, v in bare.items()), reason="seem to lack hydrogens; several places are possible, so none were added"))
+    small, times = primitive(g.atoms)
+    if times > 1: notes.append(dict(action="note", what="primitive cell", count=times, reason=f"the file's cell holds {times} copies of a smaller one; the calculations use the smaller cell, the cleaned CIF keeps the file's"))
     site = open_sites(f); nets = sum(p["nets"] or 0 for p in fw if f.metal[p["atoms"]].any())
     sig = lambda ids: identity.signature(Part(f, ids)) if len(ids) else None; z = Counter(str(x) for x in f.sym[f.metal]); node = {m: sum(1 for i in np.where(f.sym == m)[0] for j, _ in f.nb[i] if f.sym[j] == "O" and any(j in o for _, o in f.carboxylates)) / z[m] for m in ("Zr", "Hf") if m in z}
-    return dict(cif=db.cif_text(f.atoms, name=name), calc=db.cif_text(g.atoms, name=name) if full is not None else None, audit=notes, flags=sorted(set(flags)), atoms_read=read_in, n=f.n, n_calc=g.n, elements=sorted(set(map(str, f.sym))), formula=reduced(f.sym.tolist()), cell_formula=formula(f.sym.tolist()),
+    return dict(cif=db.cif_text(f.atoms, name=name), calc=db.cif_text(small, name=name) if full is not None or times > 1 else None, audit=notes, flags=sorted(set(flags)), atoms_read=read_in, n=f.n, n_calc=len(small), elements=sorted(set(map(str, f.sym))), formula=reduced(f.sym.tolist()), cell_formula=formula(f.sym.tolist()),
                 mass=float(g.atoms.get_masses().sum()), volume=float(f.atoms.get_volume()), metals=dict(z), rank=max((p["rank"] for p in fw), default=0), metal_framework=bool(any(f.metal[p["atoms"]].any() for p in fw)), nets=nets or len([p for p in fw if f.metal[p["atoms"]].any()]), defects=defects(g), charge=g.balance(sum(v for k, v in bare.items() if k != "oxygen on one metal")), linkages=f.linkages, open_metals=dict(Counter(str(f.sym[i]) for i in site)),
                 coordinated=dict(Counter(n for _, n in ends)), hydrogens_missing=bare, carboxylate_oxygens_per_metal=node, signature=sig(range(f.n)), core=sig(core), amd=amd(f.cell, f.atoms.get_scaled_positions()[heavy]) if heavy.any() else None)

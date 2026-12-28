@@ -109,7 +109,8 @@ def find(root) -> dict:
                 if doi: how = "its collection's table names the paper"
                 elif code and code in by_ref: doi, common = by_ref[code]; how = f"CoRE MOF 2024's table names the paper for refcode {code}"
                 elif g := guess(stem): doi = g; how = f"the file is named after the article's supporting information, a rule that is right for {rule['right']} of {rule['tested']} tabulated files"
-                if say: made, why = "unknown", say
+                if r.get("hypothetical"): made, why = "hypothetical", r["hypothetical"]
+                elif say: made, why = "unknown", say
                 elif doi: made, why = "made", f"The crystal structure was reported in {doi}; {how}."
                 elif m := re.match(r"COD_(\d+)", stem): made, why, ref = "made", f"Crystallography Open Database entry {m[1]}, a published crystal structure.", m[0]
                 elif code and "CSD" in f"{r.get('name', '')} {r.get('provenance', '')}": made, why = "unknown", f"Named after CSD refcode {code}. The paper was not identified here, and an entry in a database alone is not taken as proof of synthesis."

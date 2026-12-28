@@ -46,6 +46,13 @@ datasets:
     version: COD numbers in the file names
     licence: public domain (stated in the COD files)
     provenance: COD number in every file
+  - marker: "manifest.json"
+    says: hypothetical MOFs assembled by computer
+    name: hMOF, random sample of 20 (validation)
+    version: MOFX-DB dc8a0295db
+    licence: none stated on the pages read; the site asks to be cited (DOI 10.1021/acs.jced.2c00583)
+    provenance: manifest.json, written by bin/hmof_sample.py when the entries were fetched
+    hypothetical: hMOF structures were assembled by computer from building blocks (DOI 10.1038/nchem.1192). Nothing says that this one was made.
   - layout: [CR, NCR]
     name: undocumented set laid out like CoRE MOF 2024
     version: unknown
@@ -73,13 +80,14 @@ thresholds:
     justification: Carbon and nitrogen without a metal neighbour hold at most four atoms and hydrogen one. The counts MOFChecker uses, which the original pipeline already gates on.
   zeo_shortcuts:
     kind: judgement_call
-    fast_A: 1.0
     coarse_A: 0.6
+    scatter_A: 0.035
     justification: >-
-      Zeo++ with -ha, as the original pipeline and CoRE MOF 2024 use it, takes about 6 s per structure. Two quicker settings bracket its limiting
-      diameter. Without -ha it came out at most 0.74 A too small in 107 random supplied structures; with -ha S4 it was never too small and at most
-      0.38 A too large in 24. A structure is settled by a quick value only if it stays on the same side of every limit after allowing for these
-      wider margins. Everything else, and every ranked framework, gets the full run. A random sample of the quick verdicts is repeated in full afterwards.
+      Zeo++ with -ha, as the original pipeline and CoRE MOF 2024 use it, takes about eight times as long as with -ha S4. In 330 random supplied
+      structures the limiting diameter with S4 was never smaller than the full value and at most 0.49 A larger. A structure is settled by S4 only if
+      it stays on the same side of every limit after allowing for 0.6 A. Everything else, and every ranked framework, gets the full run, and a random
+      sample of the quick verdicts is repeated in full afterwards. The full value has a scatter of its own: the same crystal written in another cell
+      gave values up to 0.033 A apart in 60 structures, so a verdict closer to a limit than that is marked.
   placement:
     kind: judgement_call
     first: 100000
@@ -100,3 +108,16 @@ pacman_seed: 0          # one of PACMAN's two networks starts from random weight
 pilot: {structures: 20, seed: 20261228}
 weights: {trials: 5000, seed: 0}
 workers: 8
+
+# The heavy queue. None of these numbers can change a verdict or a rank.
+heavy:
+  hours: 6                  # how long the queue may run after a full screen; --heavy-hours overrides it
+  binding_only_hours: 0     # after that, only the binding estimates of the ranks that follow
+  pilot_hours: 0.5
+  widest_image_A: 11.0      # cells are repeated until every width reaches this, so that a molecule about 9 A long does not touch its images
+  uma_atoms: 1000           # largest cell for UMA in 24 GB of memory shared with other programs
+  dft_atoms: 260            # largest cell for CP2K, molecule included; the limit of the original DFT stage
+  force_eV_A: 0.05
+  steps: 150
+  job_hours: 2.0
+  disk_GiB: 10

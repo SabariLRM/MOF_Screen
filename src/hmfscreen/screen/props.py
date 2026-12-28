@@ -5,14 +5,15 @@ New here: how HMF's chance of fitting compares with levulinic acid's, how much o
 electrostatic potential HMF meets. The framework is rigid and dry throughout.
 """
 from __future__ import annotations
-import functools, json, math, subprocess, tempfile
+import contextlib, functools, json, math, re, subprocess, tempfile, time
 from pathlib import Path
 import numpy as np
+from ase.data import atomic_masses
 from scipy.spatial import cKDTree
 from .. import channels, db, guests, henry, packing, prov, raspa, widom
 from ..channels import TH, fib
 from ..framework import RVDW
-from . import pores
+from . import pores, store, warn
 from .settings import cfg
 
 T = henry.T
@@ -21,13 +22,40 @@ ELEMENTARY = 8.617333262e-5          # eV per K: turns the kernel's K per elemen
 WANT, MOST = 300, 200_000            # fits wanted and attempts per shape in the comparison with levulinic acid
 
 
+UFF = prov.ROOT / "data/forcefield/uff.txt"
+
+
+@functools.lru_cache
+def lj() -> dict:
+    """The original pipeline's framework parameters, and UFF's own (10.1021/ja00051a040) for the elements its table leaves out: the
+    lanthanides, the alkaline earths, iodine and others. For every metal in both tables the two agree, so this adds elements and changes none."""
+    out = raspa.framework_lj()
+    for l in UFF.read_text().splitlines():
+        w = l.split("\t"); s = re.match(r"[A-Z][a-z]?", w[0])
+        if s and len(w) == 12: out.setdefault({"Lw": "Lr"}.get(s[0], s[0]), (float(w[4]) / raspa.KB, float(w[3]) * 2 ** (-1 / 6)))
+    return out
+
+
+@contextlib.contextmanager
+def every_element():
+    """widom.Host looks its parameters up in raspa.framework_lj(); inside this block it finds the larger table."""
+    old = raspa.framework_lj; table = lj(); raspa.framework_lj = lambda: table
+    try: yield
+    finally: raspa.framework_lj = old
+
+
+def extend() -> None:
+    """The same for the whole life of a worker process."""
+    table = lj(); raspa.framework_lj = lambda: table
+
+
 def geometry(text) -> dict:
     """Zeo++ at the accuracy of the original pipeline: diameters, and the surface and volume that nitrogen's probe reaches."""
-    d = pores.diameters(text, "full"); r, n = cfg()["probe_nitrogen_A"], cfg()["zeo_samples"]; out = pores.zeo(text, ["-ha"], ["-sa", r, r, n["surface_per_atom"], "out.sa"], ["-vol", r, r, n["volume"], "out.vol"])
-    v = {}
-    for t in out.values():
-        w = t.split("\n")[0].split(); v.update({a.rstrip(":"): float(b) for a, b in zip(w, w[1:]) if a.endswith(":")})
-    return dict(d, density_g_cm3=v["Density"], surface_m2_g=v["ASA_m^2/g"], surface_m2_cm3=v["ASA_m^2/cm^3"], volume_cm3_g=v["AV_cm^3/g"], void_fraction=v["AV_Volume_fraction"], closed_surface_m2_g=v["NASA_m^2/g"], closed_volume_cm3_g=v["NAV_cm^3/g"], probe_A=r)
+    r, n = cfg()["probe_nitrogen_A"], cfg()["zeo_samples"]; out, hidden = pores.careful(text, ["-ha"], ["-resex", "out.res"], ["-sa", r, r, n["surface_per_atom"], "out.sa"], ["-vol", r, r, n["volume"], "out.vol"]); v = {}
+    for k in ("sa", "vol"):
+        w = out[k].split("\n")[0].split(); v.update({a.rstrip(":"): float(b) for a, b in zip(w, w[1:]) if a.endswith(":")})
+    a = pores.load(text).atoms; m = float(a.get_masses().sum()); k = 1 + atomic_masses[1] / m if hidden else 1.0          # takes the hidden atom's mass out again
+    return dict(pores.named(out), hidden_hydrogen=hidden, density_g_cm3=v["Density"] / k, surface_m2_g=v["ASA_m^2/g"] * k, surface_m2_cm3=v["ASA_m^2/cm^3"], volume_cm3_g=v["AV_cm^3/g"] * k, void_fraction=v["AV_Volume_fraction"], closed_surface_m2_g=v["NASA_m^2/g"] * k, closed_volume_cm3_g=v["NAV_cm^3/g"] * k, probe_A=r)
 
 
 def contacts(text) -> dict:
@@ -36,7 +64,7 @@ def contacts(text) -> dict:
     for name, allow in (("strict", TH["contact_overlap"]), ("soft", TH["contact_overlap_soft"])):
         c = channels.contacts(f, gs, channels.Pore(f, gs[0], allow)); d, a = channels.donors(c), c["hbond_framework_acceptor"]["reached"]; o = c["open_metal"]
         out[name] = dict(faces=c["pi_stacking"]["stackable_faces"], faces_mmol_g=c["pi_stacking"]["faces_mmol_g"], donors=d, acceptors=a, donors_mmol_g=1000 * d / mass, acceptors_mmol_g=1000 * a / mass, metal_reached=o["aldehyde_O"] + o["hydroxyl_O"], any=c["any_specific_contact"])
-    return dict(out, rings=len(f.rings), amines={k: v["n"] for k, v in c["amine"].items() if v["n"]})
+    return dict(out, rings=len(f.rings), acid_groups=warn.acid_groups(f), amines={k: v["n"] for k, v in c["amine"].items() if v["n"]})
 
 
 def room(text) -> dict:
@@ -81,7 +109,9 @@ def acid(text) -> dict:
 
 def water(job) -> dict:
     """Water's Henry coefficient with given charges, as the original pipeline computes it, and the potential HMF's atoms meet in the same field."""
-    text, q, potential = job; f = pores.load(text); host = widom.Host(f, q); w = raspa.spce(); r = widom.widom(host, w, T, henry.SHORT, 1)
+    text, q, potential = job; f = pores.load(text); w = raspa.spce()
+    with every_element(): host = widom.Host(f, q)
+    r = widom.widom(host, w, T, henry.SHORT, 1)
     if not henry.settled(r): r = widom.widom(host, w, T, henry.LONG, 1)
     r["converged"] = henry.settled(r); r["dry"] = -math.log10(r["henry_mol_kg_Pa"]) if r["henry_mol_kg_Pa"] > 0 else None; r["dry_error"] = r["henry_err"] / r["henry_mol_kg_Pa"] / math.log(10) if r["henry_mol_kg_Pa"] > 0 else None
     if potential:
@@ -92,17 +122,21 @@ def water(job) -> dict:
     return r
 
 
-def charge(tool, texts) -> list:
-    """Charges for several CIFs from PACMAN or EQeq, each run in its own environment: [{q, tool} or {not_assessed}]."""
-    py, script = (PACMAN, "bin/pacman_run.py") if tool == "pacman" else (EQEQ, "bin/eqeq_run.py")
+def charge(tool, texts, seconds=900) -> list:
+    """Charges for several CIFs from PACMAN or EQeq, which run in environments of their own: [{q, tool} or {not_assessed}]. A structure that
+    takes longer than `seconds` or takes the program down is given up, and the program is started again for the rest."""
+    py, script = (PACMAN, "bin/pacman_run.py") if tool == "pacman" else (EQEQ, "bin/eqeq_run.py"); out, todo = [None] * len(texts), list(range(len(texts)))
     with tempfile.TemporaryDirectory() as d:
-        P = [Path(d, f"s{i}.cif") for i in range(len(texts))]
-        for p, t in zip(P, texts): p.write_text(t)
-        r = subprocess.run([str(py), str(prov.ROOT / script), *([str(cfg()["pacman_seed"])] if tool == "pacman" else []), *map(str, P)], capture_output=True, text=True); got = {}
-        for l in r.stdout.splitlines():
-            if l.startswith("{"): x = json.loads(l); got[x["coreid"]] = x
-    out = []
-    for p, t in zip(P, texts):
-        x = got.get(p.stem, {}); n = t.count("\n") - t[:t.rindex("_atom_site_")].count("\n") - 1; q = x.get("q")
-        out.append(dict(q=[round(v, 5) for v in q], tool=x["tool"]) if q and len(q) == n and np.isfinite(q).all() else dict(not_assessed=x.get("error") or (r.stderr.strip()[-200:] or "no charge for every atom")))
+        for i, t in enumerate(texts): Path(d, f"s{i}.cif").write_text(t)
+        while todo:
+            with open(Path(d, "err"), "w+") as err, subprocess.Popen([str(py), str(prov.ROOT / script), *([str(cfg()["pacman_seed"])] if tool == "pacman" else []), *(str(Path(d, f"s{i}.cif")) for i in todo)], stdout=subprocess.PIPE, stderr=err, text=True) as run:
+                while todo:
+                    t0 = time.time()
+                    try:
+                        with store.limit(seconds):
+                            while (l := run.stdout.readline()) and not l.startswith("{"): pass
+                    except store.TookTooLong: run.kill(); out[todo.pop(0)] = dict(not_assessed=f"stopped after {seconds:g} s"); break
+                    if not l: err.seek(0); out[todo.pop(0)] = dict(not_assessed=f"the program stopped: {err.read().strip()[-200:] or 'no message'}"); break
+                    x = json.loads(l); i = todo.pop(0); q = x.get("q"); n = texts[i].count("\n") - texts[i][:texts[i].rindex("_atom_site_")].count("\n") - 1
+                    out[i] = dict(q=[round(v, 5) for v in q], tool=x["tool"], seconds=round(time.time() - t0, 2)) if q and len(q) == n and np.isfinite(q).all() else dict(not_assessed=x.get("error") or "no charge for every atom", seconds=round(time.time() - t0, 2))
     return out

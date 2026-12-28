@@ -15,24 +15,24 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import gemmi, numpy as np
 from .. import channels, framework, guests, henry, identity, packing, prov, raspa, widom
-from . import clean, discover, evidence, judge, order, pores, props, store, warn
+from . import clean, discover, evidence, feed, judge, order, pores, props, store, warn
 from .settings import cfg, key, limit, say
 
-CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid")
+CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid", "n_calc")
 
 
 def keys() -> dict:
     """What every stored result depends on besides the structure itself."""
     hmf = prov.sha256(prov.ROOT / "results/target.json"); z = prov.sha256(pores.ZEO); g = prov.sha256(prov.ROOT / "results/guests.json"); over = [channels.TH[k] for k in ("contact_overlap", "contact_overlap_soft", "probe_radius")]
     k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__))
-    k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
+    k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.careful, pores.hide, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
     k["fit"] = key(pores.fit, pores.place, pores.search, pores.SRC, limit("placement"), hmf, over)
-    k["geometry"] = key(props.geometry, pores.zeo, pores.diameters, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
-    k["contacts"] = key(props.contacts, channels, framework, hmf, channels.TH)
+    k["geometry"] = key(props.geometry, pores.careful, pores.hide, pores.zeo, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
+    k["contacts"] = key(props.contacts, warn.acid_groups, channels, framework, hmf, channels.TH)
     k["room"] = key(props.room, packing, packing.SRC, hmf)
     k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
     k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(props.charge, prov.ROOT / "bin/eqeq_run.py")
-    w = key(props.water, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
+    w = key(props.water, props.lj, props.UFF, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
     return k
 
 
@@ -44,6 +44,7 @@ def do_clean(path) -> dict:
 
 
 def do_opening(job): return pores.opening(store.reader(job[0]).cif(job[1]))
+def do_diameters(job): return pores.diameters(store.reader(job[0]).cif(job[1]), "full")
 def do_fit(job): return pores.fit(store.reader(job[0]).cif(job[1]))
 def do_geometry(job): return props.geometry(store.reader(job[0]).cif(job[1]))
 def do_contacts(job): return props.contacts(store.reader(job[0]).cif(job[1]))
@@ -56,20 +57,23 @@ def do_water(job):
     return dict(not_assessed=f"no charges: {q.get('not_assessed')}") if "q" not in q else props.water((st.cif(cid), q["q"], which == "pacman"))
 
 
-def do_charge(job): tool, db, cids = job; st = store.reader(db); return list(zip(cids, props.charge(tool, [st.cif(c) for c in cids])))
+def do_charge(job): tool, db, cids, seconds = job; st = store.reader(db); return list(zip(cids, props.charge(tool, [st.cif(c) for c in cids], seconds)))
 
 
 class Screen:
     def __init__(self, folder, out=None, workers=None):
         self.root = Path(folder).resolve(); name = "all" if self.root == prov.ROOT else f"{self.root.name}-{hashlib.sha256(str(self.root).encode()).hexdigest()[:6]}"
-        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry = {}, {}, [], []
+        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set()
 
     # ---- 1. inventory
     def inventory(self) -> dict:
-        """Find and hash every source file, and write the manifest before anything is computed."""
+        """Find and hash every source file, write the manifest, and check the molecules, before anything is computed."""
         from . import outputs
         found = discover.find(self.root); diff = discover.changes(self.st.files(), found["files"]); self.st.set_files(found["files"]); self.files, self.registry = self.st.files(), found["datasets"]
-        found["log"]["since_last_run"] = {k: len(v) for k, v in diff.items()} | {f"{k}_first": v[:20] for k, v in diff.items()}; outputs.manifest(self, found["log"]); say(f"{len(self.files):,} CIFs in {len(self.registry)} collections; since the last run: " + ", ".join(f"{len(v):,} {k}" for k, v in diff.items())); return found["log"]
+        found["log"]["since_last_run"] = {k: len(v) for k, v in diff.items()} | {f"{k}_first": v[:20] for k, v in diff.items()}; outputs.manifest(self, found["log"]); say(f"{len(self.files):,} CIFs in {len(self.registry)} collections; since the last run: " + ", ".join(f"{len(v):,} {k}" for k, v in diff.items()))
+        self.molecules = feed.write(self.out); self.unavailable = {n for n, v in self.molecules.items() if not v["verified"]}
+        if "HMF" in self.unavailable: raise SystemExit(f"HMF could not be verified, so nothing can be screened for it: {self.molecules['HMF'].get('reason') or 'its InChIKeys differ'}")
+        return found["log"]
 
     # ---- 2. reading, cleaning, duplicates
     def read(self, rows):
@@ -153,18 +157,26 @@ class Screen:
 
     def part(self, i): return "; ".join(sorted({r["label"] or "" for r in self.of[i]}))
 
-    def charges(self, tool, ids, batch=12):
-        have = self.st.keys(tool); todo = [i for i in ids if have.get(i) != self.key[tool]]; jobs = [(tool, self.db, todo[k:k + batch]) for k in range(0, len(todo), batch)]
-        if not jobs: return
-        say(f"{tool}: {len(todo)} to do"); t = time.time()
+    def charges(self, tool, ids, atoms=4000, most=24):
+        """Charges, the largest structures first. Starting the programs takes longer than a small structure does, so small ones go in batches."""
+        have = self.st.keys(tool); todo = sorted((i for i in ids if have.get(i) != self.key[tool]), key=lambda i: -self.fact(i)["n_calc"]); jobs = []
+        if not todo: return
+        for i in todo:
+            if not jobs or len(jobs[-1]) >= most or sum(self.fact(j)["n_calc"] for j in jobs[-1]) + self.fact(i)["n_calc"] > atoms: jobs.append([])
+            jobs[-1].append(i)
+        say(f"{tool}: {len(todo)} to do"); t0 = shown = time.time(); n = 0
         with ProcessPoolExecutor(self.workers) as ex:
-            for f in as_completed([ex.submit(do_charge, j) for j in jobs]): self.st.put(tool, [(i, self.key[tool], r) for i, r in f.result()])
-        say(f"  {tool}: done in {(time.time() - t) / 60:.1f} min")
+            for f in as_completed([ex.submit(do_charge, (tool, self.db, j, self.limits["property_s"])) for j in jobs]):
+                self.st.put(tool, [(i, self.key[tool], r) for i, r in f.result()]); n += len(f.result())
+                if time.time() - shown > 60: shown = time.time(); say(f"  {tool}: {n} of {len(todo)}, {(shown - t0) / n * (len(todo) - n) / 60:.0f} min left")
+        say(f"  {tool}: done in {(time.time() - t0) / 60:.1f} min")
 
     def properties(self, ids):
         s = self.limits["property_s"]
-        for stage, work in (("geometry", do_geometry), ("contacts", do_contacts), ("room", do_room), ("acid", do_acid)): self.compute(stage, ids, work, s)
-        for tool, stage in (("pacman", "water"), ("eqeq", "water_eqeq")): self.charges(tool, ids); self.compute(stage, ids, do_water, s, (tool,))
+        for stage, work in (("geometry", do_geometry), ("contacts", do_contacts), ("room", do_room), ("acid", do_acid)):
+            if not (stage == "acid" and "levulinic_acid" in self.unavailable): self.compute(stage, ids, work, s)
+        for tool, stage in (("pacman", "water"), ("eqeq", "water_eqeq")):
+            if "water" not in self.unavailable: self.charges(tool, ids); self.compute(stage, ids, do_water, s, (tool,))
 
     def rows(self, best) -> list:
         """One row per passing framework with the values it is ordered by."""
@@ -203,7 +215,7 @@ def choose(files, n, seed) -> list:
 
 def main(args):
     p = argparse.ArgumentParser(prog="bin/run.py screen", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("folder"); p.add_argument("--pilot-only", action="store_true"); p.add_argument("--full", action="store_true"); p.add_argument("--out"); p.add_argument("--workers", type=int); p.add_argument("--heavy-hours", type=float, default=6.0); a = p.parse_args(args)
+    p.add_argument("folder"); p.add_argument("--pilot-only", action="store_true"); p.add_argument("--full", action="store_true"); p.add_argument("--out"); p.add_argument("--workers", type=int); p.add_argument("--heavy-hours", type=float); a = p.parse_args(args)
     if not Path(a.folder).is_dir(): raise SystemExit(f"{a.folder} is not a folder")
     from . import gate, heavy
     with prov.exclusive("screen"):
@@ -212,4 +224,6 @@ def main(args):
         ok = gate.pilot(s)
         if not ok: raise SystemExit("the pilot's quality gate did not pass; see " + str(s.out / "pilot/quality_gate.md"))
         if a.pilot_only: say("pilot finished; its gate passed"); return
-        s.run(s.files, "full"); heavy.run(s, a.heavy_hours); gate.final(s)
+        s.run(s.files, "full"); heavy.run(s, a.heavy_hours if a.heavy_hours is not None else cfg()["heavy"]["hours"], s.out, cfg()["heavy"]["binding_only_hours"])
+        from . import outputs
+        gate.final(s); outputs.write(s, s.files, s.out, "full")

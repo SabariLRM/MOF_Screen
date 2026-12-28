@@ -2,7 +2,7 @@
 
 Evidence belongs to a framework, not to a file. Each framework with evidence has a reference CIF; every structure with the
 same bond graph and number of nets, whatever collection it came from, gets the same evidence. Without evidence of its own a
-framework falls back on its metal-linker class, and without that the answer is unknown.
+framework fails only if its metal-linker class is reported to break down at that pH; everything else is unknown.
 """
 from __future__ import annotations
 import functools
@@ -72,4 +72,13 @@ def stable(facts, case, called, paper, doi=None) -> dict:
         if n in known and w in known[n]: return dict(stability.entry(known[n][w]), material=n, metal_linker_class=k)
     p = paper or papers.get((doi or "").lower())
     if p and p[case]: return dict(call=p[case], evidence="this_framework" if p["scope"] == "same" else "same_series", pH_tested=p["pH"], doi=p["doi"], access="abstract", note=p["note"], material="the framework of that paper", metal_linker_class=k)
-    r = stability.by_class(k, s, w); return dict(r if r["call"] != "unknown" else dict(NONE, note=r["note"]), material=k.replace("_", " ") + "s" if r["call"] != "unknown" else None, metal_linker_class=k)
+    r = stability.by_class(k, s, w); kind = k.replace("_", " ") + "s"
+    if r["call"] == "degrades": return dict(r, material=kind, metal_linker_class=k)
+    # A class that usually survives says nothing about this member of it, so the answer stays unknown.
+    return dict(NONE, note=r["note"] if r["call"] == "unknown" else f"No test of this framework was found. Its class, {kind}, counts as {r['call']} ({r['doi']}), which is a pointer and no evidence for this one. {r['note']}", material=None, metal_linker_class=k)
+
+
+def told(S) -> str:
+    """The stability evidence for both feeds in words, said once where it is the same."""
+    word = dict(degrades="published breakdown", supported="published evidence that it survives", contested="published evidence disagrees", unknown="unknown"); say = lambda k, q: f"{k}: {word[q['call']]}" + (f", for {LEVEL[q['evidence']]}" if q["evidence"] != "none" else "") + "."; a, b = S["A"], S["B"]
+    return f"{say('pH 2.2', a)} {say('pH 7', b)} {a['note']}" if a["note"] == b["note"] else f"{say('pH 2.2', a)} {a['note']} {say('pH 7', b)} {b['note']}"

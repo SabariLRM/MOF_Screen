@@ -3,14 +3,15 @@ from __future__ import annotations
 import ctypes, functools, json, re, subprocess, tempfile
 from pathlib import Path
 import numpy as np
-from .. import framework, packing, prov, widom
+from ase import Atoms
+from .. import db, framework, packing, prov, widom
 from ..channels import TH
 from ..framework import RVDW
-from ..geometry import ZEO
 from .clean import Graph
 from .settings import cfg, limit
 
 SRC = Path(__file__).with_name("place.c")
+ZEO = prov.ROOT / "opt/zeo++-0.3/network-O2"          # the original pipeline's Zeo++ 0.3, compiled with optimisation (bin/build_zeopp.sh); its output is the same
 RES = ("largest_cavity_A", "limiting_A", "cavity_on_path_A", "along_a_A", "along_b_A", "along_c_A")          # what -resex writes, in this order
 
 
@@ -40,10 +41,26 @@ def zeo(text, *options, seconds=None) -> dict:
         return out
 
 
-def diameters(text, level=None) -> dict:
-    """level: None for Zeo++'s quick mode, a named accuracy, or 'full' for plain -ha."""
-    out = zeo(text, *([] if level is None else [["-ha"]] if level == "full" else [["-ha", level]]), ["-resex", "out.res"])["res"].split(); i, f, inc, a, b, c = (float(x) for x in out[1:7])
-    return dict(zip(RES, (i, f, inc, a, b, c)))
+def hide(text) -> str:
+    """The same crystal with one hydrogen hidden inside its largest carbon or metal atom. Zeo++'s -ha rebuilds every atom from spheres as large as
+    the smallest atom. Without hydrogens these spheres nearly coincide and its volume check stops the program. The hidden atom is covered on all sides, so the pores stay as they are."""
+    a = load(text).atoms; k = int(np.argmax([RVDW[s] for s in a.get_chemical_symbols()])); a.info.clear(); return db.cif_text(a + Atoms("H", positions=[a.positions[k] + (0.2, 0.0, 0.0)]))
+
+
+def careful(text, *options) -> tuple:
+    """zeo(), repeated with a hidden hydrogen if it stops on a crystal without any. Returns its files and whether that was needed."""
+    try: return zeo(text, *options), False
+    except ZeoFailed:
+        if " H " in text: raise
+        return zeo(hide(text), *options), True
+
+
+def named(files) -> dict: return dict(zip(RES, (float(x) for x in files["res"].split()[1:7])))
+
+
+def diameters(text, level="full") -> dict:
+    """level: a named accuracy of Zeo++'s -ha, or 'full' for its default."""
+    r, hidden = careful(text, ["-ha"] if level == "full" else ["-ha", level], ["-resex", "out.res"]); return dict(named(r), hidden_hydrogen=True) if hidden else named(r)
 
 
 def settle(d, slack_down, slack_up) -> str | None:
@@ -54,11 +71,9 @@ def settle(d, slack_down, slack_up) -> str | None:
 
 def opening(text) -> dict:
     """Checks D and E for one structure, with no more Zeo++ accuracy than the verdict needs."""
-    z = limit("zeo_shortcuts"); q = diameters(text)
-    if q["limiting_A"] + z["fast_A"] < width() - limit("pore_review_margin")["value_A"]: return dict(q, accuracy="quick", verdict="fail")
     q = diameters(text, "S4")
-    if v := settle(q["limiting_A"], z["coarse_A"], 0.0): return dict(q, accuracy="S4", verdict=v)
-    q = diameters(text, "full"); return dict(q, accuracy="full", verdict=settle(q["limiting_A"], 0.0, 0.0))
+    if v := settle(q["limiting_A"], limit("zeo_shortcuts")["coarse_A"], 0.0): return dict(q, accuracy="S4", verdict=v)
+    q = diameters(text); return dict(q, accuracy="full", verdict=settle(q["limiting_A"], 0.0, 0.0))
 
 
 def directions(z) -> list:

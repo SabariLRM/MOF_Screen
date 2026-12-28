@@ -1,0 +1,180 @@
+"""The expensive calculations: how strongly HMF, levulinic acid and water are held, from rank 1 downward, one job at a time.
+
+Every number from here is an UNVALIDATED BINDING ESTIMATE. It is added beside the ranking and never changes it.
+
+bind   One method for all three molecules. The classical model finds places in the rigid, dry framework (up to three shapes of the
+       molecule); the machine-learned potential UMA picks among the best of them and relaxes the molecule there. The energy
+       is that of framework and molecule together minus that of the same atoms with every link between the two cut. No solvent, no
+       strain of the molecule, no zero-point energy, 0 K. This recipe came within its limit of PBE-D3(BJ) for these three
+       molecules in ZIF-8 and UiO-66 (results/ml_dft.json); it has failed both measured isotherms, so it is not a prediction of uptake.
+dft    PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.
+       It shows how far UMA can be trusted for that framework.
+
+A framework is finished before the next one is started. Every finished job is stored, so a stopped queue goes on with the first
+job that is missing. A job that fails is recorded with its reason and the queue goes on.
+"""
+from __future__ import annotations
+import json, math, os, shutil, subprocess, tempfile, time
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+import numpy as np
+from .. import db, dft, guests, ml, prov, raspa, sampling, widom
+from ..framework import RVDW
+from . import judge, pores, props, store
+from .settings import cfg, key, say
+
+GUESTS = ("HMF", "levulinic_acid", "water")
+LABEL = "UNVALIDATED BINDING ESTIMATE"
+WHY_NOT = {"levulinate": "At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions.",
+           "gcmc": "GCMC and MD are not in the queue: the classical model has failed its two measured isotherms, and a stage that fails its validation returns nothing."}
+
+
+class NotPossible(RuntimeError): pass
+
+
+def limits() -> dict: return cfg()["heavy"]
+
+
+def tasks() -> list: return [("bind", g) for g in GUESTS] + [("dft", g) for g in GUESTS]
+
+
+def keys(s) -> dict:
+    """What a stored heavy result depends on besides the structure."""
+    g, l = prov.sha256(prov.ROOT / "results/guests.json"), limits(); b = key(bind, start, box, sampling, sampling.SRC, widom, widom.SRC, props.lj, props.UFF, raspa.framework_lj, raspa.spce, prov.sha256(prov.ROOT / "bin/uma_run.py"), prov.cfg("uma")["sha256"], prov.cfg("uma")["task"], g, l["widest_image_A"], l["uma_atoms"], s.key["pacman"])
+    return {("bind", x): b for x in GUESTS} | {("dft", x): key(b, single_points, dft.cp2k, dft.parse, l["dft_atoms"], sorted(dft.CLOSED_SHELL)) for x in GUESTS}
+
+
+def box(f, q) -> tuple:
+    """The cell repeated until a molecule cannot touch its own images, with its charges."""
+    w = 1 / np.linalg.norm(np.linalg.inv(f.cell), axis=0); m = np.maximum(1, np.ceil(limits()["widest_image_A"] / w)).astype(int); return f.atoms.repeat(tuple(int(x) for x in m)), np.tile(q, int(np.prod(m)))
+
+
+def start(ex, path, guest, most=20) -> list:
+    """The best classical placements of up to three shapes of a molecule, no two alike: (energy in kJ/mol, coordinates, shape)."""
+    out = []
+    for k, m in enumerate(ml.shapes(guest)[:3]):
+        S = sampling.find_sites(ex, path, m, 298.0, 1 + 1000 * k, n=25_000, workers=8); P, Q, u, _ = sampling.pool(sampling.host(path), m, S, 50_000, 7 + k); x = np.array(m["xyz"], float); x = x - x.mean(0)
+        for j in np.argsort(u)[:400]: out.append((float(u[j]) * ml.R / 1000, P[j] + x @ Q[j].T, k))
+    out.sort(key=lambda t: t[0]); keep = []
+    for t in out:
+        if all(np.sqrt(((t[1] - v[1]) ** 2).sum(1).mean()) > 0.7 for v in keep): keep.append(t)
+        if len(keep) == most: break
+    return keep
+
+
+def bind(text, q, guest) -> dict:
+    """The binding estimate of one molecule in one framework."""
+    f = pores.load(text); a, q = box(f, np.array(q)); n = len(a)
+    if n > limits()["uma_atoms"]: raise NotPossible(f"{n} atoms in the cell that keeps a molecule away from its images, more than the {limits()['uma_atoms']} this computer's memory takes")
+    with tempfile.TemporaryDirectory(prefix="bind_") as d, props.every_element(), ProcessPoolExecutor(8, initializer=props.extend) as ex:
+        p = Path(d, "host.cif"); p.write_text(db.cif_text(a, q, "host")); G = start(ex, str(p), guest)
+    if not G: raise NotPossible("no place without overlap in 2.4 million random placements")
+    sym = [*a.get_chemical_symbols(), *ml.shapes(guest)[0]["symbols"]]; g = ml.is_guest(n, len(sym) - n); X = [np.vstack([a.positions, x]) for _, x, _ in G]; first = {k: next(j for j, t in enumerate(G) if t[2] == k) for k in {t[2] for t in G}}; at = sorted(first.values())
+    z = ml.uma(sym, a.cell, X, guest=g, apart_at=np.array(at)); zero = {G[j][2]: z["apart"][i] for i, j in enumerate(at)}; e = np.array([z["energy"][j] - zero[t[2]] for j, t in enumerate(G)]); b = int(e.argmin())
+    r = ml.uma(sym, a.cell, [X[b]], relax=g, guest=g, fmax=limits()["force_eV_A"], steps=limits()["steps"]); x = r["positions"][0]; m = x[g]; inv = np.linalg.inv(np.array(a.cell)); near = []
+    for j, s in enumerate(ml.shapes(guest)[0]["symbols"]):
+        v = a.positions - m[j]; v -= np.rint(v @ inv) @ np.array(a.cell); t = np.linalg.norm(v, axis=1) - np.array([RVDW[y] for y in a.get_chemical_symbols()]) - RVDW[s]; k = int(t.argmin())
+        if t[k] < 0: near.append((round(float(np.linalg.norm(v[k])), 2), f"{s}{j + 1}-{sym[k]}"))
+    return dict(label=LABEL, energy_kJ_mol=float(r["energy"][0] - r["apart"][0]), converged=bool(r["fmax_eV_A"][0] <= limits()["force_eV_A"]), largest_force_eV_A=float(r["fmax_eV_A"][0]), steps=int(r["steps"][0]), before_relaxing_kJ_mol=float(e[b]), classical_at_start_kJ_mol=G[b][0], starts=len(G), shape=G[b][2], atoms=n, cell=np.round(a.cell.cellpar(), 6).tolist(),
+                symbols=sym, n_host=n, xyz=np.round(x, 5).tolist(), contacts_inside_van_der_Waals_radii=[f"{t} {d} A" for d, t in sorted(near)[:8]], method="UMA uma-s-1p2p1, task odac, links between framework and molecule cut for the zero; molecule relaxed in the rigid framework from the best of the classical placements", protonation="neutral molecule", solvent="none")
+
+
+def single_points(name, b, folder, seconds) -> dict:
+    """Counterpoise-corrected PBE-D3(BJ) interaction energy at the geometry of a binding estimate. Each of the three runs is a checkpoint of its own."""
+    odd = sorted(set(b["symbols"][:b["n_host"]]) - dft.CLOSED_SHELL - {"H", "B", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I", "Si"})
+    if odd: raise NotPossible(f"{', '.join(odd)}: a metal whose spin state or basis set would have to be settled first")
+    if len(b["symbols"]) > limits()["dft_atoms"]: raise NotPossible(f"{len(b['symbols'])} atoms, more than the {limits()['dft_atoms']} that CP2K handles here in reasonable time")
+    J = {t: x for t, x in ml.cp2k_jobs({name: dict(symbols=b["symbols"], xyz=b["xyz"], n_host=b["n_host"], cell=b["cell"])}).items() if t.endswith(("complex", "full_basis"))}; folder.mkdir(parents=True, exist_ok=True); E, D, runs = {}, {}, {}
+    for t, x in J.items():
+        i, o = folder / f"{t}.inp", folder / f"{t}.out"
+        if not (i.exists() and i.read_text() == x and o.exists() and dft.parse(o.read_text(errors="replace"))["converged"]):
+            o.unlink(missing_ok=True); i.write_text(x); subprocess.run([ml.CP2K, "-i", i.name, "-o", o.name], cwd=folder, env={**os.environ, "OMP_NUM_THREADS": str(dft.THREADS)}, capture_output=True, text=True, timeout=seconds)
+            for w in folder.glob(f"{t}-RESTART.wfn*"): w.unlink()
+        r = dft.parse(o.read_text(errors="replace")) if o.exists() else dict(converged=False, reason="CP2K wrote nothing")
+        if not r["converged"]: raise RuntimeError(f"{t} did not converge: {r.get('reason') or 'see its output'}")
+        k = "ab" if t.endswith("complex") else "a" if "host" in t[len(name.replace(' ', '_')):] else "b"; E[k], D[k], runs[t] = r["energy_Eh"], r["dispersion_Eh"], dict(input_sha256=prov.sha256(i), output_sha256=prov.sha256(o), version=r["version"], gap_eV=r["gap_eV"])
+    e = (E["ab"] - E["a"] - E["b"]) * dft.EH; return dict(label=LABEL, energy_kJ_mol=e, dispersion_part_kJ_mol=(D["ab"] - D["a"] - D["b"]) * dft.EH, uma_minus_dft_kJ_mol=b["energy_kJ_mol"] - e, runs=runs, folder=str(folder), method="CP2K, PBE-D3(BJ)/DZVP-MOLOPT-SR-GTH, 500 Ry, counterpoise-corrected, at UMA's geometry")
+
+
+def job(s, i, task, guest) -> dict:
+    """One job of the queue, with its failures turned into records."""
+    t = time.time(); L = limits()
+    try:
+        with store.limit(L["job_hours"] * 3600):
+            if guest in getattr(s, "unavailable", ()): raise NotPossible(f"{guest.replace('_', ' ')} could not be verified against PubChem")
+            if task == "bind":
+                q = s.st.get("pacman", i) or {}
+                if "q" not in q: raise NotPossible(f"no charges: {q.get('not_assessed', 'not computed')}")
+                r = bind(s.st.cif(i), q["q"], guest)
+            else:
+                b = s.st.get(f"bind_{guest}", i) or {}
+                if "energy_kJ_mol" not in b: raise NotPossible("there is no geometry to calculate")
+                r = single_points(f"{i} {guest}", b, s.out / "heavy" / i, L["job_hours"] * 3600)
+    except NotPossible as e: r = dict(not_assessed=str(e), kind="not applicable")
+    except store.TookTooLong: r = dict(not_assessed=f"stopped after {L['job_hours']:g} h", kind="failed")
+    except Exception as e: r = dict(not_assessed=f"{type(e).__name__}: {str(e)[-300:]}", kind="failed")
+    return dict(r, seconds=round(time.time() - t, 1), finished=time.strftime("%Y-%m-%d %H:%M"))
+
+
+def found(s, i) -> dict:
+    """{molecule: binding estimate} of a framework, whatever is stored under the present settings."""
+    if not hasattr(s, "heavy_keys"): s.heavy_keys = keys(s); s.heavy_have = {t: s.st.keys("_".join(t)) for t in tasks()}
+    return {g: s.st.get(f"bind_{g}", i) for g in GUESTS if s.heavy_have["bind", g].get(i) == s.heavy_keys["bind", g]}
+
+
+def queue(s) -> list:
+    """Every job of every ranked framework, in the order in which they are done: [(rank row, task, molecule)]."""
+    return [(r, *t) for r in sorted(s.ranking, key=lambda r: r["rank"]) for t in tasks()]
+
+
+def machine() -> dict:
+    """What there is to work with, read just before the queue starts."""
+    mem = int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True).stdout or 0) / 2**30 if shutil.which("sysctl") else None
+    return dict(cores=os.cpu_count(), memory_GiB=mem and round(mem, 1), free_disk_GiB=round(shutil.disk_usage(prov.ROOT).free / 2**30, 1), load=[round(x, 1) for x in os.getloadavg()], cp2k=Path(ml.CP2K).exists(), uma=(prov.ROOT / prov.cfg("uma")["weights"]).exists() and ml.PY.exists())
+
+
+def run(s, hours, out, extra=None, work=None) -> dict:
+    """Work through the queue until it is done or the time is used up. Then, for `extra` hours, only the binding estimates of the ranks that follow."""
+    work = work or job; s.heavy_keys = keys(s); s.heavy_have = {t: s.st.keys("_".join(t)) for t in tasks()}; m = machine(); say(f"heavy queue: {len(s.ranking)} frameworks, {hours:g} h; {m}"); end = time.time() + hours * 3600; Q, why = queue(s), "every job was done"; n = 0
+    def go(todo, end):
+        nonlocal n
+        for r, task, g in todo:
+            t, i = (task, g), r["id"]
+            if s.heavy_have[t].get(i) == s.heavy_keys[t]: continue
+            if time.time() > end: return f"the time set for it ({hours:g} h) was used up" if hours else "no time was given to it"
+            if shutil.disk_usage(prov.ROOT).free < limits()["disk_GiB"] * 2**30: return f"less than {limits()['disk_GiB']} GiB of disk left"
+            x = work(s, i, task, g); s.st.put("_".join(t), [(i, s.heavy_keys[t], x)]); s.heavy_have[t][i] = s.heavy_keys[t]; n += 1
+            say(f"  rank {r['rank']} {i} {task} {g}: " + (f"{x['energy_kJ_mol']:.1f} kJ/mol" if "energy_kJ_mol" in x else x["not_assessed"][:120]) + f", {x.get('seconds', 0):.0f} s"); listing(s, out)
+    why = go(Q, end) or why
+    if extra and why != "every job was done": go([q for q in Q if q[1] == "bind"], time.time() + extra * 3600)
+    s.heavy_note = dict(stopped_because=why, jobs_done_now=n, machine=m); s.st.put("heavy_note", [("last", "-", s.heavy_note)]); listing(s, out); return s.heavy_note
+
+
+def progress(s) -> dict:
+    """How far down the ranking the queue is complete, and what comes next."""
+    done = lambda r, t: s.heavy_have[t].get(r["id"]) == s.heavy_keys[t]; full = 0; nxt = None
+    for r in sorted(s.ranking, key=lambda r: r["rank"]):
+        if miss := [t for t in tasks() if not done(r, t)]: nxt = dict(rank=r["rank"], mof_id=r["id"], task=" ".join(miss[0])); break
+        full = r["rank"]
+    k = 0
+    for r in sorted(s.ranking, key=lambda r: r["rank"]):
+        if not all(done(r, ("bind", g)) for g in GUESTS): break
+        k = r["rank"]
+    return dict(highest_rank_complete=full, highest_rank_with_binding_estimates=k, next=nxt, ranked=len(s.ranking), jobs=len(s.ranking) * len(tasks()), jobs_done=sum(done(r, t) for r in s.ranking for t in tasks()))
+
+
+def listing(s, out) -> None:
+    """heavy_computation_queue.csv and its summary, as things stand."""
+    from . import outputs
+    found(s, ""); rows = []
+    for r, task, g in queue(s):
+        i, t = r["id"], (task, g); have = s.heavy_have[t].get(i) == s.heavy_keys[t]; x = s.st.get("_".join(t), i) if have else {}; v = s.verdicts[i]; case = [judge.CASE[k] for k in judge.CASE if v["cases"][k]["status"] == judge.PASS]
+        if g == "levulinic_acid": case = [c for c in case if c == "pH 2.2"] or ["neither: neutral acid, for comparison only"]
+        rows.append(dict(rank=r["rank"], mof_id=i, name=", ".join(r["names"]) or None, operating_case=" and ".join(case), task={"bind": "UMA binding estimate", "dft": "DFT check"}[task], molecule=g, status="queued" if not have else x.get("kind", "failed") if "not_assessed" in x else "completed", result_kJ_mol_UNVALIDATED=x.get("energy_kJ_mol"), checkpoint=f"store.sqlite, stage {task}_{g}" if have else None, reason=x.get("not_assessed"), seconds=x.get("seconds"), finished=x.get("finished")))
+        if t == ("bind", "levulinic_acid") and v["cases"]["B"]["status"] == judge.PASS: rows.append(dict(rows[-1], operating_case="pH 7", molecule="levulinate", status="not applicable", result_kJ_mol_UNVALIDATED=None, checkpoint=None, reason=WHY_NOT["levulinate"], seconds=None, finished=None))
+    outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows)
+    outputs.text(out / "heavy_computation.md", "\n".join(["# Heavy calculations", "", f"Every energy here is an {LABEL}. It stands beside the ranking and never changes it.", "",
+        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT, but it failed both measured isotherms, so it does not predict uptake.",
+        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']}. Jobs: {p['jobs']}, of which {n('completed')} completed, {n('failed')} failed, {n('not applicable')} not applicable, {n('queued')} queued.",
+        f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
+        f"- Machine: {json.dumps(note['machine'])}." if note.get("machine") else "", f"- {WHY_NOT['gcmc']}", f"- {WHY_NOT['levulinate']}", ""]))

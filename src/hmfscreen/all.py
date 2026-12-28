@@ -13,7 +13,7 @@ from . import prov
 
 ORDER = {"target": "target", "identity": "identity", "ingest": "sanity", "geometry": "geometry", "geometry reexecute": "geometry_reexecution", "mofcheck": "mofchecker", "stability": "stability", "channels": "channels",
          "channels sensitivity": "channels_sensitivity", "packing": "packing", "henry": "henry", "charges": "charges", "zifs": "zifs", "guests": "guests", "torsions": "torsions", "hydration": "hydration", "node": "node", "validate zif8": "validation_zif8",
-         "validate": "validation", "ml isotherms": "ml_isotherms", "ml dft": "ml_dft", "literature": "literature", "compete": "competition", "dft": "dft", "benchmark": "benchmark", "report": "report"}
+         "validate": "validation", "filled": "filled_pores", "ml isotherms": "ml_isotherms", "ml dft": "ml_dft", "literature": "literature", "compete": "competition", "dft": "dft", "benchmark": "benchmark", "report": "report"}
 OUT = prov.ROOT / "results/reexecution.json"
 
 

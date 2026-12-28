@@ -231,7 +231,38 @@ Before a model may predict anything, it has to reproduce two measured HMF isothe
 
 {md(['Energy model', 'Framework', 'Modelled, L/kg', 'Measured, L/kg', 'HMF binds', 'Allowed factor', 'Passes'], rows)}
 
+{filled_words(D)}
+
 {uma_words(D)}"""
+
+
+def filled_words(D) -> str:
+    """The test with filled pores, in words for each way it can end."""
+    F, C = D["filled_pores"]["frameworks"], D["filled_pores"]["raspa_cross_check"]; f1 = lambda x: "`None`" if x is None else f"{x:.2g}"; rows = []; out = {n: "passes" if r["within_tolerance"] and r["converged"] else "fails" if r["converged"] else "no answer" for n, r in F.items()}
+    for n, r in F.items():
+        s = r["simulated_half_g_L"]; d = r["log10_simulated_over_measured"]
+        rows.append([n, f"{r['largest_measured_mg_g'] / 2:.0f}", f"{r['measured_half_g_L']:.1f}", f1(s["all"]), f"{f1(s['empty'])} / {f1(s['filled'])}", None if d is None else off(-d), None if r["tolerance_total_log10"] is None else factor(r["tolerance_total_log10"]), f"{r['largest_measured_mg_g']:.0f} / {r['largest_simulated_mg_g']:.0f}" if r["converged"] else None, {"passes": "yes", "fails": "**no**", "no answer": "**no answer**"}[out[n]]])
+    good, bad, none = ([n for n in F if out[n] == w] for w in ("passes", "fails", "no answer")); V = D["filled_pores"]["validated"]; so(V == (len(good) == len(F)), "the filled-pore test is passed only if both frameworks pass")
+    end = "Both frameworks pass. With filled pores the classical model gives the right concentration range for HMF alone in water. This does not undo the failed slope test, and it says nothing yet about mixtures or about other frameworks." if V else " ".join(([f"{names(good)} {'passes' if len(good) == 1 else 'pass'}."] if good else []) + [f"{n} fails: HMF is held {off(-F[n]['log10_simulated_over_measured'])} even with the pore filled." for n in bad] + ([f"For {names(none)} the runs from an empty and from a filled pore did not meet within a factor of two, so they give no answer, which counts as a failure."] if none else []) + ["The model is not validated, so simulated mixtures stay `None`."])
+    return f"""### The same test with the pores filled
+
+The slope describes an empty pore. The measured points belong to pores that already hold HMF, about one molecule per cage in ZIF-8 at the lowest concentration measured. So a second test was written down after the slope test had failed and before it was run: at which concentration does the framework hold half of the largest uptake measured? The same force field, charges and hydration energies were used in a grand canonical simulation that counts molecules in and out of the pore ({link('10.1063/1.1572463')}), once from an empty pore and once from a full one. The limit is the combined error of the hydration energy, the reading of the plot and the gap between the two starts.
+
+{md(['Framework', 'Half uptake, mg/g', 'Measured at, g/L', 'Simulated at, g/L', 'From empty / full pore', 'HMF binds', 'Allowed factor', 'Largest uptake measured / simulated, mg/g', 'Passes'], rows)}
+
+{end} The simulation code was checked against RASPA2 with formic acid in ZIF-8: {so(all(abs(c['relative_difference']) < 0.05 and c['sigma_apart'] < 2 for c in C), ' and '.join(f"{c['kernel_molecules_per_cell']:.2f} against {c['raspa_mean']:.2f}" for c in C) + ' molecules per cell')} at 700 K, where both programs settle. The first run of this test, on 29 December, gave no answer, because its walks got stuck on completed cages. The sampling was improved and the limits were left alone."""
+
+
+def dft_words(d) -> str:
+    """What the verdict on UMA owes to two parts of the DFT energies themselves."""
+    share = [100 * r["dft_dispersion_part_kJ_mol"] / r["dft_kJ_mol"] for r in d["rows"]]; bs = [-r["dft_basis_set_error_kJ_mol"] for r in d["rows"]]; raw = lambda k: math.sqrt(sum((r[k] - r["dft_kJ_mol"] - r["dft_basis_set_error_kJ_mol"]) ** 2 for r in d["rows"]) / len(d["rows"])); w, lim = raw("uma_kJ_mol"), d["limit_kJ_mol"]
+    return f"**How firm is that?** {so(min(share) > 30 and min(bs) > 0, f'Dispersion makes up {min(share):.0f} to {max(share):.0f}% of the attraction, so the DFT values lean on the empirical D3(BJ) term. The correction for basis-set overlap takes off {min(bs):.0f} to {max(bs):.0f} kJ/mol.')} {so(w > lim, f'Without that correction UMA would differ by {w:.1f} kJ/mol and miss the limit, so the verdict depends on it. The correction was planned before the runs and is the usual one for energies of this kind.') if d['agrees']['links_cut'] else ''}"
+
+
+def filled_outcome(D) -> tuple:
+    """The same test in one line of the table of stages."""
+    F = D["filled_pores"]["frameworks"]; each = lambda n, r: f"{n}: half uptake at {r['simulated_half_g_L']['all']:.2g} g/L, measured at {r['measured_half_g_L']:.2g}; a factor of {factor(r['tolerance_total_log10'])} was allowed." if r["converged"] else f"{n}: no answer, the two starts did not meet."
+    return ("held" if D["filled_pores"]["validated"] else "failed" if any(r["converged"] and not r["within_tolerance"] for r in F.values()) else "no answer", "Grand canonical simulation of both frameworks from an empty and from a full pore, against the concentration at half of the largest measured uptake", " ".join(each(n, r) for n, r in F.items()))
 
 
 def uma_words(D) -> str:
@@ -252,6 +283,8 @@ UMA is Meta's machine-learned energy model. The supplied weights (`{prov.cfg('um
 {md(['Framework and guest', 'DFT', 'UMA', 'Classical', 'UMA, usual recipe'], rows)}
 
 {'' if e['uma_kJ_mol'] is None else f"The root-mean-square difference from DFT is {e['uma_kJ_mol']:.1f} kJ/mol for UMA, {e['classical_kJ_mol']:.1f} for the classical model and {e['uma_separate_runs_kJ_mol']:.1f} for UMA by the usual recipe. The limit was {lim} kJ/mol, which is a factor of ten in uptake. These are energies at one geometry each. They are not binding energies, which need three relaxed structures, and they hold no water."}
+
+{'' if e['uma_kJ_mol'] is None else dft_words(d)}
 
 {so(w["published_kJ_mol"] > 50 and w["softer_kJ_mol"] < 0 and w["hydrogen_bond"]["H_to_O_A"] < 2.2, f"**The classical model fails on one hydrogen bond.** In UiO-66, water's oxygen sits {w['hydrogen_bond']['H_to_O_A']:.2f} Å from the hydrogen of a hydroxyl group, a normal distance for such a bond. The classical model gives {w['published_kJ_mol']:+.0f} kJ/mol there, because its published parameter table treats every hydrogen alike and so keeps water away from hydroxyl groups. With DREIDING's own type for hydrogen on oxygen and nitrogen it gives {w['softer_kJ_mol']:+.0f}")}{'.' if g['softer'] is None else f", and the root-mean-square difference over all six geometries goes from {g['published']:.1f} to {g['softer']:.1f} kJ/mol."} This was worked out after the comparison, so it explains the result and does not replace it. {so(all(r["softer_kJ_mol"] == r["published_kJ_mol"] for r in H["rows"] if r["name"].startswith("ZIF-8")), "It does not explain the failed uptake test: ZIF-8 has no such groups, and the model fails there too.")} The computed attraction to water has the same fault, so the ranking counts the softer hydrogen as an error.
 
@@ -373,6 +406,7 @@ def verification(D) -> list:
          "s6a_rigid_guest": ("failed", "Energy barriers for turning HMF's single bonds", so(not m["ring to hydroxymethyl"]["rigid"], f"The aldehyde is stiff ({m['ring to aldehyde']['barrier_dft_kJ_mol']:.0f} kJ/mol). The hydroxymethyl group ({m['ring to hydroxymethyl']['barrier_dft_kJ_mol']:.0f}) and its hydroxyl ({m['hydroxymethyl to hydroxyl']['barrier_dft_kJ_mol']:.0f}) turn freely.")),
          "s6_force_field": ("failed", "Modelled against measured isotherm slope, NU-1000", so(not n["within_tolerance"], f"HMF binds {off(n['log10_model_over_experiment'])}; a factor of {factor(n['tolerance_total_log10'])} was allowed.")),
          "s6b_second_isotherm": ("failed", "The same on ZIF-8", so(not z["within_tolerance"], f"HMF binds {off(z['log10_model_over_experiment'])}; a factor of {factor(z['tolerance_total_log10'])} was allowed.")),
+         "s6e_filled_pores": filled_outcome(D),
          "s6c_ml_isotherms": ("failed", "UMA on the same two isotherms", so(not D["ml_isotherms"]["validated"], f"HMF binds {off(u['NU-1000']['log10_model_over_experiment'])} in NU-1000 and {off(u['ZIF-8']['log10_model_over_experiment'])} in ZIF-8.") + so(all(k["with_separate_runs_as_zero"]["within_tolerance"] for k in u.values()), " By the usual recipe it falls inside both limits, but only through a false zero.")),
          "s6d_ml_against_dft": ({True: "held", False: "failed", None: "not finished"}[d["agrees"]["links_cut"]], "UMA against counterpoise-corrected CP2K energies at six geometries, and for a molecule out of reach", ("" if e["uma_kJ_mol"] is None else f"Root-mean-square difference {e['uma_kJ_mol']:.1f} kJ/mol (classical model {e['classical_kJ_mol']:.1f}); the limit is {d['limit_kJ_mol']}. ") + f"By the usual recipe {'the difference is ' + format(e['uma_separate_runs_kJ_mol'], '.1f') + ' kJ/mol and ' if e['uma_kJ_mol'] is not None else ''}a molecule out of reach is given up to {far:.0f} kJ/mol, which fails."),
          "s7_competition": ("not tested", "Needs a validated model", "No mixture was simulated. RASPA accepts the input files."),

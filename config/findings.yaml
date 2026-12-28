@@ -116,6 +116,18 @@ corrections:
     was: 0.05 A, quoted from memory
     now: Computed from HMF's own vibrations
     effect: None. The ring is flat to 0.002 A.
+  - what: An isotherm figure in the ZIF paper
+    was: "Overlooked. The paper was read as giving only Langmuir constants, so the ZIFs' uptakes at the feed rested on those."
+    now: "Fig. 3a of 10.1016/j.ces.2014.07.017 plots all three isotherms. Its points were read from the figure's image, and they reproduce the printed largest uptakes to within 4 mg/g."
+    effect: "ZIF-93 at the feed's concentration goes from 73 to between 73 and 98 mg/g. ZIF-8 and ZIF-90 keep their values. No gate and no tier rests on it. The figure also shows that ZIF-8 already holds about one HMF per cage at the lowest concentration measured, which matters for the next entry."
+  - what: What the slope test compares
+    was: "Described as a test of the classical model and of UMA against two measured isotherms"
+    now: "Both models are asked for the affinity of an empty pore, while the measured points belong to pores that are partly full already: ZIF-8's lowest one is 91 mg/g at 1.2 g/L. From there to 2.5 g/L the uptake triples, so the first molecules help the next ones in, and an empty pore says little about a filled one."
+    effect: "The tests and their verdicts stand, as written down before they were run. A further test with filled pores was written down before its own run (stage s6e_filled_pores) and is reported beside them."
+  - what: Small anions in the original charge balance
+    was: "Thiocyanate, dicyanamide and similar anions counted as neutral, and sulfur on a carbon taken as neutral or charged from its bonds alone"
+    now: "The screen command for all datasets counts these anions as charged, and leaves the charge undetermined where sulfur's cannot be read from the bonds."
+    effect: "Two entries rejected here have formulas that balance: 2016[Co][sql]2[ASR]2 and 2014[Co][nan]2[ASR]2. The original screen was left as it was, and every entry that the two judge differently is listed with its reason in results/screen/all/validation/core2024_differences.csv."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

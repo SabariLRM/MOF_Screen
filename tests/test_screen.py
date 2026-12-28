@@ -8,7 +8,7 @@ import pytest
 from ase import Atoms
 from hmfscreen import db, prov, rank, raspa
 from hmfscreen.framework import read_p1
-from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, judge, main, order, outputs, pores, props, protect, settings, store, warn
+from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, judge, main, order, outputs, papers, pores, props, protect, settings, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -359,3 +359,24 @@ def test_chemistry_is_told_from_adsorption():
     b = lambda s, x: dict(symbols=["Zr", "O", *s], n_host=2, xyz=[[0, 0, 0], [2.1, 0, 0], *x], cell=[30, 30, 30, 90, 90, 90])
     assert heavy.touching(b(["O", "C"], [[0, 2.3, 0], [0, 3.5, 0.4]])).startswith("O bound to Zr, 2.30 A") and "proton shared" in heavy.touching(b(["H", "O"], [[3.4, 0, 0], [4.5, 0, 0]])) and heavy.touching(b(["H", "O"], [[3.9, 0, 0], [4.9, 0, 0]])) is None
     assert heavy.touching(dict(not_assessed="x")) is None and "bound to Zr" in heavy.touching(b(["O"], [[0, 27.8, 0]]))          # through the cell's edge
+
+
+@pytest.mark.parametrize("text, found, absent", [
+    ("The framework is stable in water and in aqueous solutions with pH values ranging from 2 to 12.", ["stable in water", "pH 2 to 12"], ["unstable", "acid"]),
+    ("It decomposes within an hour in water.", ["unstable in water"], ["stable in boiling"]),
+    ("Methyl groups shield the clusters from degradation by water, even in boiling water.", ["stable in boiling water"], ["unstable"]),
+    ("Highly stable in water, HCl aqueous solution (pH = 1), and NaOH aqueous solution (pH = 10).", ["stable in water", "acid mentioned", "pH 1", "pH 10"], ["pH 1 to"]),
+    ("Both demonstrate excellent tolerance toward water, acid and base.", ["stable in water", "acid mentioned"], ["unstable"]),
+    ("It takes up 20 wt% of CO2 at 273 K.", [], ["stable", "pH"])])
+def test_what_an_abstract_mentions(text, found, absent):
+    h = papers.hints(text) or ""; assert all(f in h.split("; ") for f in found) and not any(a in x and x not in found for x in h.split("; ") for a in absent), h
+
+
+def test_abstracts_come_from_the_cache_and_a_silent_service_stops_nothing(tmp_path, monkeypatch):
+    """Only DOIs are sent, a service that fails leaves the pointer empty, and nothing here can become evidence."""
+    monkeypatch.setattr(papers, "CACHE", tmp_path / "a.json"); monkeypatch.setattr(papers.abstracts, "OUT", tmp_path / "none.json"); sent = []
+    def post(tool, **kw): sent.append(kw); raise OSError("no network")
+    monkeypatch.setattr(papers.abstracts, "post", post); assert papers.fetch(["10.1/A"]) == {} and [k["term"] for k in sent] == ['"10.1/a"[AID]']
+    prov.write_json(tmp_path / "a.json", {"10.1/a": dict(title="A framework", abstract="It is stable in water.", source="PubMed"), "10.1/b": dict(abstract=None, source=None, asked_openalex=True)}); sent.clear(); papers.fetch(["10.1/A", "10.1/b"]); assert not sent
+    p = papers.pointers(["10.1/A", "10.1/b", None]); assert list(p) == ["10.1/A"] and "stable in water" in p["10.1/A"] and "not read" in p["10.1/A"]
+    import inspect; assert "papers" not in inspect.getsource(judge) and "pointers" not in inspect.getsource(evidence)

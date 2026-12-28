@@ -12,7 +12,7 @@ from .sources import resolve
 A, B = "A_as_received", "B_neutralised"
 OUT = prov.ROOT / "report"
 RECORDS = ("target", "sanity", "geometry", "geometry_reexecution", "mofchecker", "stability", "identity", "channels", "channels_sensitivity", "packing", "henry", "charges", "zifs", "guests", "hydration", "torsions", "node",
-           "validation", "validation_zif8", "ml_isotherms", "ml_dft", "literature", "sources", "competition", "dft", "benchmark")
+           "validation", "validation_zif8", "filled_pores", "ml_isotherms", "ml_dft", "literature", "sources", "competition", "dft", "benchmark")
 CONFIG = ("benchmark", "findings", "literature", "notes", "operating", "sources", "stages", "thresholds", "uma", "flexible")
 FILES = [*(f"results/{n}.json" for n in RECORDS), *(f"config/{n}.yaml" for n in CONFIG), *(f"src/hmfscreen/{m}.py" for m in ("report", "report_text", "rank", "gates", "tested", "identity", "sources", "stability", "literature", "all"))]
 GATE = {"database": "In the database", "s1_sanity": "Structure is complete and its charge balances", "s2_geometry": "HMF can enter the pores", "s1b_mofchecker": "No impossible bonds or overlapping atoms", "s3_stability": "No published breakdown at this pH"}

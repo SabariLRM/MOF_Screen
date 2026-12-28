@@ -6,9 +6,11 @@ grand canonical Monte Carlo of HMF's three rigid conformers in the rigid, dry fr
 concentration and the SMD hydration energies, as in stage 6, so desolvation is counted once and in the same place.
 
 Plain runs did not converge: one started empty stayed empty and one started filled stayed filled over a wide range of
-concentrations. So the runs walk up and down over all numbers of molecules, and the odds between neighbouring numbers are
-worked out from every attempted insertion and removal (transition-matrix Monte Carlo, 10.1063/1.1572463). The odds give the whole isotherm at once.
-Half of the walks start from an empty pore and half from a filled one. If the two halves disagree, the runs have not converged.
+concentrations. So the runs walk up and down over the number of molecules, and the odds between neighbouring numbers are worked
+out from every attempted insertion and removal (transition-matrix Monte Carlo, 10.1063/1.1572463). The odds give the whole isotherm at once.
+One walk over all numbers did not converge either (first run, 29 December: no answer). Each walk therefore covers four numbers, the size
+of a full cage of ZIF-8, and each insertion or removal weighs 30 placements at once. Every window is walked twice, from an empty pore filled up
+to it and from a full pore emptied down to it. If the two halves disagree, the runs have not converged.
 """
 from __future__ import annotations
 import ctypes, functools, hashlib, json, math, os, re, subprocess, sys, tempfile, time
@@ -26,7 +28,7 @@ i, d, pd, pi = ctypes.c_int, ctypes.c_double, ctypes.POINTER(ctypes.c_double), c
 
 
 class Sys(ctypes.Structure):
-    _fields_ = [(n, i) for n in ("nk", "ng", "nt")] + [(n, pd) for n in ("g", "q", "eps4", "sig2", "e4", "s2", "h", "hi")] + [("nb", pi), ("lo", pd), ("w", d), ("start", pi), ("a", pd), ("t", pi), ("rc", d), ("ke", d), ("m", pi), ("phi", pd), ("H", pd), ("HI", pd), ("ewald", pd), ("dsf", pd)]
+    _fields_ = [(n, i) for n in ("nk", "ng", "nt")] + [(n, pd) for n in ("g", "q", "eps4", "sig2", "e4", "s2", "h", "hi")] + [("nb", pi), ("lo", pd), ("w", d), ("start", pi), ("a", pd), ("t", pi), ("rc", d), ("ke", d), ("m", pi), ("phi", pd), ("H", pd), ("HI", pd), ("ewald", pd)]
 
 
 @functools.lru_cache(1)
@@ -36,7 +38,7 @@ def library() -> ctypes.CDLL:
     if not so.exists():
         so.parent.mkdir(exist_ok=True); tmp = so.with_suffix(f".{os.getpid()}"); subprocess.run(["cc", "-O3", "-ffast-math", "-fno-finite-math-only", "-shared", "-fPIC", str(SRC[0]), "-o", str(tmp), "-lm"], check=True); tmp.replace(so)
     L = ctypes.CDLL(str(so)); L.check.restype = None; L.check.argtypes = [ctypes.POINTER(Sys), d, d, i, D, D, I, D, D]; L.gcmc.restype = i
-    L.gcmc.argtypes = [ctypes.POINTER(Sys), d, d, d, D, i, i, i, i, I, I, D, D, D, D, i, D, D, d, d, d, d, ctypes.c_int64, ctypes.c_int64, ctypes.c_uint64, i, i, D, D, i, D, D, I, D, np.ctypeslib.ndpointer(np.int64, flags="C")]; return L
+    L.gcmc.argtypes = [ctypes.POINTER(Sys), d, d, d, D, i, i, i, i, I, I, D, D, D, D, i, D, D, d, d, d, d, ctypes.c_int64, ctypes.c_int64, ctypes.c_uint64, i, i, i, D, D, i, D, D, I, D, np.ctypeslib.ndpointer(np.int64, flags="C")]; return L
 
 
 class System:
@@ -51,13 +53,13 @@ class System:
         """Host-guest energy of each molecule and the guest-guest energy of all, in K."""
         u, g = np.empty(len(pos)), np.empty(1); f = lambda x: np.ascontiguousarray(x, float); library().check(self.c, self.host.alpha, DAMP, len(pos), f(pos), f(rot).reshape(-1), np.ascontiguousarray(kind, np.int32), u, g); return u, float(g[0])
 
-    def run(self, lnz, T, pools, sites, steps, every, seed, state=None, nmax=400, eta=None) -> tuple:
-        """The trace (molecules, host-guest and guest-guest energy in K), the final state, the acceptance counts and gcmc.c's `stat`."""
-        P, Q, U, L, total = pools; ok = np.array([len(u) for u in U], np.int32); off = np.r_[0, np.cumsum(ok)[:-1]].astype(np.int32); cat = lambda x: np.ascontiguousarray(np.concatenate(x), float).copy(); S = [np.ascontiguousarray(np.stack([s[k] for s in sites]), float) for k in (0, 1)]; ns = S[0].shape[1]
+    def run(self, lnz, T, pools, sites, steps, every, seed, state=None, nmax=400, eta=None, nmin=0, tries=1) -> tuple:
+        """The trace (molecules, host-guest and guest-guest energy in K), the final state, the acceptance counts and gcmc.c's `stat`. pools: from draw() or shared()."""
+        P, Q, U, L, ok, total = pack(pools); off = np.r_[0, np.cumsum(ok)[:-1]].astype(np.int32); S = [np.ascontiguousarray(np.stack([s[k] for s in sites]), float) for k in (0, 1)]; ns = S[0].shape[1]
         pos, rot, kind, trace, count, stat = np.zeros((nmax, 3)), np.zeros((nmax, 9)), np.zeros(nmax, np.int32), np.zeros((steps // every, 3)), np.zeros(10, np.int64), np.zeros((nmax + 1, 4)); n = 0; eta = np.zeros(nmax + 1) if eta is None else np.ascontiguousarray(eta, float)
         if state is not None: n = len(state[0]); pos[:n], rot[:n], kind[:n] = state
         unit = (1 - sampling.FLAT) / ns * self.host.V / ((2 * math.pi) ** 1.5 * sampling.SX ** 3) * 8 * math.pi ** 2 / ((2 * math.pi) ** 1.5 * sampling.SW ** 3)
-        n = library().gcmc(self.c, self.host.alpha, DAMP, T, np.ascontiguousarray(lnz, float), *map(int, self.cells), total, ok, off, cat(P), cat(Q), cat(U), cat(L), ns, S[0], S[1], sampling.SX, sampling.SW, sampling.FLAT, unit, steps, every, seed, 0, nmax, eta, stat, n, pos, rot, kind, trace, count)
+        n = library().gcmc(self.c, self.host.alpha, DAMP, T, np.ascontiguousarray(lnz, float), *map(int, self.cells), total, ok, off, P, Q, U, L, ns, S[0], S[1], sampling.SX, sampling.SW, sampling.FLAT, unit, steps, every, seed, tries, nmin, nmax, eta, stat, n, pos, rot, kind, trace, count)
         return trace, (pos[:n].copy(), rot[:n].copy(), kind[:n].copy()), count, stat
 
 
@@ -79,13 +81,24 @@ def fugacities(C, hyd, T, mw):
 def system(path, n): return System(sampling.host(path), [guests.model("HMF", k) for k in range(n)])
 
 
-_pools = {}
-def pools(path, n, sites, size, seed):
-    """Each worker keeps the lists of the framework it is on."""
-    if (path, seed) not in _pools:
-        for k in [k for k in _pools if k[0] != path]: del _pools[k]
-        _pools[path, seed] = draw(sampling.host(path), [guests.model("HMF", k) for k in range(n)], sites, size, seed)
-    return _pools[path, seed]
+def pack(pools) -> tuple:
+    """The lists of all conformers one after the other, as the C code reads them, how many each has and how many were drawn."""
+    if len(pools) == 6: return pools
+    P, Q, U, L, total = pools; cat = lambda x: np.ascontiguousarray(np.concatenate(x), float).copy(); return cat(P), cat(Q), cat(U), cat(L), np.array([len(u) for u in U], np.int32), total
+
+
+def part(job) -> tuple: path, sites, size, seed = job; return draw(sampling.host(path), [guests.model("HMF", k) for k in range(len(sites))], sites, size, seed)
+
+
+def shared(ex, path, sites, folder, name, seed) -> str:
+    """One long insertion list, drawn by all workers and kept in files that they read together."""
+    X = list(ex.map(part, [(path, sites, LIST, seed + 10 * k) for k in range(PARTS)])); F = Path(folder) / name; F.mkdir()
+    for c, i in zip("PQUL", range(4)): np.save(F / f"{c}.npy", np.concatenate([x[i][k] for k in range(len(sites)) for x in X]))
+    np.save(F / "ok.npy", np.array([sum(len(x[2][k]) for x in X) for k in range(len(sites))], np.int32)); (F / "total").write_text(str(sum(x[4] for x in X))); return str(F)
+
+
+@functools.lru_cache(2)
+def lists(folder) -> tuple: return *(np.load(f"{folder}/{c}.npy", mmap_mode="r") for c in "PQUL"), np.load(f"{folder}/ok.npy"), int(Path(folder, "total").read_text())
 
 
 def log_ratio(stat):
@@ -98,11 +111,21 @@ def bias(stat):
     r, up, down = log_ratio(stat); step = np.where(np.isfinite(r), r, np.where(np.isfinite(up[:-1]), up[:-1], np.where(np.isfinite(down[1:]), -down[1:], 0))); return -np.r_[0, np.cumsum(step)]
 
 
+def bring(S, pools, sites, z, T, state, n, seed) -> tuple:
+    """The same pore with n molecules: filled up at a very high concentration, or emptied at a very low one. If n cannot be reached, as many as there are after 40 rounds."""
+    for b in range(40):
+        have = 0 if state is None else len(state[0])
+        if have == n: break
+        _, state, *_ = S.run(z + math.copysign(14, n - have), T, pools, sites, 10_000, 10_000, seed + b, state, nmin=min(n, have), nmax=max(n, have), tries=TRIES)
+    return state
+
+
 def walk(job) -> dict:
-    """A walk over all numbers of molecules from 0 to `top`, from the given start. Each block takes a fresh insertion list. The blocks before `settle` only teach the bias."""
-    path, sites, f, T, state, top, blocks, settle, steps, size, seed = job; S = system(path, len(f)); z = lnz(f, S.V, T); stat, trace, acc = np.zeros((blocks, top + 1, 4)), [], 0
-    for b in range(blocks): t, state, a, stat[b] = S.run(z, T, pools(path, len(f), sites, size, 1000 + 37 * (seed % 1000) + b), sites, steps, steps // 50, seed + b, state, nmax=top, eta=bias(stat[:b].sum(0))); trace.append(t[:, 0]); acc = acc + a
-    return dict(log_ratio=log_ratio(stat[settle:].sum(0))[0], stat=stat, trace=np.concatenate(trace), accepted=(acc[1::2] / acc[::2]).tolist(), mass=S.mass)
+    """A walk over the numbers of molecules from lo to hi, which starts from an empty pore filled up to lo or from a full one emptied down to hi. The first `settle` blocks only teach the bias."""
+    path, sites, folder, f, T, state, (lo, hi), blocks, settle, steps, seed = job; S, P = system(path, len(f)), lists(folder); z = lnz(f, S.V, T); state = bring(S, P, sites, z, T, state, lo if state is None else hi, seed + 500); stat, trace, acc = np.zeros((blocks, hi + 1, 4)), [], 0
+    if not lo <= (0 if state is None else len(state[0])) <= hi: raise RuntimeError(f"{path}: {lo} to {hi} molecules could not be reached")
+    for b in range(blocks): t, state, a, stat[b] = S.run(z, T, P, sites, steps, steps // 50, seed + b, state, nmin=lo, nmax=hi, eta=bias(stat[:b].sum(0)), tries=TRIES); trace.append(t[:, 0]); acc = acc + a
+    return dict(window=(lo, hi), stat=stat[settle:], trace=np.concatenate(trace), accepted=(acc[1::2] / acc[::2]).tolist(), mass=S.mass)
 
 
 def loading(log_ratio, f_rel):
@@ -117,7 +140,8 @@ def guests_mw(): return prov.load("results/guests.json")["HMF"]["mw"]
 # ---- the stage
 FRAMEWORKS = {"ZIF-8": dict(structure=lambda: db.cif(validate.ZIF8), T_K=298.0, top=32), "NU-1000": dict(structure=validate.STRUCTURES["as_measured"], T_K=297.0, top=36)}
 # top: the largest number of molecules in the supercell. ZIF-8 took no more than 32 (4 in each cage) even at 10^6 g/L; for NU-1000 it is three times the uptake that is compared
-WALKS, BLOCKS, SETTLE, STEPS, LIST = 4, 60, 20, 100_000, 25_000          # walks from each start, blocks in each, blocks that only teach the bias, moves in a block, placements drawn for each conformer and block
+WIDTH, BLOCKS, SETTLE, STEPS = 4, 60, 10, 50_000                         # numbers of molecules that one walk covers, blocks in each walk, blocks that only teach the bias, moves in a block
+LIST, PARTS, TRIES = 25_000, 32, 30                                      # placements that a worker draws at once for each conformer, how many such parts make a list, and how many placements an insertion, removal or reinsertion looks at
 LOW, HIGH, APART = 0.01, 100.0, 2.0                                      # g/L and factor: the limits in config/stages.yaml#s6e_filled_pores
 CODE = [*(f"src/hmfscreen/{m}" for m in ("gcmc.py", "gcmc.c", "widom.py", "widom.c", "sampling.py", "sampling.c", "validate.py")), "results/guests.json", "results/hydration.json", "results/node.json", "data/digitised.json", "config/stages.yaml#s6e_filled_pores", "config/thresholds.yaml#smd_error"]
 
@@ -143,29 +167,31 @@ def reaches(log_ratio, at, target, lo=1e-6, hi=1e6):
 
 def fill(job):
     """A pore as full as it gets, up to `top` molecules, from a run at a very high concentration."""
-    path, sites, f, T, top, seed = job; S = system(path, len(f)); state = None
-    for b in range(12):
-        t, state, *_ = S.run(lnz(f, S.V, T), T, pools(path, len(f), sites, LIST, seed + b), sites, STEPS, STEPS, seed + b, state, nmax=top)
-        if len(state[0]) == top: break
-    return state
+    path, sites, folder, f, T, top, seed = job; S = system(path, len(f)); return bring(S, lists(folder), sites, lnz(f, S.V, T), T, None, top, seed)
 
 
-def ladder(walks) -> np.ndarray:
-    """The odds from several walks together. Numbers above the highest one reached count as impossible."""
-    r = log_ratio(sum(w["stat"][SETTLE:].sum(0) for w in walks))[0]; k = np.flatnonzero(np.isnan(r)); return r[:k[0]] if len(k) else r
+def ladder(walks, part=slice(None)) -> np.ndarray:
+    """The odds of N+1 against N from several walks together, whichever numbers each of them covers. Numbers above the highest one reached count as impossible. part: which of the counted blocks to use."""
+    out = np.zeros((max(w["stat"].shape[1] for w in walks), 4))
+    for w in walks: s = w["stat"][part].sum(0); out[:len(s)] += s
+    r = log_ratio(out)[0]; k = np.flatnonzero(np.isnan(r)); return r[:k[0]] if len(k) else r
 
 
 def isotherm(ex, name, hyd) -> dict:
     """Walks for one framework, and the concentration at which they reach half of the largest measured uptake."""
-    F = FRAMEWORKS[name]; path, T, top = F["structure"](), F["T_K"], F["top"]; P = measured(name); h, c0, err = half(P); mw = guests_mw(); f = fugacities(c0, hyd, T, mw); n = len(hyd); t = time.time()
-    sites = [sampling.find_sites(ex, path, guests.model("HMF", k), T, 77 + 1000 * k) for k in range(n)]; full = list(ex.map(fill, [(path, sites, fugacities(1e6, hyd, T, mw), T, top, 500 + 50 * k) for k in range(WALKS)])); print(f"{name}: sites and filled pores ({', '.join(str(len(s[0])) for s in full)} molecules) after {time.time() - t:.0f} s", file=sys.stderr, flush=True)
-    W = list(ex.map(walk, [(path, sites, f, T, s, top, BLOCKS, SETTLE, STEPS, LIST, 10_000 * (k + 1)) for k, s in enumerate([None] * WALKS + full)])); one = mw / W[0]["mass"] * 1000; print(f"{name}: walks done after {time.time() - t:.0f} s", file=sys.stderr, flush=True)
-    A = dict(empty=ladder(W[:WALKS]), filled=ladder(W[WALKS:]), all=ladder(W)); C = {k: reaches(a, c0, h / one) for k, a in A.items()}; each = [reaches(ladder([w]), c0, h / one) for w in W]; ok = None not in C.values(); gap = abs(math.log10(C["empty"] / C["filled"])) if ok else None
+    F = FRAMEWORKS[name]; path, T = F["structure"](), F["T_K"]; P = measured(name); h, c0, err = half(P); mw = guests_mw(); f = fugacities(c0, hyd, T, mw); n = len(hyd); t = time.time()
+    sites = [sampling.find_sites(ex, path, guests.model("HMF", k), T, 77 + 1000 * k) for k in range(n)]; say = lambda x: print(f"{name}: {x} after {time.time() - t:.0f} s", file=sys.stderr, flush=True)
+    with tempfile.TemporaryDirectory(prefix="gcmc_") as folder:
+        own = [shared(ex, path, sites, folder, s, 1000 * (k + 1)) for k, s in enumerate(("empty", "filled"))]          # each half has its own list, so that the lists' errors show in the gap between the halves
+        full = list(ex.map(fill, [(path, sites, own[1], f, T, F["top"], 500 + 100 * k) for k in range(4)])); top = min(len(s[0]) for s in full); full = [s for s in full if len(s[0]) == top]; say(f"sites, lists and pores filled with {top} molecules")
+        J = [(path, sites, own[m], f, T, s, (a, min(a + WIDTH, top)), BLOCKS, SETTLE, STEPS, 10_000 * (1 + 2 * k + m)) for k, a in enumerate(range(0, top, WIDTH)) for m, s in enumerate((None, full[k % len(full)]))]
+        first = sorted(range(len(J)), key=lambda k: -J[k][6][1]); W = dict(zip(first, ex.map(walk, [J[k] for k in first]))); W = [W[k] for k in range(len(J))]; one = mw / W[0]["mass"] * 1000; say("walks done")          # the fullest pores first: they take longest
+    A = dict(empty=ladder(W[0::2]), filled=ladder(W[1::2]), all=ladder(W)); C = {k: reaches(a, c0, h / one) for k, a in A.items()}; m = len(W[0]["stat"]); each = [reaches(ladder(W, slice(k * m // 5, (k + 1) * m // 5)), c0, h / one) for k in range(5)]; ok = None not in C.values(); gap = abs(math.log10(C["empty"] / C["filled"])) if ok else None
     tol = dict(smd=prov.threshold("smd_error")["value_kcal_mol"] * validate.KCAL / (SI.R * T * math.log(10)), reading=math.log10(1 + err / c0), starts=gap); d = math.log10(C["all"] / c0) if ok else None; inside = ok and LOW <= C["all"] <= HIGH
     e = [math.log10(x) for x in each if x]; K = math.exp(A["all"][0]) / (f.sum() * W[0]["mass"] / 1000)
-    return dict(structure=path, T_K=T, supercell=system(path, n).cells.tolist() if hasattr(system(path, n).cells, "tolist") else list(system(path, n).cells), one_molecule_mg_g=one, largest_measured_mg_g=2 * h, measured_half_g_L=c0, reading_error_g_L=err, simulated_half_g_L=C, simulated_half_each_walk_g_L=each, walks_standard_error_log10=float(np.std(e, ddof=1) / math.sqrt(len(e))) if len(e) > 1 else None,
-                converged=bool(ok and gap <= math.log10(APART)), log10_simulated_over_measured=d, tolerance_log10=tol, tolerance_total_log10=sum(tol.values()) if ok else None, within_tolerance=bool(inside and abs(d) <= sum(tol.values())), most_molecules_reached=len(A["all"]), largest_simulated_mg_g=loading(A["all"], 1e6 / c0) * one,
-                points=[dict(p, simulated_mg_g=loading(A["all"], p["c"] / c0) * one, from_empty=loading(A["empty"], p["c"] / c0) * one, from_filled=loading(A["filled"], p["c"] / c0) * one) for p in P], henry_mol_kg_Pa=K, ln_odds={k: a.tolist() for k, a in A.items()}, odds_at_g_L=c0, accepted=np.mean([w["accepted"] for w in W], 0).tolist(), seconds=time.time() - t)
+    return dict(structure=path, T_K=T, supercell=system(path, n).cells.tolist() if hasattr(system(path, n).cells, "tolist") else list(system(path, n).cells), one_molecule_mg_g=one, largest_measured_mg_g=2 * h, measured_half_g_L=c0, reading_error_g_L=err, simulated_half_g_L=C, simulated_half_each_fifth_g_L=each, fifths_standard_error_log10=float(np.std(e, ddof=1) / math.sqrt(len(e))) if len(e) > 1 else None,
+                converged=bool(ok and gap <= math.log10(APART)), log10_simulated_over_measured=d, tolerance_log10=tol, tolerance_total_log10=sum(tol.values()) if ok else None, within_tolerance=bool(inside and abs(d) <= sum(tol.values())), most_molecules=top, molecules_reached=len(A["all"]), largest_simulated_mg_g=loading(A["all"], 1e6 / c0) * one,
+                points=[dict(p, simulated_mg_g=loading(A["all"], p["c"] / c0) * one, from_empty=loading(A["empty"], p["c"] / c0) * one, from_filled=loading(A["filled"], p["c"] / c0) * one) for p in P], henry_mol_kg_Pa=K, ln_odds={k: a.tolist() for k, a in A.items()}, odds_at_g_L=c0, accepted={f"{w['window'][0]} to {w['window'][1]}, from {s}": w["accepted"] for w, s in zip(W, ("empty", "filled") * len(W))}, seconds=time.time() - t)
 
 
 CHECK = dict(guest="formic_acid", T_K=700.0, pressures_Pa=(2e6, 2e7), full_Pa=1e8, blocks=18, cycles=2000, raspa_cutoff_A=11.9)
@@ -177,7 +203,7 @@ def ours(job) -> tuple:
     """An ordinary grand canonical run of one guest in ZIF-8, started empty or overfull: molecules per unit cell and the spread of its blocks."""
     path, sites, f, T, blocks, full, seed = job; h = sampling.host(path); M = [guests.model(CHECK["guest"])]; S = System(h, M); n, state = [], None
     if full: _, state, *_ = S.run(lnz([CHECK["full_Pa"]], S.V, 298.0), 298.0, draw(h, M, sites, 50_000, seed), sites, 100_000, 50, seed, None)
-    for b in range(blocks): t, state, *_ = S.run(lnz([f], S.V, T), T, draw(h, M, sites, 50_000, seed + 77 * b), sites, 100_000, 50, seed + b, state); n.append(t[:, 0].mean())
+    for b in range(blocks): t, state, *_ = S.run(lnz([f], S.V, T), T, draw(h, M, sites, 50_000, seed + 77 * b), sites, 50_000, 50, seed + b, state, tries=TRIES); n.append(t[:, 0].mean())
     n = np.array(n[blocks // 3:]) / np.prod(S.cells); return float(n.mean()), float(n.std(ddof=1) / math.sqrt(len(n)))
 
 

@@ -59,7 +59,8 @@ s6e_filled_pores:
     runs that start from an empty and from a filled pore. Or it is not reached between 0.01 and 100 g/L. Or the two starts differ by
     more than a factor of two, which means the runs have not converged.
   added: 2026-12-28 at 22:15, after the slope test (stages 6 and 6b) had failed and before any run at these concentrations. It was added because
-    the slope test compares an empty pore with points measured on pores that already held about one HMF per cage or more. The slope test stands as it was.
+    the slope test compares an empty pore with points measured on pores that already held about one HMF per cage or more. The slope test stands as it was. The first run, on 2026-12-29 at 03:00,
+    gave no answer, because single walks did not cover all numbers of molecules. The sampling was improved after it; the limits above were not touched.
 s6c_ml_isotherms:
   claim: The machine-learned potential UMA (uma-s-1p2p1, its MOF task "odac") can take the classical model's place, because it reproduces both measured HMF isotherms.
   falsified_if: The aqueous slope worked out from UMA's energies lies outside stage 6's tolerance for NU-1000 or for ZIF-8, or either average is not converged. The tolerance, the hydration energies and the rule that both isotherms must be met are the classical model's, unchanged.

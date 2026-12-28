@@ -47,9 +47,10 @@ def test_energy_between_guests_is_that_of_a_full_ewald_sum():
     assert abs(g - e) / n * widom.C.R / 1000 < 0.5                      # kJ/mol per molecule
 
 
-def test_at_most_one_molecule_gives_henrys_law():
+@pytest.mark.parametrize("tries", [1, 40])
+def test_at_most_one_molecule_gives_henrys_law(tries):
     h, S = zif8(); sites, pools = start(); P, Q, U, L, total = pools; K = [float(np.exp(-l - u / T).sum() / total) for u, l in zip(U, L)]; z = np.log([1 / (3 * k) for k in K])   # each conformer a third of x = 1
-    trace, *_ = S.run(z, T, pools, sites, 400_000, 20, 2, nmax=1); n = trace[:, 0].reshape(20, -1).mean(1); m, e = sampling.block_mean(n[2:]); assert e < 0.03 and abs(m - 0.5) < 4 * e + 0.01
+    trace, *_ = S.run(z, T, pools, sites, 400_000 if tries == 1 else 150_000, 20, 2, nmax=1, tries=tries); n = trace[:, 0].reshape(20, -1).mean(1); m, e = sampling.block_mean(n[2:]); assert e < 0.03 and abs(m - 0.5) < 4 * e + 0.01
 
 
 def test_fugacity_carries_the_hydration_energy_once():
@@ -57,11 +58,12 @@ def test_fugacity_carries_the_hydration_energy_once():
     K = np.array([1.0, 2.0, 3.0]); slope = validate.combine(K, [g["gas_Eh"] for g in hyd], [g["dG_hyd_kcal"] for g in hyd], T); assert (K * a).sum() * mw == pytest.approx(slope)
 
 
-def test_odds_between_neighbouring_numbers_are_exact_for_guests_that_ignore_each_other():
-    """Without forces the odds of N+1 against N are x/(N+1), whatever the bias and wherever the walk starts."""
+@pytest.mark.parametrize("tries", [1, 40])
+def test_odds_between_neighbouring_numbers_are_exact_for_guests_that_ignore_each_other(tries):
+    """Without forces the odds of N+1 against N are x/(N+1), whatever the bias, wherever the walk starts and however many places a move looks at."""
     h = sampling.host(db.cif(validate.ZIF8)); m = dict(symbols=["He"], charges=[0.0], lj=[(0.0, 3.0)], xyz=[[0, 0, 0]]); S = gcmc.System(h, [m]); P = gcmc.draw(h, [m], [(np.zeros((1, 3)), np.eye(3)[None])], 100_000, 3); x = 3.0 / float(np.exp(-P[3][0]).sum() / P[4])
     stat, state = np.zeros((9, 4)), None
-    for b in range(4): _, state, _, s = S.run([math.log(x)], T, P, [(np.zeros((1, 3)), np.eye(3)[None])], 60_000, 60_000, 5 + b, state, nmax=8, eta=gcmc.bias(stat)); stat += s
+    for b in range(4): _, state, _, s = S.run([math.log(x)], T, P, [(np.zeros((1, 3)), np.eye(3)[None])], 60_000, 60_000, 5 + b, state, nmax=8, eta=gcmc.bias(stat), tries=tries); stat += s
     r = gcmc.log_ratio(stat)[0]; assert np.allclose(r, np.log(3.0 / np.arange(1, 9)), atol=0.06) and gcmc.loading(np.log(3.0 / np.arange(1, 40)), 1.0) == pytest.approx(3.0)
 
 
@@ -72,7 +74,7 @@ def test_half_uptake_is_read_and_found():
 
 
 def test_numbers_never_reached_count_as_impossible():
-    s = np.zeros((3, 6, 4)); s[:, :3] = 1.0; s[:, 1, 2] = 0.5; w = dict(stat=np.concatenate([np.zeros((gcmc.SETTLE, 6, 4)), s])); r = gcmc.ladder([w]); assert len(r) == 2 and r[0] == pytest.approx(math.log(2))
+    s = np.zeros((3, 6, 4)); s[:, :3] = 1.0; s[:, 1, 2] = 0.5; w = dict(stat=s); r = gcmc.ladder([w]); assert len(r) == 2 and r[0] == pytest.approx(math.log(2))
 
 
 def test_two_runs_that_disagree_have_a_wide_error():

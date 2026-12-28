@@ -13,3 +13,14 @@ results/.expensive.lock
 
 # Supplied datasets (5 GB, 250,000 files, some under CSD or non-commercial licences): listed with hashes in the screen manifest instead
 /dataset/
+
+# The screen command's store, and the tables with a line for every supplied file. The command writes them again, and they are too large for git
+/results/screen/*/store.sqlite*
+/results/screen/*/dataset_manifest.csv
+/results/screen/*/structures.csv
+/results/screen/*/failed.csv
+/results/screen/*/unknown_stability.csv
+/results/screen/*/not_assessed.csv
+/results/screen/*/datasets/
+/results/screen/*/structures/
+/results/screen/*/heavy/

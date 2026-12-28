@@ -120,12 +120,27 @@ def bring(S, pools, sites, z, T, state, n, seed) -> tuple:
     return state
 
 
+def trade(z, T, eta, X, U, first, rng) -> list:
+    """Offer each pair of neighbouring temperatures to swap states, with the probability that keeps the distribution at every temperature as it is. X: states, U: their energies in K. Returns which pairs did."""
+    w, done = lambda r, q: float(z[r][X[q][2]].sum()) - U[q] / T[r] + eta[r][len(X[q][0])], []
+    for r in range(first, len(T) - 1, 2):
+        if ok := math.log(rng.random()) < w(r, r + 1) + w(r + 1, r) - w(r, r) - w(r + 1, r + 1): X[r], X[r + 1], U[r], U[r + 1] = X[r + 1], X[r], U[r + 1], U[r]
+        done.append(ok)
+    return done
+
+
 def walk(job) -> dict:
-    """A walk over the numbers of molecules from lo to hi, which starts from an empty pore filled up to lo or from a full one emptied down to hi. The first `settle` blocks only teach the bias."""
-    path, sites, folder, f, T, state, (lo, hi), blocks, settle, steps, seed = job; S, P = system(path, len(f)), lists(folder); z = lnz(f, S.V, T); state = bring(S, P, sites, z, T, state, lo if state is None else hi, seed + 500); stat, trace, acc = np.zeros((blocks, hi + 1, 4)), [], 0
+    """A walk over the numbers of molecules from lo to hi, which starts from an empty pore filled up to lo or from a full one emptied down to hi. Hotter copies of the pore walk beside it and swap states with it
+    (parallel tempering), because at 25 C a tight arrangement of HMF stays for longer than a run lasts. Only the walk at T is counted, and its first `settle` blocks only teach the bias."""
+    path, sites, folder, f, T, state, (lo, hi), blocks, settle, steps, seed = job; S, P = system(path, len(f)), lists(folder); heat = T * (HOT / T) ** (np.arange(COPIES) / max(COPIES - 1, 1)); z = [lnz(f, S.V, t) for t in heat]; state = bring(S, P, sites, z[0], T, state, lo if state is None else hi, seed + 500)
     if not lo <= (0 if state is None else len(state[0])) <= hi: raise RuntimeError(f"{path}: {lo} to {hi} molecules could not be reached")
-    for b in range(blocks): t, state, a, stat[b] = S.run(z, T, P, sites, steps, steps // 50, seed + b, state, nmin=lo, nmax=hi, eta=bias(stat[:b].sum(0)), tries=TRIES); trace.append(t[:, 0]); acc = acc + a
-    return dict(window=(lo, hi), stat=stat[settle:], trace=np.concatenate(trace), accepted=(acc[1::2] / acc[::2]).tolist(), mass=S.mass)
+    stat, trace, acc, X, U, rng, swaps, n = np.zeros((COPIES, blocks, hi + 1, 4)), [], 0, [state] * COPIES, [0.0] * COPIES, np.random.default_rng(seed), [[] for _ in range(COPIES)], 0
+    for b in range(blocks):
+        eta = [bias(stat[r, :b].sum(0)) for r in range(COPIES)]
+        for k in range(TRADES):
+            for r in range(COPIES): n += 1; t, X[r], a, x = S.run(z[r], heat[r], P, sites, steps, steps, 1000 * seed + n, X[r], nmin=lo, nmax=hi, eta=eta[r], tries=TRIES); stat[r, b] += x; U[r] = t[-1, 1] + t[-1, 2]; acc = acc + a * (r == 0)
+            [swaps[2 * i + k % 2].append(x) for i, x in enumerate(trade(z, heat, eta, X, U, k % 2, rng))]; trace.append(len(X[0][0]))
+    return dict(window=(lo, hi), stat=stat[0, settle:], trace=np.array(trace).reshape(blocks, -1), accepted=(acc[1::2] / acc[::2]).tolist(), swapped=[float(np.mean(x)) for x in swaps if x], mass=S.mass)
 
 
 def loading(log_ratio, f_rel):
@@ -140,7 +155,8 @@ def guests_mw(): return prov.load("results/guests.json")["HMF"]["mw"]
 # ---- the stage
 FRAMEWORKS = {"ZIF-8": dict(structure=lambda: db.cif(validate.ZIF8), T_K=298.0, top=32), "NU-1000": dict(structure=validate.STRUCTURES["as_measured"], T_K=297.0, top=36)}
 # top: the largest number of molecules in the supercell. ZIF-8 took no more than 32 (4 in each cage) even at 10^6 g/L; for NU-1000 it is three times the uptake that is compared
-WIDTH, BLOCKS, SETTLE, STEPS = 4, 60, 10, 50_000                         # numbers of molecules that one walk covers, blocks in each walk, blocks that only teach the bias, moves in a block
+WIDTH, BLOCKS, SETTLE, TRADES, STEPS = 4, 40, 8, 20, 1000                 # numbers of molecules that one walk covers, blocks in each walk, blocks that only teach the bias, rounds of swaps in a block, moves of each copy between them
+HOT, COPIES = 700.0, 8                                                   # K, the hottest copy and how many there are, evenly spaced in log T. At 700 K even formic acid moves freely in ZIF-8 (CHECK below)
 LIST, PARTS, TRIES = 25_000, 32, 30                                      # placements that a worker draws at once for each conformer, how many such parts make a list, and how many placements an insertion, removal or reinsertion looks at
 LOW, HIGH, APART = 0.01, 100.0, 2.0                                      # g/L and factor: the limits in config/stages.yaml#s6e_filled_pores
 CODE = [*(f"src/hmfscreen/{m}" for m in ("gcmc.py", "gcmc.c", "widom.py", "widom.c", "sampling.py", "sampling.c", "validate.py")), "results/guests.json", "results/hydration.json", "results/node.json", "data/digitised.json", "config/stages.yaml#s6e_filled_pores", "config/thresholds.yaml#smd_error"]

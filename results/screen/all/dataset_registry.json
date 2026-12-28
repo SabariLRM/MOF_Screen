@@ -93,6 +93,7 @@
  "log": {
   "directories_searched": 50,
   "left_out": {
+   "results": 20,
    ".venv": 8,
    "opt": 227,
    "competition": 1
@@ -101,33 +102,12 @@
    "tested": 2390,
    "right": 2373
   },
-  "seconds": 64.9,
+  "seconds": 63.8,
   "since_last_run": {
-   "added": 260971,
+   "added": 0,
    "removed": 0,
    "changed": 0,
-   "added_first": [
-    "data/benchmark_cif/COD_4108377_ZIF-90.cif",
-    "data/benchmark_cif/COD_7230579_NU-1000.cif",
-    "data/benchmark_cif/NU-1000_as_measured.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]2[ASR]1.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]10.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]11.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]4.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]5.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]6.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]7.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]8.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][nan]3[ASR]9.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Co][sql]2[ASR]2.cif",
-    "data/coremof2024/SI/CR/ASR/0000[CrMn][qtz]3[ASR]1.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Cu][apo]3[ASR]1.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Cu][hex]3[ASR]1.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Cu][tbo]3[ASR]2.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Er][lcy]3[ASR]1.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Er][pcu]3[ASR]1.cif",
-    "data/coremof2024/SI/CR/ASR/0000[Eu][sql]2[ASR]1.cif"
-   ],
+   "added_first": [],
    "removed_first": [],
    "changed_first": []
   }

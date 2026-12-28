@@ -16,9 +16,9 @@ The order below is a **recommended experimental testing order**. It is not a pre
 | REVIEW | 3 |
 | COULD NOT ASSESS | 1 |
 | reached the stability check, stability unknown | 11 |
-| made (a paper or database entry reports the crystal) | 13 |
+| made (a paper or database entry reports the crystal) | 14 |
 | hypothetical | 1 |
-| not established whether made | 6 |
+| not established whether made | 5 |
 | passing frameworks in the ranking (several structures of one framework count once) | 10 |
 | passing frameworks without a rank, because a calculation is missing | 0 |
 
@@ -39,8 +39,8 @@ The overall status is the better of the two operating cases; where they differ, 
 | CoRE MOF 2024, public release | 7 | 7 | 0 | 4 | 1 | 1 | 1 | 4 | resolved |
 | hMOF, random sample of 20 (validation) | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | resolved |
 | CoRE MOF 2024, part derived from the CSD | 4 | 4 | 0 | 2 | 2 | 0 | 0 | 2 | resolved |
-| CSD MOF Collection | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | resolved |
-| CSD MOF Collection | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | resolved |
+| CSD MOF Collection, v601 | 1 | 1 | 0 | 1 | 0 | 0 | 0 | 1 | resolved |
+| CSD MOF Collection, v602 | 1 | 1 | 0 | 0 | 0 | 1 | 0 | 0 | resolved |
 | undocumented set laid out like CoRE MOF 2024 | 2 | 2 | 0 | 1 | 0 | 1 | 0 | 1 | unresolved |
 | LitMOF-DB (CCDC release) | 3 | 3 | 0 | 0 | 3 | 0 | 0 | 0 | resolved |
 
@@ -106,7 +106,7 @@ The first ten of the overall order in detail:
 ### 1. NU-1000
 
 - **Source:** benchmark_cif, `NU-1000_as_measured.cif`; 1 source file; identifier Sde1248e48e43794; formula C44H30O16Zr3.
-- **Made?** unknown. Nothing supplied with the file says whether it was made.
+- **Made?** made. The framework was made and its HMF uptake measured in 10.1039/c6cc05864g. The file itself: Nothing supplied with the file says whether it was made.
 - **Place:** rank 1 by measured HMF uptake; unweighted tier 1; rank 2 by the equal-weight score and 1 without hydrophobicity; pH 2.2 rank 1, pH 7 rank 1.
 - **Measured HMF uptake:** 181 to 244 mg/g at the feed's HMF concentration, [10.1039/c6cc05864g](https://doi.org/10.1039/c6cc05864g). From its own paper, at that paper's pH, temperature and dose; not measured in this feed and not directly comparable with other papers.
 - **Calculated:** opening 28.32 A, largest cavity 29.20 A, channels along a, b, c; geometric packing 743 mg/g; 5.36 mmol/g aromatic faces, 2.76 hydrogen-bond donors, 1.84 acceptors within reach; hydrophobicity 3.31 with PACMAN's and 5.47 with EQeq's charges.
@@ -286,7 +286,7 @@ Pore sizes: 100 entries drawn at random were run through Zeo++ at full accuracy 
 
 **hMOF.** hMOF, hypothetical MOFs assembled by computer (Wilmer 2012, DOI 10.1038/nchem.1192), served by MOFX-DB (Bobbitt 2023, DOI 10.1021/acs.jced.2c00583), version dc8a0295db, read on 2026-12-29; 690 pages of 200 entries listed on that day. Licence: none stated on the pages read; the site asks to be cited. 20 entries were drawn at random (seed 20261229) and fetched one by one; the database itself was not downloaded. 20 distinct structures, 20 hypothetical, 0 made.
 
-Verdicts: 5 REVIEW, 8 FAIL, 7 PASS. The database tabulates pore sizes of its own; they were used only for this comparison: median difference in limiting diameter 1.25 A, largest 4.19 A, over 20 entries. All tabulated values of this sample end in .25 or .75: they come in steps of 0.5 A, so agreement within about 0.25 A is as good as this check gets.
+Verdicts: 5 REVIEW, 8 FAIL, 7 PASS. The database tabulates pore sizes of its own; they were used only for this comparison. All tabulated values of this sample end in .25 or .75: they come in steps of 0.5 A, so agreement within half a step, 0.25 A, is as good as this check gets. **Largest cavities agree:** median difference 0.22 A, 13 of 20 within half a step. **Limiting diameters do not:** median 1.25 A, largest 4.19 A, 5 of 20 within half a step, and the table's value is mostly the larger one. The pages read do not say how the table was computed, so this difference stays **unexplained**. Zeo++ as used here reproduces CoRE MOF 2024's limiting diameters. `validation/second_database.csv` lists every entry.
 
 ## Heavy calculations
 

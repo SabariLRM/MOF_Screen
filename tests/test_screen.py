@@ -344,3 +344,11 @@ def test_a_framework_whose_uptake_was_measured_was_made(screen):
         s.names, s.tested = {core: ["X"]}, {"X": dict(doi="10.1/x", not_ranked_because=None)}; m = s.made(i); assert m[0] == "made" and (all(r["made"] != "made" for r in s.of[i]) <= ("10.1/x" in m[1]))
         s.tested = {"X": dict(doi="10.1/x", not_ranked_because=order.MODIFIED)}; assert s.made(i)[0] == next((r["made"] for w in ("made", "hypothetical") for r in s.of[i] if r["made"] == w), "unknown")
     finally: s.names, s.tested = names, tested
+
+
+def test_keys_are_the_same_in_every_process():
+    import subprocess, sys
+    code = "import sys, json; sys.path.insert(0, 'src'); from types import SimpleNamespace as N; from hmfscreen.screen import main, heavy, gate, baseline; k = main.keys(); print(json.dumps([k, {'_'.join(a): b for a, b in heavy.keys(N(key=k)).items()}, gate.state(N(key=k, files=[])), baseline.diameters_key()], sort_keys=True))"
+    a, b = (subprocess.run([sys.executable, "-c", code], cwd=prov.ROOT, capture_output=True, text=True) for _ in range(2)); assert a.returncode == 0, a.stderr[-500:]
+    assert a.stdout == b.stdout
+    with pytest.raises(TypeError): settings.key(object())

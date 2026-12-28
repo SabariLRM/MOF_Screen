@@ -1960,7 +1960,7 @@
     "highest": 1.2034081023796606,
     "points": 3000
    },
-   "seconds": 1.61
+   "seconds": 1.47
   },
   "water_eqeq": {
    "henry_mol_kg_Pa": 0.014058715500947254,
@@ -1973,7 +1973,7 @@
    "converged": true,
    "dry": 1.852054357576106,
    "dry_error": 0.11913005862633454,
-   "seconds": 1.49
+   "seconds": 1.46
   }
  },
  "result_keys": {
@@ -1985,8 +1985,8 @@
   "acid": "27fed77f2617decb",
   "pacman": "d4d02eb6654636dc",
   "eqeq": "1ce9d1a880bc197c",
-  "water": "5c2b471f4581036c",
-  "water_eqeq": "61d5ce3ce351ce4a",
+  "water": "679cfffbd8482e2a",
+  "water_eqeq": "9e94ef3d831bf209",
   "clean": "f3ac4d8e4355c6d1"
  }
 }

@@ -19,7 +19,7 @@ unpack = lambda b: json.loads(zlib.decompress(b))
 class Store:
     def __init__(self, path):
         self.path = Path(path); self.path.parent.mkdir(parents=True, exist_ok=True); self.db = sqlite3.connect(self.path, timeout=120); self.db.execute("PRAGMA journal_mode=WAL"); self.db.execute("PRAGMA synchronous=NORMAL")
-        self.db.executescript(f"CREATE TABLE IF NOT EXISTS file({', '.join(FILE)}, PRIMARY KEY(path)); CREATE TABLE IF NOT EXISTS rec(id TEXT, stage TEXT, key TEXT, body BLOB, cif BLOB, PRIMARY KEY(id, stage));")
+        self.db.executescript(f"CREATE TABLE IF NOT EXISTS file({', '.join(FILE)}, PRIMARY KEY(path)); CREATE TABLE IF NOT EXISTS rec(id TEXT, stage TEXT, key TEXT, body BLOB, cif BLOB, PRIMARY KEY(id, stage)); CREATE INDEX IF NOT EXISTS by_stage ON rec(stage, id, key);")
     def files(self) -> list: return [dict(zip(FILE, r)) for r in self.db.execute(f"SELECT {', '.join(FILE)} FROM file ORDER BY path")]
     def set_files(self, rows):
         """Replace the list of source files in one step. Results stay: they belong to contents, not to names."""

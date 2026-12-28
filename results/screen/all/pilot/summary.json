@@ -173,8 +173,8 @@
  },
  "unknown_stability": 11,
  "made": {
-  "made": 13,
-  "unknown": 6,
+  "made": 14,
+  "unknown": 5,
   "hypothetical": 1
  },
  "frameworks_ranked": 10,
@@ -209,9 +209,9 @@
    "pH_7_fail": 0,
    "pH_7_review": 0,
    "pH_7_could_not_assess": 0,
-   "made": 0,
+   "made": 1,
    "hypothetical": 0,
-   "synthesis_unknown": 1,
+   "synthesis_unknown": 0,
    "ranked": 1
   },
   {

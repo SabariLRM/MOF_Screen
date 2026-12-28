@@ -8,5 +8,9 @@
  },
  "median_difference_A": 1.2451100000000004,
  "largest_difference_A": 4.194850000000001,
- "compared": 20
+ "compared": 20,
+ "cavity_median_difference_A": 0.21731999999999996,
+ "cavity_largest_difference_A": 0.9914100000000001,
+ "cavities_within_half_a_step": 13,
+ "limiting_within_half_a_step": 5
 }

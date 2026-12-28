@@ -11,7 +11,7 @@ Folder `data/benchmark_cif`, version COD numbers in the file names, licence: pub
 | REVIEW | 0 | 0 | 0 |
 | COULD NOT ASSESS | 0 | 0 | 0 |
 
-Made: 0. Hypothetical: 0. Not established: 1.
+Made: 1. Hypothetical: 0. Not established: 0.
 
 1 ranked frameworks have a structure in this collection. The first ten, by their rank in the whole set:
 

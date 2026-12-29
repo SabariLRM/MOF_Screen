@@ -11,8 +11,8 @@
 frameworks:
   - coreid: "2015[Zn][sod]3[ASR]1"
     name: ZIF-8
-    A_as_received: {call: degrades, pH_tested: 4.5, doi: 10.1021/acsomega.5c13152, access: full_text, note: Fully decomposed in under one hour at pH 4.5; the feed is more acidic.}
-    B_neutralised: {call: contested, pH_tested: 6.5, doi: 10.1021/acsomega.5c13152, access: full_text, note: "About 40% of the crystalline phase lost within 2 h at pH 6.5, then no further loss to 24 h. The medium was phosphate-buffered, and phosphate itself attacks ZIF-8, so the loss in a phosphate-free stream may differ."}
+    A_as_received: {call: degrades, pH_tested: 4.5, doi: 10.1021/acsomega.5c13152, time: under 1 h, access: full_text, note: Fully decomposed in under one hour at pH 4.5; the feed is more acidic.}
+    B_neutralised: {call: contested, pH_tested: 6.5, doi: 10.1021/acsomega.5c13152, time: 2 to 24 h, access: full_text, note: "About 40% of the crystalline phase lost within 2 h at pH 6.5, then no further loss to 24 h. The medium was phosphate-buffered, and phosphate itself attacks ZIF-8, so the loss in a phosphate-free stream may differ."}
     contradicts: 10.1016/j.ces.2014.07.017 reports a ZIF-8 column reused without discernible capacity loss in HMF/fructose solution, which contained no added acid.
   - coreid: "2019[Zr][csq]3[ASR]1"
     name: NU-1000
@@ -24,30 +24,30 @@ frameworks:
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c4cc02401j, access: abstract, note: Same drying collapse as NU-1000.}
   - coreid: "2015[Zr][fcu]3[ASR]1"
     name: UiO-66
-    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 2, doi: 10.1038/srep16613, access: full_text, note: "Diffraction pattern unchanged after arsenate uptake at pH 2 (nitric acid, 25 C, 48 h contact). Also 3rd of 9 MOFs for resistance to acids and bases (10.1016/j.micromeso.2015.11.055, search summary)."}
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 2, doi: 10.1038/srep16613, T: 25 C, time: 48 h, access: full_text, note: "Diffraction pattern unchanged after arsenate uptake at pH 2 (nitric acid, 25 C, 48 h contact). Also 3rd of 9 MOFs for resistance to acids and bases (10.1016/j.micromeso.2015.11.055, search summary)."}
     # Was "degrades" until 2026-12-28. The rule above calls a test in a medium with its own chemistry contested, as it did for ZIF-8.
     B_neutralised: {call: contested, evidence_class: this_framework, pH_tested: buffers, doi: 10.1039/d0qi00973c, access: abstract, note: "Decomposes in buffered solutions; terephthalate leached in TRIS, HEPES, NEM and phosphate (preprint of the same study, 10.26434/chemrxiv.12588269.v1, abstract). In unbuffered water at pH 7 it kept taking up arsenate over 48 h (10.1038/srep16613, full text), but its structure after that run is not shown. The neutralised feed holds about 0.37 mol/L of formate and levulinate, which may attack zirconium nodes as a buffer does; no test of this was found."}
   - coreid: "2020[Cu][tbo]3[ASR]1"
     name: HKUST-1
     # Added 2026-12-28 with the HMF papers, when HKUST-1 became a benchmark framework. Its class already failed it in A.
     A_as_received: {call: degrades, evidence_class: this_framework, pH_tested: acidic water, doi: 10.3390/membranes11030207, access: abstract, note: "Films of HKUST-1 are called rather unstable in acidic, neutral and basic water. No pH in the abstract. The framework is also second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055, search summary)."}
-    B_neutralised: {call: contested, evidence_class: this_framework, pH_tested: water, doi: 10.3390/membranes11030207, access: abstract, note: "Films unstable in neutral water; powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had changed clearly by 24 h (10.1038/s41598-019-47314-1, search summary). Against that, powder unchanged after 12 h in water (10.1039/d1ra00942g, search summary)."}
+    B_neutralised: {call: contested, evidence_class: this_framework, pH_tested: water, doi: 10.3390/membranes11030207, T: 40 C for the powder, time: 1 to 24 h, access: abstract, note: "Films unstable in neutral water; powder kept part of its crystallinity after 1 to 5 h in water at 40 C and had changed clearly by 24 h (10.1038/s41598-019-47314-1, search summary). Against that, powder unchanged after 12 h in water (10.1039/d1ra00942g, search summary)."}
   - coreid: "2019[Al][bpq]3[ASR]3"
     name: MIL-53(Al)
     # Supported until it headed the untested shortlist and its evidence was looked at again.
-    A_as_received: {call: contested, evidence_class: this_framework, pH_tested: acidic water, doi: 10.1016/j.ijhydene.2013.07.054, access: search_summary, note: "Called stable and highly resistant to hydrolysis in neutral and acidic water up to 100 C, transformed in base. The pH values could not be found. Sister frameworks disagree: one is stable from pH 2 (10.1039/c7nr06019j), one partly decomposes at pH 1 (10.1039/c8ta04407d)."}
+    A_as_received: {call: contested, evidence_class: this_framework, pH_tested: acidic water, doi: 10.1016/j.ijhydene.2013.07.054, T: up to 100 C, access: search_summary, note: "Called stable and highly resistant to hydrolysis in neutral and acidic water up to 100 C, transformed in base. The pH values could not be found. Sister frameworks disagree: one is stable from pH 2 (10.1039/c7nr06019j), one partly decomposes at pH 1 (10.1039/c8ta04407d)."}
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ijhydene.2013.07.054, access: search_summary, note: Same source.}
 
 # Benchmark frameworks that are not in the database. Where a scenario has no entry, the class rule applies.
 not_in_the_database:
   MIL-53(Al)-TDC:
     class: aluminium_carboxylate
-    A_as_received: {call: contested, evidence_class: this_framework, pH_tested: 1, doi: 10.1039/c8ta04407d, access: full_text, note: "Partly decomposed and lost crystallinity within 24 h at pH 1, and also at pH 12. The feed is about 16 times less acidic than pH 1, and nothing between pH 1 and plain water was tested."}
-    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c8ta04407d, access: full_text, note: "Structure kept through 40 cycles of water vapour; equilibrium water uptake fell 3.7% over the first 20 and 2.7% over the next 20. No liquid-water test near pH 7 is described in the main text."}
+    A_as_received: {call: contested, evidence_class: this_framework, pH_tested: 1, doi: 10.1039/c8ta04407d, time: 24 h, access: full_text, note: "Partly decomposed and lost crystallinity within 24 h at pH 1, and also at pH 12. The feed is about 16 times less acidic than pH 1, and nothing between pH 1 and plain water was tested."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c8ta04407d, time: 40 vapour cycles, access: full_text, note: "Structure kept through 40 cycles of water vapour; equilibrium water uptake fell 3.7% over the first 20 and 2.7% over the next 20. No liquid-water test near pH 7 is described in the main text."}
   CAU-23(Al):
     class: aluminium_carboxylate
     A_as_received: {call: contested, evidence_class: same_series, pH_tested: 1, doi: 10.1039/c8ta04407d, access: full_text, note: "No acid test retrieved. MIL-53(Al)-TDC, the same metal and linker in another framework, partly decomposes at pH 1."}
-    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.1038/s41467-019-10960-0, access: abstract, note: At least 5000 cycles of water vapour.}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water and water vapour, doi: 10.1038/s41467-019-10960-0, time: 5000 vapour cycles, access: full_text, note: "5000 cycles in water vapour between 20 and 120 C left its crystals and its water uptake unchanged. Preliminary tests in water at room temperature and above did not harm it either."}
   MIL-53(Al)-BPDC:
     class: aluminium_carboxylate
     A_as_received: {call: supported, evidence_class: this_framework, pH_tested: [2, 11], doi: 10.1039/c7nr06019j, access: abstract, note: "Tested as hierarchically porous DUT-5, the same framework with extra defects. The abstract gives no exposure time."}
@@ -61,7 +61,7 @@ not_in_the_database:
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.3390/nano12122092, access: abstract, note: Excellent hydrothermal stability; MIL-110(Al) from the same metal and linker lost its structure in the same test.}
   MOF-808:
     class: high_valent_carboxylate
-    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 0.5 mol/L HCl, doi: 10.1039/d5ta05030h, access: supporting_information, note: "Washed with 0.5 mol/L HCl for 1 h in each regeneration; pore volume 0.691 mL/g before and 0.643 after five cycles."}
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 0.5 mol/L HCl, doi: 10.1039/d5ta05030h, time: "1 h, five times", access: supporting_information, note: "Washed with 0.5 mol/L HCl for 1 h in each regeneration; pore volume 0.691 mL/g before and 0.643 after five cycles."}
   UiO-67-2AS(10): {class: high_valent_carboxylate}
   ZIF-90:
     class: low_valent_azolate
@@ -77,8 +77,8 @@ not_in_the_database:
 # same: the database entry is the tested compound. series: a relative of it from the same paper.
 papers:
   - {doi: 10.1021/acsami.0c04538, scope: same, pH: [2, 11], A: supported, B: supported, note: JLU-MOF66 and JLU-MOF67. A zinc carboxylate that contradicts its class rule.}
-  - {doi: 10.1039/c9cc09008h, scope: same, pH: [2, 12], A: supported, B: supported, note: Nickel polyoxometalate framework; tested at ambient and boiling temperature.}
-  - {doi: 10.1021/acsami.8b09333, scope: same, pH: [1, 10], A: supported, B: supported, note: BUT-46 series; also boiling water.}
+  - {doi: 10.1039/c9cc09008h, scope: same, pH: [2, 12], T: ambient and boiling, A: supported, B: supported, note: Nickel polyoxometalate framework; tested at ambient and boiling temperature.}
+  - {doi: 10.1021/acsami.8b09333, scope: same, pH: [1, 10], T: room temperature and boiling, A: supported, B: supported, note: BUT-46 series; also boiling water.}
   - {doi: 10.1021/acsami.9b17569, scope: same, pH: [1, 14], A: supported, B: supported, note: Zr-DTPP and Zr-TTPP.}
   - {doi: 10.1021/jacs.0c01626, scope: same, pH: [1, 14], A: supported, B: supported, note: Fe-HAF-1; negatively charged above pH 4.}
   - {doi: 10.1021/ja5111317, scope: series, pH: [0, 12], A: supported, B: supported, note: "Tested on PCN-230, which this entry may or may not be; PCN-228, -229 and -230 share the topology."}
@@ -90,30 +90,254 @@ papers:
   - {doi: 10.1039/d3dt00979c, scope: same, pH: acid and base, A: contested, B: supported, note: "GNU-1, a copper carboxylate; same conflict."}
   - {doi: 10.1021/acs.inorgchem.6b02332, scope: same, pH: wide range, A: contested, B: supported, note: Cadmium carboxylates with a spiro multipyridine; range not given in the abstract.}
   - {doi: 10.1039/d2ce01496c, scope: series, pH: null, A: null, B: null, note: High chemical stability claimed without a medium.}
-  - {doi: 10.1039/d0dt00402b, scope: same, pH: [4, 11], A: null, B: supported, note: Copper carboxylate; tested for 24 h. The range stops above the feed's pH.}
+  - {doi: 10.1039/d0dt00402b, scope: same, pH: [4, 11], time: 24 h, A: null, B: supported, note: Copper carboxylate; tested for 24 h. The range stops above the feed's pH.}
   - {doi: 10.1039/c9dt02703c, scope: same, pH: [3, 12], A: null, B: supported, note: SCU-65; also boiling water.}
   - {doi: 10.1039/d2dt02340g, scope: series, pH: [3, 13], A: null, B: supported, note: Tested on La-ONDI.}
   - {doi: 10.1021/ja512973b, scope: series, pH: water, A: null, B: supported, note: "Tested on NU-1103, one of NU-1101 to NU-1104."}
   - {doi: 10.1021/jacs.8b13710, scope: series, pH: water, A: null, B: supported, note: Tested on NU-1500-Cr.}
   - {doi: 10.1039/d0cc01186j, scope: same, pH: water, A: null, B: supported, note: Methyl-siloxane linker; low water affinity reported.}
   - {doi: 10.1039/c9ta10701k, scope: same, pH: water, A: null, B: supported, note: Two-dimensional Zr framework.}
-  - {doi: 10.1021/jacs.0c01314, scope: same, pH: water, A: null, B: supported, note: SIFSIX-23-Cu; over a year in water.}
-  - {doi: 10.1021/jacs.8b08316, scope: same, pH: boiling water, A: null, B: supported, note: CPM-300 and CPM-301.}
-  - {doi: 10.1021/jacs.9b04737, scope: series, pH: water, A: null, B: supported, note: Three months in water for the thorium members; the uranium one is not claimed.}
+  - {doi: 10.1021/jacs.0c01314, scope: same, pH: water, time: over a year, A: null, B: supported, note: SIFSIX-23-Cu; over a year in water.}
+  - {doi: 10.1021/jacs.8b08316, scope: same, pH: boiling water, T: 100 C, A: null, B: supported, note: CPM-300 and CPM-301.}
+  - {doi: 10.1021/jacs.9b04737, scope: series, pH: water, time: three months, A: null, B: supported, note: Three months in water for the thorium members; the uranium one is not claimed.}
   - {doi: 10.1021/jacs.9b13793, scope: same, pH: basic water, A: null, B: supported, note: Mg-CUK-1 family.}
   - {doi: 10.1021/jacs.9b12924, scope: series, pH: water, A: null, B: supported, note: Aqueous stability stated for the series.}
   - {doi: 10.1021/jacs.7b08632, scope: same, pH: water, A: null, B: supported, note: SCU-101.}
-  - {doi: 10.1039/c5cc09925k, scope: same, pH: water, A: null, B: supported, note: Three weeks in water.}
+  - {doi: 10.1039/c5cc09925k, scope: same, pH: water, time: three weeks, A: null, B: supported, note: Three weeks in water.}
   - {doi: 10.1039/c8ce00064f, scope: same, pH: water, A: null, B: supported, note: Copper rod framework.}
   - {doi: 10.1039/c7qi00734e, scope: same, pH: water, A: null, B: supported, note: Magnesium framework.}
-  - {doi: 10.1039/d0dt00933d, scope: series, pH: water at 100 C, A: null, B: supported, note: Tested for 24 h on one of the paper's frameworks.}
-  - {doi: 10.1039/d0dt03952g, scope: same, pH: water, A: null, B: supported, note: Two years in water.}
+  - {doi: 10.1039/d0dt00933d, scope: series, pH: water at 100 C, T: 100 C, time: 24 h, A: null, B: supported, note: Tested for 24 h on one of the paper's frameworks.}
+  - {doi: 10.1039/d0dt03952g, scope: same, pH: water, time: two years, A: null, B: supported, note: Two years in water.}
   - {doi: 10.1039/c9dt04229f, scope: series, pH: water, A: null, B: supported, note: PCMOF21-AcO.}
   - {doi: 10.1039/c8cc10116g, scope: same, pH: water, A: null, B: supported, note: NJU-Bai51.}
   - {doi: 10.1039/d1ay01050f, scope: same, pH: water, A: null, B: supported, note: Samarium framework.}
-  - {doi: 10.1039/d2ta07042a, scope: series, pH: boiling water, A: null, B: supported, note: Persistent-radical lanthanide frameworks.}
+  - {doi: 10.1039/d2ta07042a, scope: series, pH: boiling water, T: 100 C, A: null, B: supported, note: Persistent-radical lanthanide frameworks.}
   - {doi: 10.1039/d3dt01830j, scope: series, pH: water, A: null, B: supported, note: HNU-82.}
   - {doi: 10.1021/ja500330a, scope: series, pH: water vapour, A: null, B: supported, note: Water stability stated for MOF-801-P and MOF-841 only.}
+  # Added 2026-12-29: a pattern search over the same abstracts found these, which the first reading had left out.
+  - {doi: 10.1021/acs.est.7b00339, scope: same, pH: [1, 13], A: supported, B: supported, note: "SCU-100, a silver framework with a nitrogen-donor linker; keeps its crystallinity in water from pH 1 to 13. It contradicts its class rule."}
+  - {doi: 10.1039/c8dt04252g, scope: same, pH: 1 M HCl to pH 10, A: supported, B: supported, note: "Zinc quinoline-2,6-dicarboxylate; structure kept after immersion in water, 1 M HCl, acetic acid and NaOH (time not given). It contradicts its class rule."}
+  - {doi: 10.1021/acsami.0c13563, scope: same, pH: water, A: null, B: supported, note: "iMOF-2C, a cationic nickel framework; called water-stable and chemically stable, ten cycles of use."}
+  - {doi: 10.1021/acsami.8b05614, scope: same, pH: water, A: null, B: supported, note: "FIR-53, a zinc framework with a neutral imidazole linker; called water stable."}
+  - {doi: 10.1021/cm503767r, scope: same, pH: water, A: null, B: supported, note: "FIR-53 and FIR-54; called water-stable, single crystals exchange anions in water."}
+  - {doi: 10.1021/jacs.6b12353, scope: series, pH: water and pH 13, A: null, B: supported, note: "Iron-cobalt terephthalate made in three steps; the final product is called water- and alkaline-stable, and this entry may be one of the earlier steps."}
+  - {doi: 10.1039/c8tc01571f, scope: same, pH: water, A: null, B: supported, note: "An anionic indium framework; called water-stable."}
+  - {doi: 10.1039/c9dt01907c, scope: same, pH: water, A: null, B: supported, note: "Isostructural europium and terbium frameworks; called water-stable after a pH test whose range the abstract does not give."}
+  - {doi: 10.1039/c9dt00791a, scope: series, pH: water, A: null, B: supported, note: "Four copper glutarates; very stable in the watery medium of an antibacterial test."}
+  - {doi: 10.1039/d1dt03995d, scope: same, pH: water, A: null, B: supported, note: "SLX-1, a europium framework; called water-stable."}
+  - {doi: 10.1039/d1dt01097b, scope: same, pH: water, A: null, B: supported, note: "iMOF-4C, a cationic zinc framework; called hydrolytically stable."}
+  - {doi: 10.1021/la304204k, scope: series, pH: water vapour, A: null, B: null, note: "DMOF with two methyl groups per linker. The abstract calls the parent unstable and the tetramethyl variant stable, and says the place of the methyl groups decides, so it settles nothing for this one."}
+  # Added 2026-12-29: abstracts of papers that PubMed had not given, read in OpenAlex.
+  - {doi: "10.1021/acs.chemmater.8b03621", scope: series, pH: water, A: null, B: supported, note: "A nickel framework called water-stable, and versions of it with exchanged linkers."}
+  - {doi: "10.1021/acs.jpcc.0c05013", scope: same, pH: water, A: null, B: supported, note: "The layered zinc compound that forms when a chain compound is kept in water for two days."}
+  - {doi: "10.1021/acsaem.8b00938", scope: same, pH: acid and base, A: null, B: supported, note: "A chiral polyoxometalate framework; excellent stability in acid and base, without a pH."}
+  - {doi: "10.1021/acsami.7b04265", scope: series, pH: "boiling solvent, acid and base", A: contested, B: supported, note: "One of a family of zinc frameworks with installed dividers; stable in acid and base without a pH, while its class degrades in acid."}
+  - {doi: "10.1021/acsami.8b06339", scope: same, pH: acid and base, A: contested, B: supported, note: "A cadmium framework; stable in aqueous acid and base by diffraction. No pH, and its class degrades in acid."}
+  - {doi: "10.1021/cg400183s", scope: same, pH: water, A: null, B: supported, note: "Three zinc frameworks; good water stability by diffraction."}
+  - {doi: "10.1021/jacs.0c05074", scope: same, pH: "4 M NaOH", A: null, B: supported, note: "BUT-33, a nickel pyrazolate; acid was not tested."}
+  - {doi: "10.1021/jacs.6b10455", scope: same, pH: steam and humid air, time: "7 days of steam, 6 months of air", A: null, B: supported, note: "Nickel isonicotinate; carbon dioxide uptake unchanged."}
+  - {doi: "10.1021/jacs.8b07290", scope: series, pH: water, A: null, B: supported, note: "CMOM-3S and its variants, cobalt or zinc mandelates; called hydrolytically stable."}
+  - {doi: "10.1039/c7dt02697h", scope: same, pH: water, A: degrades, B: degrades, note: "A layered cadmium framework; dissolves in water, from which other compounds crystallise."}
+  - {doi: "10.1039/c7ra08427g", scope: same, pH: water, A: null, B: supported, note: "A zinc framework used as a sensor in water."}
+  - {doi: "10.1039/c8cc05990j", scope: same, pH: water, A: null, B: supported, note: "A cationic zinc framework; exchanged chromate as a single crystal in water."}
+  - {doi: "10.1039/c8ce01875h", scope: same, pH: water, A: null, B: supported, note: "Isostructural lanthanide frameworks; high water stability."}
+  - {doi: "10.1039/c8dt03551b", scope: same, pH: "water, a wide pH range, not given", A: contested, B: supported, note: "Isostructural zinc and cobalt frameworks; the abstract gives no range, and their class degrades in acid."}
+  - {doi: "10.1039/c8nj04956d", scope: same, pH: water, A: null, B: supported, note: "A europium framework used as a sensor in water."}
+  - {doi: "10.1039/d0ce01741h", scope: same, pH: water, A: null, B: supported, note: "A zinc framework used as a sensor in water."}
+  - {doi: "10.1039/d0dt01420f", scope: same, pH: "acid, water and base", A: null, B: supported, note: "A molybdenum porphyrin framework; no pH given for the acid."}
+  - {doi: "10.1039/d0dt03648j", scope: same, pH: "a fairly wide pH range, not given", A: contested, B: supported, note: "Cadmium and zinc coordination polymers; the abstract gives no range, and their class degrades in acid."}
+  - {doi: "10.1039/d1dt04129k", scope: same, pH: "acid, base and boiling water", T: "100 C", A: contested, B: supported, note: "A copper imidazole-sulfate; no pH, and its class degrades in acid."}
+  - {doi: "10.1039/d1nj04413c", scope: same, pH: water, A: null, B: supported, note: "A cadmium framework used as a sensor in water; called highly stable."}
+  - {doi: "10.1039/d2dt03719j", scope: same, pH: water, A: degrades, B: degrades, note: "HHUD-4, indium acetylenedicarboxylate; low stability towards water in vapour sorption, by its own paper."}
+  - {doi: "10.1039/d2sc06699h", scope: same, pH: "water, acid and base", A: supported, B: supported, note: "DNL-9(Fe), a fluoride-bridged iron framework; no pH values in the abstract. Agrees with its class."}
+  - {doi: "10.1039/d3dt01053h", scope: same, pH: water, A: null, B: supported, note: "A cobalt framework; excellent hydrolytic stability."}
+  - {doi: "10.1039/d3dt02522e", scope: same, pH: water, A: null, B: supported, note: "A zinc framework used as a sensor in water; good stability."}
+  - {doi: "10.1039/d3ta01574b", scope: same, pH: water vapour, time: "128 vapour cycles", A: null, B: supported, note: "X-dia-2-Cd; hydrolytically stable, but water turns it into a form with narrow pores."}
+
+# Papers that report structures outside the original 1,472 entries; only `bin/run.py screen` uses them. Same rules and fields as above.
+# metals: the statement was made about the paper's structures with one of these metals and says nothing about its others.
+# Read on 2026-12-29 in the abstracts of the 5,829 papers behind the supplied structures that got past checks A to C (5,020 had an abstract).
+screen_papers:
+  - {doi: "10.1002/adfm.201203288", scope: same, pH: "water; pH 14 at 100 C", A: null, B: supported, note: "A lanthanum carboxylate; good water stability, and stable in base at pH 14 and 100 C."}
+  - {doi: "10.1002/anie.201307074", scope: same, pH: water, A: null, B: supported, note: "ZnCar, zinc with the dipeptide carnosine; chemically stable in water. Its shape adapts to the guest."}
+  - {doi: "10.1002/anie.201409334", scope: same, pH: water, A: null, B: supported, note: "PCN-777, a mesoporous zirconium carboxylate."}
+  - {doi: "10.1002/anie.201507058", scope: same, pH: simulated physiological media, A: null, B: supported, note: "MIL-163, zirconium with a pyrogallate linker; stable where zirconium carboxylates break down."}
+  - {doi: "10.1002/anie.201903600", scope: same, pH: water, A: null, B: supported, note: "A copper(I) framework; high water stability claimed."}
+  - {doi: "10.1002/anie.202003421", scope: same, pH: water, A: null, B: supported, note: "GeFSIX-dps-Cu and GeFSIX-dps-Zn; called hydrolytically stable."}
+  - {doi: "10.1002/anie.202009630", scope: same, pH: water, A: null, B: supported, note: "Two gadolinium frameworks with radical linkers; excellent stability in air and water claimed."}
+  - {doi: "10.1002/anie.202217662", scope: same, pH: water, A: null, B: supported, note: "Two iron frameworks for ethylene; good water stability."}
+  - {doi: "10.1002/anie.202301764", scope: same, pH: "strong acid (title); water", T: "200 C in water", time: "7 days", A: supported, B: supported, note: "Thorium framework with Th6 clusters. The title calls it strong-acid-resistant, without a pH in the abstract; crystals survive water at 200 C."}
+  - {doi: "10.1002/aoc.5021", scope: same, pH: [4, 12], A: null, B: supported, note: "BUC-69, a europium framework. The range stops above the feed's pH."}
+  - {doi: "10.1002/asia.201201081", scope: same, pH: water, A: null, B: supported, note: "Two zinc biphenyldicarboxylates with dimethylbipyridine pillars; water stability shown by diffraction."}
+  - {doi: "10.1002/asia.201900712", scope: same, pH: [1, 13], A: supported, B: supported, note: "Two isostructural layered erbium- and ytterbium-cobalt frameworks."}
+  - {doi: "10.1002/chem.201402244", scope: same, pH: "water, mild acid and mild base", A: null, B: supported, note: "Gd-pDBI; keeps its crystallinity in water. Strength of the acid not in the abstract."}
+  - {doi: "10.1002/chem.201406495", scope: same, pH: "acid, base and water", A: contested, B: supported, note: "PMOF-55 and its amino form, zinc; stable 'to a certain degree' in acid, base and water. No pH, and its class degrades in acid."}
+  - {doi: "10.1002/chem.201504941", scope: same, pH: boiling water, T: "100 C", A: null, B: supported, note: "Copper iodide-lanthanide framework."}
+  - {doi: "10.1002/chem.201600705", scope: same, pH: "water, acid and base", A: contested, B: supported, note: "MFOF-1, a cobalt framework; high stability in water. The claim for acid has no pH, and its class degrades in acid."}
+  - {doi: "10.1002/chem.201703682", scope: same, pH: [1, 11], A: supported, B: supported, note: "AlTCS-1 and AlTCS-2; AlTCS-1 also survived aqua regia for 24 h."}
+  - {doi: "10.1002/chem.201705328", scope: same, pH: water, A: null, B: supported, note: "NUM-5, a zinc framework used as a sensor in water."}
+  - {doi: "10.1002/chem.201904174", scope: same, pH: water, A: null, B: supported, note: "Lanthanide host crystals made to be stable in water."}
+  - {doi: "10.1002/ejic.201901001", scope: same, pH: water, A: null, B: supported, note: "Four cadmium and cadmium-manganese frameworks; strong water stability claimed."}
+  - {doi: "10.1002/zaac.201800442", scope: same, pH: water, A: null, B: supported, note: "A cadmium tetrazolate-carboxylate; called water stable."}
+  - {doi: "10.1016/j.jinorgbio.2017.07.024", scope: same, pH: water, A: null, B: supported, note: "Four zwitterionic zinc carboxylates; called water-stable."}
+  - {doi: "10.1016/j.molstruc.2023.135458", scope: same, pH: water, A: null, B: supported, note: "A zwitterionic cadmium framework; called water-stable."}
+  - {doi: "10.1016/j.talanta.2022.123894", scope: same, pH: [0, 12], A: supported, B: supported, note: "Hf-BITD; crystallinity and structure also kept in 3 M HCl."}
+  - {doi: "10.1021/acs.cgd.0c01078", scope: same, pH: water, A: null, B: supported, note: "The layered zinc compound that forms when two of the paper's pillared frameworks are put in water."}
+  - {doi: "10.1021/acs.cgd.1c01199", scope: same, pH: water, A: null, B: supported, note: "UoC-3, a uranyl framework; took up caesium from water and kept its structure."}
+  - {doi: "10.1021/acs.cgd.2c00073", scope: same, pH: water, A: null, B: supported, note: "Lead with zinc, cadmium, cobalt or manganese; high hydrolytic stability claimed."}
+  - {doi: "10.1021/acs.cgd.3c00796", scope: same, pH: water, A: null, B: supported, note: "A cadmium framework; stable in water 'and even harsh conditions', which the abstract does not name."}
+  - {doi: "10.1021/acs.cgd.7b00131", scope: same, pH: water, A: null, B: supported, note: "Two zinc frameworks; good water stability."}
+  - {doi: "10.1021/acs.cgd.7b00502", scope: same, pH: water, A: null, B: supported, note: "Isostructural cadmium, zinc and cobalt frameworks; called water stable."}
+  - {doi: "10.1021/acs.cgd.8b00068", scope: same, pH: "water, acid and base", A: null, B: supported, note: "Isostructural lanthanide frameworks; no pH given for the acid."}
+  - {doi: "10.1021/acs.cgd.8b01391", scope: same, pH: water, A: null, B: supported, note: "A layered zinc framework that breathes; called water-stable."}
+  - {doi: "10.1021/acs.cgd.8b01566", scope: same, pH: [2, 11], A: supported, B: supported, note: "Two gadolinium tetrafluoroterephthalates; also boiling water."}
+  - {doi: "10.1021/acs.cgd.9b01553", scope: same, pH: water, A: null, B: supported, note: "A uranyl framework with a triazine hexacarboxylate; water stability claimed."}
+  - {doi: "10.1021/acs.chemmater.0c01267", scope: same, pH: water, A: null, B: supported, note: "A zirconium framework with copper(I) clusters; called water-stable."}
+  - {doi: "10.1021/acs.chemmater.3c02233", scope: same, pH: [1, 11], metals: ["La", "Y"], A: supported, B: supported, note: "The trivalent phosphonate frameworks keep structure and porosity; the divalent analogue does not."}
+  - {doi: "10.1021/acs.chemmater.8b03060", scope: same, pH: boiling water, T: "100 C", time: "72 h", A: null, B: supported, note: "A cadmium framework with a many-toothed linker; crystallinity fully kept."}
+  - {doi: "10.1021/acs.iecr.9b05067", scope: same, pH: water, A: null, B: supported, note: "A terbium hydroxyterephthalate; took up catechol from water."}
+  - {doi: "10.1021/acs.inorgchem.0c00115", scope: series, pH: water, T: "85 C", time: "24 h", A: null, B: supported, note: "SNNU-150 with aluminium, gallium or indium; the aluminium one was kept in water at 85 C for 24 h."}
+  - {doi: "10.1021/acs.inorgchem.0c02215", scope: same, pH: water, A: null, B: supported, note: "TMU-67 and TMU-68, zinc; good water stability."}
+  - {doi: "10.1021/acs.inorgchem.0c03618", scope: same, pH: water, A: null, B: supported, note: "NKM-101, a zinc framework."}
+  - {doi: "10.1021/acs.inorgchem.1c01045", scope: same, pH: water, A: null, B: supported, note: "A copper framework; outstanding water stability claimed."}
+  - {doi: "10.1021/acs.inorgchem.2c03275", scope: same, pH: [2, 10], A: supported, B: supported, note: "IITKGP-25, a cadmium carboxylate; it contradicts its class rule. Also 15 days at 97% humidity."}
+  - {doi: "10.1021/acs.inorgchem.3c00249", scope: same, pH: water, A: null, B: supported, note: "Layered europium and terbium frameworks; chemically stable in water."}
+  - {doi: "10.1021/acs.inorgchem.3c01351", scope: same, pH: [2, 12], A: supported, B: supported, note: "Yb-TTCA. The tested sample was the hierarchically porous form, which water etches from the microporous crystal."}
+  - {doi: "10.1021/acs.inorgchem.6b00154", scope: same, pH: water, metals: ["Cu"], A: null, B: supported, note: "The copper form of a fluorinated framework; nothing is said of the zinc parent."}
+  - {doi: "10.1021/acs.inorgchem.6b02514", scope: same, pH: water, A: null, B: supported, note: "A copper tetrazole framework; high stability in water."}
+  - {doi: "10.1021/acs.inorgchem.6b02840", scope: same, pH: water, A: null, B: supported, note: "BUT-70, -70A and -70B, indium; called water-stable."}
+  - {doi: "10.1021/acs.inorgchem.7b01156", scope: same, pH: water, A: null, B: supported, note: "Europium-zinc 1,4-naphthalenedicarboxylate; called water-stable."}
+  - {doi: "10.1021/acs.inorgchem.7b01790", scope: same, pH: water, A: null, B: supported, note: "Three cadmium biphenyltetracarboxylates; called water-stable."}
+  - {doi: "10.1021/acs.inorgchem.7b02107", scope: same, pH: water, A: null, B: supported, note: "Two lanthanum frameworks with zwitterionic linkers; called water-stable."}
+  - {doi: "10.1021/acs.inorgchem.7b03084", scope: same, pH: acid and base, A: null, B: supported, note: "Two isostructural lanthanide-cluster frameworks; stable in acid and base, without a pH."}
+  - {doi: "10.1021/acs.inorgchem.8b00078", scope: same, pH: "hot water, acid", A: contested, B: supported, note: "A cadmium framework; highly stable in hot or acidic water. No pH, and its class degrades in acid."}
+  - {doi: "10.1021/acs.inorgchem.8b02994", scope: same, pH: water, A: null, B: supported, note: "Three zinc and cadmium biphenyltetracarboxylates; called water-stable."}
+  - {doi: "10.1021/acs.inorgchem.8b03148", scope: same, pH: water, A: null, B: supported, note: "Two layered zinc frameworks that breathe; called water-stable."}
+  - {doi: "10.1021/acs.inorgchem.8b03173", scope: same, pH: water, time: "6 months", A: null, B: supported, note: "A zinc carboxylate with imidazole groups; no decomposition."}
+  - {doi: "10.1021/acs.inorgchem.8b03650", scope: same, pH: water, A: null, B: supported, note: "A copper framework with bulky hydrophobic linkers; called water-resistant."}
+  - {doi: "10.1021/acs.inorgchem.9b00169", scope: same, pH: water, A: null, B: supported, note: "JXNU-5, europium with the linker of NU-1000; checked by diffraction and surface area."}
+  - {doi: "10.1021/acs.inorgchem.9b00388", scope: same, pH: boiling water, T: "100 C", A: null, B: supported, note: "A zirconium framework with a fluorescent linker; stable in boiling water at the best linker share."}
+  - {doi: "10.1021/acs.inorgchem.9b00562", scope: same, pH: a pH range not given, A: null, B: supported, note: "A europium framework used as a sensor in water."}
+  - {doi: "10.1021/acs.inorgchem.9b03364", scope: same, pH: water, time: "30 days", A: null, B: supported, note: "Europium and terbium frameworks with an imidazole linker."}
+  - {doi: "10.1021/acsabm.2c00501", scope: same, pH: "water, buffered saline", A: null, B: supported, note: "A copper framework; stable in deionised water and phosphate-buffered saline."}
+  - {doi: "10.1021/acsami.0c01198", scope: same, pH: "acid and base (title)", A: contested, B: supported, note: "TDL-Mg, a magnesium pyrene tetrabenzoate for drug release. The title claims acid-base resistance without a pH, and its class degrades in acid."}
+  - {doi: "10.1021/acsami.0c10038", scope: same, pH: water, A: null, B: supported, note: "BUT-88, a zirconium framework; good water stability."}
+  - {doi: "10.1021/acsami.0c18267", scope: same, pH: water, A: null, B: supported, note: "NUC-21, calcium-zinc; called water-resisting."}
+  - {doi: "10.1021/acsami.2c09917", scope: same, pH: water, time: "7 months", A: null, B: supported, note: "NUM-11, a layered copper framework."}
+  - {doi: "10.1021/acsami.4c07878", scope: same, pH: water, A: null, B: supported, note: "Bi-TCPE, a bismuth framework; water stability claimed."}
+  - {doi: "10.1021/acsami.7b00918", scope: same, pH: water, A: null, B: supported, note: "BUT-14 and BUT-15, zirconium; made and used for sensing in water."}
+  - {doi: "10.1021/acsami.7b03835", scope: same, pH: acid and base, A: contested, B: supported, note: "A cobalt tetrazolate-carboxylate; stable in acidic and basic water. No pH, and its class degrades in acid."}
+  - {doi: "10.1021/acsami.7b03914", scope: same, pH: water, A: null, B: supported, note: "A cationic europium framework; called hydrolytically stable."}
+  - {doi: "10.1021/acsami.7b07920", scope: same, pH: boiling water, T: room temperature and 100 C, time: "10 days and 24 h", A: null, B: supported, note: "BUT-155, a copper paddlewheel framework."}
+  - {doi: "10.1021/acsami.8b03987", scope: same, pH: "2 M HCl to pH 12", A: supported, B: supported, note: "BUT-39, a zirconium framework; also boiling water."}
+  - {doi: "10.1021/acsami.8b06103", scope: series, pH: [4, 11], A: null, B: supported, note: "Tested on the terbium member of an isostructural lanthanide series. The range stops above the feed's pH."}
+  - {doi: "10.1021/acsami.8b14420", scope: same, pH: "a wide pH range, not given", A: contested, B: supported, note: "A cadmium sulfonate; the abstract gives no range, and its class degrades in acid."}
+  - {doi: "10.1021/acsami.8b18320", scope: same, pH: water, A: null, B: supported, note: "Lanthanide frameworks used as sensors in water."}
+  - {doi: "10.1021/acsami.8b19211", scope: same, pH: water, A: null, B: supported, note: "MOF-526, -527 and -528; take up and release large molecules in water."}
+  - {doi: "10.1021/acsami.9b15179", scope: same, pH: weakly acidic and basic water, A: contested, B: supported, note: "A cationic nickel framework; no pH, and its class degrades in acid."}
+  - {doi: "10.1021/acsanm.9b01088", scope: same, pH: "boiling water, acid and base", T: "100 C", A: null, B: supported, note: "A zinc framework with a viologen linker; no pH given for the acid."}
+  - {doi: "10.1021/acscatal.4c05376", scope: same, pH: a pH range not given, A: null, B: supported, note: "An iron framework; good stability towards solvents and pH."}
+  - {doi: "10.1021/acsmaterialslett.4c00317", scope: series, pH: [2, 12], A: supported, B: supported, note: "BUT-47; tested on the terbium member of an isostructural rare-earth series."}
+  - {doi: "10.1021/acsmaterialslett.4c01406", scope: same, pH: water and base, A: null, B: supported, note: "BUT-321, a copper framework; acid is not mentioned."}
+  - {doi: "10.1021/acsomega.3c00114", scope: same, pH: water, A: null, B: supported, note: "Bismuth fluoroterephthalates; pure and stable in water by diffraction."}
+  - {doi: "10.1021/acssuschemeng.9b06393", scope: same, pH: water, A: null, B: supported, note: "Three zinc frameworks; excellent stability in water by diffraction."}
+  - {doi: "10.1021/cg201594p", scope: same, pH: water, A: null, B: supported, note: "A copper framework with an amide linker; excellent water stability."}
+  - {doi: "10.1021/cg400948e", scope: same, pH: water, A: null, B: supported, note: "A nickel oxalate with a terpyridine carboxylate; called water stable."}
+  - {doi: "10.1021/ic300825s", scope: same, pH: water, A: null, B: supported, note: "MOF-525 and MOF-545, zirconium porphyrin frameworks; keep their structures in water."}
+  - {doi: "10.1021/ic400598x", scope: same, pH: water, A: null, B: supported, note: "Lanthanide frameworks with a triarylborane linker; hydrolytically stable catalysts in water."}
+  - {doi: "10.1021/ic501560z", scope: same, pH: water to 0.01 M NaOH, A: null, B: supported, note: "JUC-119, a europium framework; acid was not tested."}
+  - {doi: "10.1021/ja406844r", scope: same, pH: [1, 11], A: supported, B: supported, note: "PCN-225, a zirconium porphyrin framework; also boiling water."}
+  - {doi: "10.1021/jacs.0c01008", scope: same, pH: "water, acid and base", T: "90 C in water", time: two months in water, A: contested, B: supported, note: "mCB-MOF-1, a copper framework with a carborane linker. The claim for acid has no pH, and its class degrades in acid."}
+  - {doi: "10.1021/jacs.0c07525", scope: same, pH: [2, 14], A: supported, B: supported, note: "SU-101, bismuth ellagate; also hydrothermal conditions."}
+  - {doi: "10.1021/jacs.1c12179", scope: same, pH: water, A: null, B: supported, note: "A nickel framework that splits water under light; called water-stable."}
+  - {doi: "10.1021/jacs.3c03309", scope: same, pH: washed with HCl, A: supported, B: null, note: "DUT-67, a zirconium framework, cleaned with hydrochloric acid; strength not in the abstract."}
+  - {doi: "10.1021/jacs.5b11034", scope: same, pH: water, A: null, B: supported, note: "A framework made from polymer linkers; exceptional water stability claimed."}
+  - {doi: "10.1021/jacs.6b01663", scope: same, pH: water, A: null, B: supported, note: "BUT-12 and BUT-13, zirconium; take up antibiotics and explosives from water."}
+  - {doi: "10.1021/jacs.6b03263", scope: series, pH: [0, 13], A: supported, B: supported, note: "PCN-134. This entry may be its parent PCN-133 from the same paper."}
+  - {doi: "10.1021/jacs.6b09463", scope: same, pH: hydroxide and carbonate solution, A: null, B: supported, note: "PCN-602, a nickel pyrazolate; acid was not tested."}
+  - {doi: "10.1021/jacs.7b03397", scope: same, pH: humid air, A: degrades, B: degrades, note: "An indium sulfonate with layered anions; becomes amorphous above 60% relative humidity."}
+  - {doi: "10.1021/jacs.7b04132", scope: same, pH: water vapour, A: null, B: supported, note: "Y-shp-MOF-5; a thousand cycles of water vapour."}
+  - {doi: "10.1021/jacs.7b04542", scope: series, pH: water, A: degrades, B: degrades, note: "Calcium lactate frameworks made as degradable carriers; MOF-1201 hydrolyses in water. MOF-1203 of the same paper has the same ions."}
+  - {doi: "10.1021/jacs.7b10643", scope: same, pH: "a wide pH range, not given", A: null, B: supported, note: "VPI-100 with copper or nickel, a zirconium framework."}
+  - {doi: "10.1021/jacs.8b11230", scope: same, pH: [2, 12], metals: ["Zr"], A: supported, B: supported, note: "MOF-818. MOF-919, the scandium framework of the same paper, is not mentioned."}
+  - {doi: "10.1021/jacs.9b05191", scope: same, pH: water, A: null, B: supported, note: "White-light-emitting zirconium frameworks; superb hydrolytic stability claimed."}
+  - {doi: "10.1021/jacs.9b06250", scope: same, pH: water, A: null, B: supported, note: "A calcium-copper framework from amino acids; called water-stable."}
+  - {doi: "10.1021/jacs.9b07422", scope: same, pH: water, A: null, B: supported, note: "Iron and scandium frameworks; exceptional water stability claimed."}
+  - {doi: "10.1021/jacs.9b07700", scope: same, pH: "a wide pH range, not given", A: null, B: supported, note: "Zirconium and hafnium corrole frameworks."}
+  - {doi: "10.1038/s41467-017-02335-0", scope: series, pH: "boiling water, weak acid and base", T: "100 C", A: null, B: supported, note: "Isostructural phosphonates of many metals; said of those with tert-butyl-lined channels."}
+  - {doi: "10.1038/s41467-019-09504-3", scope: same, pH: water, A: null, B: supported, note: "A cationic copper framework; took up an anion from water."}
+  - {doi: "10.1039/c0cc03882b", scope: same, pH: water, A: null, B: supported, note: "MIL-53(Cr); swells in water to a crystalline hydrate and dries back unchanged."}
+  - {doi: "10.1039/c2cc38092g", scope: same, pH: water, A: null, B: supported, note: "Copper phosphonates with a second linker; called water stable."}
+  - {doi: "10.1039/c3ce40574e", scope: same, pH: boiling water, T: "100 C", metals: ["Zn"], A: null, B: supported, note: "The zinc framework of the paper; nothing is said of the cadmium one."}
+  - {doi: "10.1039/c3dt51258d", scope: same, pH: water, A: null, B: supported, note: "Two cobalt tetrazolate frameworks; good water stability by diffraction."}
+  - {doi: "10.1039/c4cc06588c", scope: same, pH: water, A: null, B: supported, note: "A copper biphenyldicarboxylate; called water stable."}
+  - {doi: "10.1039/c4dt02338b", scope: same, pH: sulfuric acid, A: contested, B: null, note: "The second compound of the paper, called acid-unstable. The strength of the acid is not in the abstract, so it may have been far stronger than the feed."}
+  - {doi: "10.1039/c4dt03502j", scope: same, pH: boiling water, T: "100 C", A: null, B: supported, note: "InPCF-1, an indium phosphonate."}
+  - {doi: "10.1039/c5cc02596f", scope: same, pH: [2, 12], A: supported, B: supported, note: "A europium framework used as a sensor for phosphate."}
+  - {doi: "10.1039/c5ce01320h", scope: same, pH: water, A: null, B: supported, note: "A zinc framework for gas cleaning; called water-stable."}
+  - {doi: "10.1039/c5dt00421g", scope: same, pH: "acid, water and base", A: supported, B: degrades, note: "Zirconium tetrakis(carboxyphenyl)silane; stable in acid but unstable in water and in base. No pH."}
+  - {doi: "10.1039/c5dt02651b", scope: same, pH: water, A: null, B: supported, note: "A cobalt triazolyl phosphonate; high water stability."}
+  - {doi: "10.1039/c5ra23754h", scope: same, pH: water, A: null, B: supported, note: "A mixed-valence copper trimesate; superior water stability claimed."}
+  - {doi: "10.1039/c6dt03969c", scope: same, pH: acid, A: contested, B: null, note: "A zinc framework with a dye linker; remarkable stability in acid claimed. No pH, and its class degrades in acid."}
+  - {doi: "10.1039/c7dt01116d", scope: same, pH: [0, 14], A: supported, B: supported, note: "A copper iodide-nickel salen framework; also base at 100 C."}
+  - {doi: "10.1039/c7dt03705h", scope: same, pH: "several pH values, not given", A: null, B: supported, note: "An indium framework; removes arsenic from water."}
+  - {doi: "10.1039/c7dt04006g", scope: same, pH: water, A: null, B: supported, note: "A copper framework with a fluorinated linker; high water stability."}
+  - {doi: "10.1039/c7sc04829g", scope: same, pH: [2, 11], A: supported, B: supported, note: "An iron framework with a tetrathiafulvalene linker."}
+  - {doi: "10.1039/c8cc02235f", scope: same, pH: acid and base, A: contested, B: supported, note: "ZJU-196, a zinc framework; 'acid-base resistant' without a pH, while its class degrades in acid."}
+  - {doi: "10.1039/c8cc09474h", scope: same, pH: hot water, A: null, B: supported, note: "Lanthanide sulfate-pyrazolecarboxylates; called highly stable in hot water."}
+  - {doi: "10.1039/c8dt00206a", scope: same, pH: water, metals: ["Cd"], A: null, B: supported, note: "The cationic cadmium framework of the paper; nothing is said of the nickel one."}
+  - {doi: "10.1039/c8dt03826k", scope: same, pH: acid and base, time: "12 h", A: null, B: supported, note: "An indium-terbium framework; no pH given for the acid."}
+  - {doi: "10.1039/c8dt03844a", scope: same, pH: water, A: null, B: supported, note: "A cobalt framework with two interpenetrating nets; called water-stable."}
+  - {doi: "10.1039/c8dt04397c", scope: same, pH: water, A: null, B: supported, note: "A europium framework used as a sensor in water."}
+  - {doi: "10.1039/c8nj03302a", scope: same, pH: "acid and base (title)", A: contested, B: supported, note: "A layered zinc framework threaded with rings; no pH, and its class degrades in acid."}
+  - {doi: "10.1039/c8qi00662h", scope: same, pH: water, A: null, B: supported, note: "HNUST-8, a copper framework; called water stable."}
+  - {doi: "10.1039/c8sc01533c", scope: same, pH: [0, 12], A: supported, B: supported, note: "M-CAU-30, porphyrin phosphonates of zirconium and hafnium; tested in HCl and NaOH."}
+  - {doi: "10.1039/c9cc00976k", scope: same, pH: water, A: null, B: supported, note: "ZU-62-Ni; called water stable."}
+  - {doi: "10.1039/c9cc03354h", scope: same, pH: water, A: null, B: supported, note: "FJI-H19, a copper framework; good water stability."}
+  - {doi: "10.1039/c9ce00603f", scope: same, pH: seawater, A: null, B: supported, note: "A manganese framework that takes up uranyl from seawater; called robust."}
+  - {doi: "10.1039/c9ce01334b", scope: same, pH: acid and base in boiling water, T: "100 C", A: contested, B: supported, note: "A copper framework; no pH, and its class degrades in acid."}
+  - {doi: "10.1039/c9dt00478e", scope: same, pH: water, A: null, B: contested, note: "A cadmium porphyrin framework; stable in water as made, unstable after its solvent was exchanged."}
+  - {doi: "10.1039/c9dt02472g", scope: same, pH: water, A: null, B: supported, note: "An indium framework; good hydrolytic stability."}
+  - {doi: "10.1039/c9ra08733h", scope: same, pH: [7, 12], A: null, B: supported, note: "A zinc framework that resists alkali; acid was not tested."}
+  - {doi: "10.1039/c9sc03224j", scope: same, pH: neutral water, A: null, B: supported, note: "A cobalt framework that oxidises water; kept through 12,000 catalytic cycles."}
+  - {doi: "10.1039/c9sc06009j", scope: series, pH: [1, 12], A: supported, B: supported, note: "The second of two zirconium frameworks with a tetrathiafulvalene linker."}
+  - {doi: "10.1039/d0dt00397b", scope: same, pH: water, A: null, B: supported, note: "A cadmium framework used as a sensor in water."}
+  - {doi: "10.1039/d0dt00415d", scope: same, pH: [3, 11], A: null, B: supported, note: "A cobalt framework that breaks down dyes in water. The range stops above the feed's pH."}
+  - {doi: "10.1039/d0dt02730h", scope: same, pH: water, A: null, B: supported, note: "NUC-9, europium-zinc; called water-resistant."}
+  - {doi: "10.1039/d0dt04252h", scope: same, pH: water, metals: ["Cu"], A: null, B: supported, note: "A cationic copper framework with a macrocyclic linker; high stability in water."}
+  - {doi: "10.1039/d0qi01257b", scope: same, pH: water, A: null, B: supported, note: "SCNU-Z4, a copper cage framework; takes up dyes from water."}
+  - {doi: "10.1039/d0ra09305j", scope: same, pH: [1, 11], time: "24 h", A: supported, B: supported, note: "A copper paddlewheel framework; the abstract calls its stability moderate. It contradicts its class rule."}
+  - {doi: "10.1039/d0sc03754k", scope: same, pH: "water, a pH range not given", A: contested, B: supported, note: "NJU-Bai61, a mixed-valence copper framework; no range given, and its class degrades in acid."}
+  - {doi: "10.1039/d0ta10004h", scope: same, pH: water, A: null, B: supported, note: "A cobalt-uranium framework; high water stability."}
+  - {doi: "10.1039/d1dt03249f", scope: same, pH: water, A: null, B: supported, note: "A zinc framework used as a sensor in water; outstanding water stability claimed."}
+  - {doi: "10.1039/d1ra04622e", scope: same, pH: water, A: null, B: supported, note: "Layered cobalt frameworks used on electrodes; called water-stable."}
+  - {doi: "10.1039/d1sc04070g", scope: same, pH: water, A: null, B: supported, note: "An indium framework used as a fluoride sensor; called water-stable."}
+  - {doi: "10.1039/d2cc01506d", scope: same, pH: water, A: null, B: supported, note: "A nickel framework; called water-stable."}
+  - {doi: "10.1039/d2dt03623a", scope: same, pH: water, A: null, B: supported, note: "Th-TCBPA, a thorium framework; excellent hydrolytic stability claimed."}
+  - {doi: "10.1039/d2nr07151g", scope: same, pH: water, A: null, B: supported, note: "LaQS, a lanthanum framework; very high stability in water claimed."}
+  - {doi: "10.1039/d2qi00023g", scope: series, pH: "water, a pH range not given", A: null, B: supported, note: "JXUST-12 and JXUST-12a, terbium; the change from one to the other improves stability in water."}
+  - {doi: "10.1039/d2tc00291d", scope: same, pH: water, A: null, B: supported, note: "A zinc framework used as a sensor in 20% ethanol; called water-stable."}
+  - {doi: "10.1039/d3cc01831h", scope: same, pH: water, A: null, B: supported, note: "BCN-348, a zirconium framework; hydrolytically stable."}
+  - {doi: "10.1039/d3cc05270b", scope: same, pH: "a wide pH range, not given", A: contested, B: supported, note: "Co8 and Ni8 pyrazolates; the abstract gives no range, and their class degrades in acid."}
+  - {doi: "10.1039/d3cc06114k", scope: same, pH: water, A: null, B: supported, note: "LCU-505, titanium-terbium; remarkable water stability."}
+  - {doi: "10.1039/d3dt00756a", scope: same, pH: [3, 13], A: null, B: supported, note: "A zinc framework used as a sensor in water. The range stops above the feed's pH."}
+  - {doi: "10.1039/d3dt01317k", scope: same, pH: [2, 14], A: supported, B: supported, note: "Strontium-copper cyanurate."}
+  - {doi: "10.1039/d3dt01984e", scope: same, pH: water, A: null, B: supported, note: "A strontium-zinc framework from an amino acid; called water-stable."}
+  - {doi: "10.1039/d3dt03867j", scope: same, pH: [1, 12], A: supported, B: supported, note: "JXUST-40 and JXUST-40a, gadolinium."}
+  - {doi: "10.1039/d3sc04119k", scope: series, pH: water, time: "6 months", A: null, B: supported, note: "JNU-6-CH3, zinc; this entry may be JNU-6, for which the abstract claims nothing."}
+  - {doi: "10.1039/d3sc04171a", scope: same, pH: strong acids, A: supported, B: null, note: "A zirconium framework that separates strong acids; high tolerance to acid, without a pH in the abstract."}
+  - {doi: "10.1039/d3sc07007g", scope: same, pH: water, A: null, B: supported, note: "Zn(fba); counted among the water-stable sorbents."}
+  - {doi: "10.1039/d4cc03654a", scope: same, pH: water, A: null, B: supported, note: "Hydrated copper paddlewheel frameworks, Cu-TDPAT among them; exceptional water stability."}
+  - {doi: "10.1039/d4cc05516k", scope: same, pH: boiling water, T: "100 C", A: null, B: supported, note: "Cadmium ammelide; used as a dichromate sensor."}
+  - {doi: "10.1039/d4cc06013j", scope: same, pH: water, A: null, B: supported, note: "Two lanthanide frameworks that conduct protons; water stability claimed."}
+  - {doi: "10.1039/d4dt00210e", scope: same, pH: water, A: null, B: supported, note: "Isostructural cobalt, cadmium and zinc frameworks; excellent water stability."}
+  - {doi: "10.1039/d4dt01150c", scope: same, pH: "several pH values, not given", A: contested, B: supported, note: "Calcium frameworks that the title calls pH stable; no values in the abstract, and their class degrades in acid."}
+  - {doi: "10.1039/d4dt02024c", scope: same, pH: water, A: null, B: supported, note: "A zinc framework with a fluorinated linker; good water stability."}
+  - {doi: "10.1039/d4nr03940h", scope: same, pH: water, time: several days, A: null, B: supported, note: "Cobalt-nickel triazolate; stirred in water."}
+  - {doi: "10.1039/d4ra06622g", scope: same, pH: water, time: several months, A: null, B: supported, note: "Terbium terephthalate; at least 90% of its light emission left after storage in water."}
+  - {doi: "10.1098/rsta.2016.0027", scope: same, pH: water, A: null, B: supported, note: "DUT-126, a zirconium framework; stable against hydrolysis."}
+  - {doi: "10.1107/s2053229619015560", scope: same, pH: water, A: null, B: supported, note: "A cadmium framework; good water stability."}
+  - {doi: "10.1126/science.abi7281", scope: same, pH: steam and wet acid gases, time: "450,000 steam cycles", A: null, B: supported, note: "CALF-20, zinc triazolate-oxalate."}
 
 classes:
   source_doi: 10.1002/adma.201704303
@@ -143,6 +367,7 @@ classes:
       B_neutralised: supported
       doi: 10.1039/c8ta04407d
       access: full_text
+      time: 24 h at pH 1 for MIL-53(Al)-TDC
       note: >-
         Tested members disagree in acid. MIL-53(Al)-TDC partly decomposes within 24 h at pH 1 (10.1039/c8ta04407d) and
         NH2-MIL-101(Al) is last of nine in acid and base (10.1016/j.micromeso.2015.11.055, search summary); DUT-5 is stable
@@ -164,6 +389,7 @@ classes:
       B_neutralised: supported
       doi: 10.1039/c9sc03916c
       access: full_text
+      time: under 1 h at pH 4.5 for ZIF-8
       note: Azolate frameworks usually resist base but not acid, because protons bind azolates strongly. ZIF-8 is the tested member (10.1021/acsomega.5c13152).
     pyridyl_or_neutral_donor:
       A_as_received: unknown

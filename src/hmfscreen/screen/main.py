@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import gemmi, numpy as np
 from .. import channels, framework, guests, henry, identity, packing, prov, raspa, widom
-from . import clean, discover, evidence, feed, judge, order, pores, props, store, warn
+from . import clean, discover, evidence, feed, judge, nets, order, papers, pores, props, store, warn
 from .settings import cfg, key, limit, say
 
 CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid", "n_calc")
@@ -28,6 +28,7 @@ def keys() -> dict:
     k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__))
     k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.careful, pores.hide, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
     k["fit"] = key(pores.fit, pores.place, pores.search, pores.SRC, limit("placement"), hmf, over)
+    k["net"] = key(nets, clean, framework, identity.signature)
     k["geometry"] = key(props.geometry, pores.careful, pores.hide, pores.zeo, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
     k["contacts"] = key(props.contacts, warn.acid_groups, channels, framework, hmf, channels.TH)
     k["room"] = key(props.room, packing, packing.SRC, hmf)
@@ -46,6 +47,7 @@ def do_clean(path) -> dict:
 
 def do_opening(job): return pores.opening(store.reader(job[0]).cif(job[1]))
 def do_diameters(job): return pores.diameters(store.reader(job[0]).cif(job[1]), "full")
+def do_net(job): return nets.framework(store.reader(job[0]).cif(job[1]))
 def do_fit(job): return pores.fit(store.reader(job[0]).cif(job[1]))
 def do_geometry(job): return props.geometry(store.reader(job[0]).cif(job[1]))
 def do_contacts(job): return props.contacts(store.reader(job[0]).cif(job[1]))
@@ -64,7 +66,7 @@ def do_charge(job): tool, db, cids, seconds = job; st = store.reader(db); return
 class Screen:
     def __init__(self, folder, out=None, workers=None):
         self.root = Path(folder).resolve(); name = "all" if self.root == prov.ROOT else f"{self.root.name}-{hashlib.sha256(str(self.root).encode()).hexdigest()[:6]}"
-        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set()
+        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set(); self.net, self.paper = {}, {}
 
     # ---- 1. inventory
     def inventory(self) -> dict:
@@ -118,8 +120,16 @@ class Screen:
     def label(self, i): L = [r["label"] or "" for r in self.of[i]]; return "neutral" if any(x.startswith("neutral") for x in L) and not any(x.startswith("charged") for x in L) else "charged" if any(x.startswith("charged") for x in L) else None
 
     # ---- 3. checks
+    def core(self, i):
+        """What identifies the framework of a structure: the surroundings of its atoms, the number of nets, and how they close. None where that was not worked out."""
+        r = self.net.get(i) or {}; return (r["core"], r["nets"], r["net"]) if r.get("core") else None
+
+    def is_a(self, i, name) -> bool:
+        """Is it this named framework? A structure that failed before its net was worked out is compared by the surroundings of its atoms alone."""
+        r = self.refs.get(name); return bool(r) and (self.core(i) == r["core"] if i in self.net else evidence.loose(self.fact(i)) == r["loose"])
+
     def evidence(self):
-        self.refs = evidence.references(self.st); self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.paper = evidence.by_paper([r for i in self.of for r in self.of[i] if r["doi"]], self.facts); self.tested = order.measured()
+        self.refs = evidence.references(self.st); self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.tested = order.measured()
 
     def compute(self, stage, ids, work, seconds, extra=()): return store.compute(self.st, stage, [(i, (self.db, i, *extra)) for i in ids], work, self.key[stage], self.workers, seconds)
 
@@ -127,29 +137,33 @@ class Screen:
         """Checks A to G for every distinct structure, each only for those that got that far."""
         ids = [i for i in self.of]; self.early = {i: judge.early(self.fact(i), self.label(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
         self.compute("opening", go, do_opening, self.limits["zeo_s"]); ok = self.key["opening"]; have = self.st.keys("opening"); self.opening = {i: r for i, r in self.st.all("opening", set(go)) if have[i] == ok}
-        fits = [i for i in go if (z := self.opening[i]).get("verdict") in ("pass", "review") or ("verdict" in z and evidence.core(self.fact(i)) in self.flex)]
+        opens = {i for i in self.of for r in self.of[i] if evidence.opens(r, self.fact(i))}; own = opens | {i for i in self.of for r in self.of[i] if evidence.own(r["doi"], self.fact(i))}; bends = evidence.elements_of_flexible(self.refs); wide = {i for i in go if self.opening[i].get("verdict") in ("pass", "review")}; kin = {evidence.loose(self.fact(i)) for i in wide | opens} - {None}
+        named = [i for i in go if i in wide or i in own or evidence.loose(self.fact(i)) in kin or any(e <= set(self.fact(i)["elements"]) for e in bends)]          # the only structures for which it matters which framework they are
+        self.compute("net", named, do_net, self.limits["property_s"]); have = self.st.keys("net"); self.net = {i: r for i, r in self.st.all("net", set(named)) if have[i] == self.key["net"]}; self.paper = evidence.by_paper([(i, r["doi"], self.fact(i)) for i in self.of for r in self.of[i] if r["doi"]], self.core)
+        self.opens = evidence.opening_frameworks([(i, r, self.fact(i)) for i in self.of for r in self.of[i]], self.core)
+        fits = [i for i in go if (z := self.opening[i]).get("verdict") in ("pass", "review") or ("verdict" in z and (self.core(i) in self.flex or self.core(i) in self.opens))]
         self.compute("fit", fits, do_fit, self.limits["property_s"]); have = self.st.keys("fit"); self.fits = {i: r for i, r in self.st.all("fit", set(fits)) if have[i] == self.key["fit"]}; self.verdicts = {i: self.verdict(i) for i in ids}
 
     def doi(self, i): return next((r["doi"] for r in self.of[i] if r["doi"]), None)
 
     def stability(self, i) -> dict:
-        c = self.fact(i); k = evidence.core(c); return {a: evidence.stable(c, a, self.names.get(k, []), self.paper.get(k), self.doi(i)) for a in judge.CASE}
+        c = self.fact(i); k = self.core(i); return {a: evidence.stable(c, a, self.names.get(k, []), self.paper.get(k), self.doi(i)) for a in judge.CASE}
 
     def verdict(self, i) -> dict:
-        c = self.fact(i); late = i in self.opening; return judge.verdict(c, self.opening.get(i), self.fits.get(i), self.stability(i) if late else None, self.flex.get(evidence.core(c)) if late else None, self.label(i))
+        c = self.fact(i); late = i in self.opening; return judge.verdict(c, self.opening.get(i), self.fits.get(i), self.stability(i) if late else None, self.flex.get(self.core(i)) if late else None, self.label(i), self.opens.get(self.core(i)) if late else None)
 
     # ---- 4. properties and order of the frameworks that pass
     def made(self, i) -> tuple:
         """(made, hypothetical or unknown, evidence, DOI) from whichever source file says most."""
         R = self.of[i]; r = next((r for w in ("made", "hypothetical") for r in R if r["made"] == w), R[0])
-        if r["made"] != "made" and (m := next((m for n in self.names.get(evidence.core(self.fact(i)), []) if (m := self.tested.get(n)) and m["doi"] and m["not_ranked_because"] != order.MODIFIED), None)): return "made", f"The framework was made and its HMF uptake measured in {m['doi']}. The file itself: {r['evidence']}", r["doi"]
+        if r["made"] != "made" and (m := next((m for n in self.names.get(self.core(i), []) if (m := self.tested.get(n)) and m["doi"] and m["not_ranked_because"] != order.MODIFIED), None)): return "made", f"The framework was made and its HMF uptake measured in {m['doi']}. The file itself: {r['evidence']}", r["doi"]
         return r["made"], r["evidence"], r["doi"]
 
     def best(self) -> dict:
         """One structure for each framework that passes: passing at both pH first, then the fewest doubts about its file."""
         g = defaultdict(list)
         for i, v in self.verdicts.items():
-            if v["status"] == judge.PASS: g[evidence.core(self.fact(i)) or i].append(i)
+            if v["status"] == judge.PASS: g[self.core(i) or i].append(i)
         kin = defaultdict(list)          # structures of one crystal, to see whether another file still holds the bound solvent
         for i in self.of:
             for r in self.of[i]:
@@ -198,10 +212,14 @@ class Screen:
             for r in order.put([dict(r) for r in full if self.verdicts[r["id"]]["cases"][a]["status"] == judge.PASS]): by[r["id"]][f"rank_{a}"], by[r["id"]][f"tier_{a}"] = r["rank"], r["tier"]
         return self.ranking
 
+    def abstracts(self):
+        """Fetch the abstracts of the papers behind the frameworks that pass, so that the tables can say what they mention about water and acid. No verdict uses them."""
+        papers.fetch({r["doi"] for i, v in self.verdicts.items() if v["status"] == judge.PASS for r in self.of[i] if r["doi"]}, limit("time_limit")["abstracts_s"])
+
     def run(self, rows, where):
         """All checks, properties and outputs for a set of source files."""
         from . import outputs
-        self.read(rows); self.group(rows); self.evidence(); self.check(); self.rank(); return outputs.write(self, rows, self.out if where == "full" else self.out / where, where)
+        self.read(rows); self.group(rows); self.evidence(); self.check(); self.abstracts(); self.rank(); return outputs.write(self, rows, self.out if where == "full" else self.out / where, where)
 
 
 def choose(files, n, seed) -> list:
@@ -233,5 +251,5 @@ def main(args):
         if not ok: raise SystemExit("the pilot's quality gate did not pass; see " + str(s.out / "pilot/quality_gate.md"))
         if a.pilot_only: say("pilot finished; its gate passed"); return
         s.run(s.files, "full"); heavy.run(s, a.heavy_hours if a.heavy_hours is not None else cfg()["heavy"]["hours"], s.out, cfg()["heavy"]["binding_only_hours"])
-        from . import outputs
-        gate.final(s); outputs.write(s, s.files, s.out, "full")
+        from . import outputs, report
+        gate.final(s); c = outputs.write(s, s.files, s.out, "full"); end = report.closing(s, c); outputs.text(s.out / "closing.md", end); say(end)

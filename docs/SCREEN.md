@@ -25,14 +25,16 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | duplicates | `main.Screen.group` | cleaning | which files are the same crystal |
 | A to C | `judge.early` | cleaning | elements, overlaps and bonds, formula and charge |
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
-| F | `pores.fit` | D and E passed or in review | `fit` |
+| which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
+| F | `pores.fit` | D and E passed or in review, or the framework is known to open | `fit` |
 | G | `evidence.py`, `config/stability.yaml` | the framework's identity | one call per feed, not stored: it is a table lookup |
 | verdict | `judge.verdict` | all of the above | recomputed each time from stored results |
 | properties | `props.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `eqeq`, `water_eqeq` |
 | order | `order.py` | properties, `config/benchmark.yaml` | rank, tier, score and the robustness figures |
+| abstracts | `papers.py` | DOIs of the passing frameworks | `data/abstracts/`; what they mention about water and acid, for a reader to follow up. No verdict uses it |
 | warnings | `warn.py` | cleaning, properties | text beside the ranking |
 | heavy queue | `heavy.py` | the final order | `bind_<molecule>`, `dft_<molecule>` |
-| tables, report | `outputs.py`, `report.py` | everything stored | CSVs, `summary.json`, `REPORT.md` |
+| tables, report | `outputs.py`, `report.py` | everything stored | CSVs, `summary.json`, `REPORT.md`, `closing.md` (the short account printed at the end) |
 
 `gate.py` runs the pilot, its quality gate and the final integrity check; `baseline.py` compares with the original CoRE MOF 2024 screen and
 with the hMOF sample; `protect.py` compares the protected files with the hashes in `config/protected.json`.
@@ -47,9 +49,29 @@ distances, 10.46793/match.87-3.529W). The last one covers lattice and coordinate
 see handedness: mirror images count as one structure, which is right here because HMF is not chiral. A different linker or functional group changes the composition or
 the bond graph, so relatives are not merged. Every source file stays linked to its structure in `structures.csv`.
 
-Several structures can be determinations of the **same framework**: the bond graph agrees once unbound species and terminal ligands are
-left out. They are screened one by one. The ranking has **one row per framework**, held by the passing structure with the fewest doubts
-about its file; the others are counted beside it and point to it in `structures.csv`. Otherwise a much-studied framework would fill the first pages.
+Several structures can be determinations of the **same framework**: the bond graph agrees once unbound species, terminal ligands and hydrogens are
+left out, and the metals and linkers close into the same net. The bond graph alone is not enough. Polymorphs such as NU-1000 and NU-901 have the same
+surroundings around every atom, and the first pass over the supplied files took them for one framework. `nets.py` counts the metals and linkers that lie 1, 2, 3 ... 20
+bonds away from each metal, with their kinds and the number of shortest paths to them. In the CoRE entries of the original pipeline it separates all 41 pairs that share a bond
+graph but not a topology name, and none of the 653 pairs that share both. Two nets that agree in all 20 shells would still be taken for one, and so would layered
+frameworks that differ only in how the layers are stacked.
+
+The structures of one framework are screened one by one. The ranking has **one row per framework**, held by the passing structure with the fewest doubts
+about its file; the others are counted beside it and point to it in `structures.csv`. If one crystal of a framework fails and another passes, for example a closed and an
+open form, `failed.csv` names the one that passes. Otherwise a much-studied framework would fill the first pages.
+
+## Evidence about a framework
+
+Published stability, flexibility and HMF uptake are listed by framework name in `config/stability.yaml`, `config/flexible.yaml`, `config/benchmark.yaml` and `config/screen.yaml`. Each name has a
+reference crystal, and every structure that is the same framework gets its evidence. `references` in `config/screen.yaml` says for the supplied files how each reference was identified, and
+`no_reference` why some measured frameworks have none. `stability_findings.csv` lists every published finding that was used with its DOI, material, level (this framework, its series, its class),
+pH, temperature and exposure time as far as they were given.
+
+Evidence of flexibility has two levels. A framework listed under `flexible` has been shown to take up a molecule at least as large as HMF, by its narrowest width (4.14 A) and by the
+smallest circle that its projection fits into (6.65 A); a rigid crystal that is too narrow then does not reject it, and it passes with the mark `flexibility_override`. One listed under
+`flexible_for_smaller_guests` has been shown to open or breathe, but only for smaller guests. The rigid crystal alone does not reject it either, and nothing shows that HMF gets in, so it goes to
+review. This middle way is a judgement call; the brief knows only the first level. The second list was made by reading the abstracts of the papers behind the structures that fail
+checks D to F. A paper that mentions its flexibility only in the full text is missing from it, and so is one without an abstract in OpenAlex or PubMed.
 
 ## Records, hashes, resuming
 
@@ -61,6 +83,7 @@ Which stage depends on which:
 
 ```
 file bytes -> clean -> opening -> fit
+                    -> net
                     -> geometry, contacts, room, acid
                     -> pacman -> water, bind_* -> dft_*
                     -> eqeq   -> water_eqeq
@@ -84,7 +107,7 @@ that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that ne
 |---|---|
 | PASS | every check passed in at least one of the two feeds; `status_differs_because` says if the other feed differs |
 | FAIL | a check found a definite reason; the first one is given |
-| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, or a formula that does not balance although its collection calls it neutral |
+| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a framework that is published as one that opens but only for smaller guests, or a formula that does not balance although its collection calls it neutral |
 | COULD NOT ASSESS | a tool failed, ran out of time, or the file leaves the atoms' places open; never counted as a failure |
 
 A calculation that fails for one structure is recorded with its reason and the run goes on. The run stops only for the project itself: HMF

@@ -1,5 +1,5 @@
 """bin/run.py screen: the 39 behaviours the brief asks to be tested, in its order. Small structures and stand-ins; nothing here runs UMA, CP2K or a long search."""
-import csv, functools, gzip, json, math
+import csv, functools, gzip, json, math, tempfile
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -8,7 +8,7 @@ import pytest
 from ase import Atoms
 from hmfscreen import db, prov, rank, raspa
 from hmfscreen.framework import read_p1
-from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, judge, main, order, outputs, papers, pores, props, protect, settings, store, warn
+from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -141,9 +141,36 @@ def test_16_published_flexibility_overrides_the_rigid_crystal():
     assert judge.pore(z, None, None) == [("D", judge.FAIL, s[0][2].split("flexibility_override: ")[1].split(" in the rigid")[0])]
 
 
-def test_17_stability_evidence_and_unknown(tmp_path):
-    st = store.Store(tmp_path / "s.sqlite"); names = evidence.names(evidence.references(st)); c = cleaned(ZIF); z = evidence.stable(c, "A", names[evidence.core(c)], None); assert "ZIF-8" in names[evidence.core(c)] and z["call"] == "degrades" and z["doi"].startswith("10.") and z["evidence"] == "this_framework"
+def test_opening_for_smaller_guests_only_means_review():
+    z = dict(limiting_A=2.0, largest_cavity_A=9.0, along_a_A=0, along_b_A=0, along_c_A=0, accuracy="full", verdict="fail"); miss, hit = dict(fits=False, attempts=10), dict(fits=True, attempts=10); s = judge.pore(z, miss, None, FLEX)
+    assert [x[:2] for x in s] == [(k, judge.REVIEW) for k in "DEF"] and all(judge.ONLY_SMALLER in x[2] and "10.1000/flex" in x[2] and "override" not in x[2] for x in s) and judge.pore(z, hit, None, FLEX)[-1][1] == judge.PASS and all(x[1] == judge.PASS for x in judge.pore(z, miss, FLEX, FLEX))
+    wide = z | dict(limiting_A=6.0, along_a_A=6.0, verdict="pass"); assert [x[1] for x in judge.pore(wide, miss, None, FLEX)] == [judge.PASS, judge.PASS, judge.REVIEW] and [x[1] for x in judge.pore(wide, miss, None)] == [judge.PASS, judge.PASS, judge.FAIL]
+    unknown = {k: dict(call="unknown", note="", evidence="none", doi=None) for k in "AB"}; v = judge.verdict(cleaned(MIL), z, miss, unknown, None, None, FLEX); assert v["status"] == judge.REVIEW and v["opens_for_smaller_guests"] and not v["flexibility_override"]; w = judge.verdict(cleaned(MIL), wide | dict(limiting_A=9.0), hit, unknown, None, None, FLEX); assert w["status"] == judge.PASS and not w["opens_for_smaller_guests"]
+    M = evidence.openers(); sure = {f["doi"].lower() for f in evidence.flexible(named()).values()}; assert len(M) == len(evidence.cfg()["flexible_for_smaller_guests"]) and not set(M) & sure and all(m["doi"].startswith("10.") and len(m["evidence"]) > 30 for m in M.values())
+
+
+def test_a_statement_about_opening_applies_to_the_frameworks_it_names(monkeypatch):
+    a = dict(doi="10.1/a", evidence="It opens."); monkeypatch.setitem(evidence.openers(), "10.1/a", a | dict(metals=["W"])); monkeypatch.setitem(evidence.openers(), "10.1/b", a | dict(files=["ABCDEF"])); w, cr = dict(metals={"W": 1}), dict(metals={"Cr": 1}); r = lambda d, n: dict(doi=d, name=n)
+    assert evidence.opens(r("10.1/A", "x.cif"), w) and not evidence.opens(r("10.1/a", "x.cif"), cr) and evidence.opens(r("10.1/b", "abcdef_P1.cif"), cr) and not evidence.opens(r("10.1/b", "GHIJKL.cif"), w) and not evidence.opens(r(None, "ABCDEF.cif"), w)
+    out = evidence.opening_frameworks([(1, r("10.1/a", "x.cif"), w), (2, r("10.1/a", "y.cif"), cr), (3, r("10.1/b", "ABCDEF.cif"), {})], {1: "one", 2: "two", 3: None}.get); assert list(out) == ["one"]
+
+
+@functools.lru_cache
+def named():
+    """The reference frameworks, read once for all tests."""
+    return evidence.references(store.Store(Path(tempfile.mkdtemp()) / "s.sqlite"))
+def test_17_stability_evidence_and_unknown():
+    refs = named(); names = evidence.names(refs); c = cleaned(ZIF); n = nets.framework(c["calc"] or c["cif"]); k = (n["core"], n["nets"], n["net"]); z = evidence.stable(c, "A", names[k], None); assert "ZIF-8" in names[k] and evidence.loose(c) == refs["ZIF-8"]["loose"] and z["call"] == "degrades" and z["doi"].startswith("10.") and z["evidence"] == "this_framework"
     u = evidence.stable(dict(cleaned(MIL), linkages={}, metals={"Mn": 1}, charge={}), "A", [], None); assert u["call"] == "unknown" and judge.stability(u) == ("G", judge.PASS, "stability = unknown")
+
+
+def test_statements_of_papers_apply_to_the_right_metals_and_disagreement_is_contested(monkeypatch):
+    s, known, _ = evidence.tables(); L = [*s["papers"], *s["screen_papers"]]; assert len(known) == len(L) > 250 and all(p["scope"] in ("same", "series") and p["note"] and {p["A"], p["B"]} <= {"supported", "contested", "degrades", None} for p in L)
+    from hmfscreen import stability; assert not stability.check_ranges(L, stability.scenario_pH()) and not {p["doi"].lower() for p in s["screen_papers"]} & set(stability.db.table().DOI.astype(str).str.lower()) - {p["doi"].lower() for p in L if p.get("metals")}          # the original stage gets every statement it can use
+    p = dict(doi="10.1/a", scope="same", pH="water", A=None, B="supported", note="Stays whole.", metals=["Cd"]); q = p | dict(doi="10.1/b", B="degrades", note="Dissolves."); r = p | dict(doi="10.1/c", B="contested", note="Unclear."); monkeypatch.setitem(known, "10.1/a", p); monkeypatch.setitem(known, "10.1/b", q); cd, ni = dict(metals={"Cd": 1}), dict(metals={"Ni": 1})
+    assert evidence.said("10.1/A", cd) == p and evidence.said("10.1/A", ni) == {} and evidence.own("10.1/a", cd) and not evidence.own("10.1/a", ni) and not evidence.own(None, cd) and evidence.by_paper([(1, "10.1/b", cd), (2, "10.1/a", cd), (3, "10.1/a", ni)], lambda i: "x") == {"x": [p, q]}
+    two = evidence.agreed([p, q], "B"); assert two["B"] == "contested" and two["doi"] == "10.1/b" and "Dissolves. Against that: Stays whole. (10.1/a)" == two["note"] and evidence.agreed([p, r], "B") == evidence.agreed([r, p], "B") == p and evidence.agreed([q], "B") == q and evidence.agreed([p, q], "A") is None and evidence.agreed([], "B") is None
+    c = cleaned(MIL) | dict(metals={"Cd": 1}, linkages={}, charge={}); assert evidence.stable(c, "B", [], [p, q])["call"] == "contested" and evidence.stable(c, "B", [], None, "10.1/b")["call"] == "degrades" and evidence.stable(c | dict(metals={"Ni": 1}), "B", [], None, "10.1/b")["call"] == "unknown"
 
 
 def passed(call_a, call_b): z = dict(limiting_A=9.0, largest_cavity_A=9.0, along_a_A=9.0, along_b_A=0, along_c_A=0, accuracy="full", verdict="pass"); one = lambda c: dict(call=c, note="n.", evidence="this_framework", doi="10.1000/x"); return judge.verdict(cleaned(MIL), z, dict(fits=True, attempts=3), {"A": one(call_a), "B": one(call_b)})
@@ -246,12 +273,12 @@ def test_33_outputs_and_temporary_folders_are_not_input(folder): f = discover.fi
 @pytest.mark.parametrize("ok, flags, done", [(True, [], ["pilot", "full", "heavy", "final", "write"]), (True, ["--full"], ["pilot", "full", "heavy", "final", "write"]), (True, ["--pilot-only"], ["pilot"]), (False, [], ["pilot"])])
 def test_34_the_full_run_follows_the_pilot(folder, tmp_path, monkeypatch, ok, flags, done):
     import contextlib
-    log = []; monkeypatch.setattr(prov, "exclusive", lambda job: contextlib.nullcontext()); monkeypatch.setattr(gate, "pilot", lambda s: log.append("pilot") or ok); monkeypatch.setattr(main.Screen, "run", lambda s, rows, where: log.append(where) or len(rows) == 5); monkeypatch.setattr(heavy, "run", lambda *a, **k: log.append("heavy")); monkeypatch.setattr(gate, "final", lambda s: log.append("final")); monkeypatch.setattr(outputs, "write", lambda *a: log.append("write"))
+    log = []; monkeypatch.setattr(prov, "exclusive", lambda job: contextlib.nullcontext()); monkeypatch.setattr(gate, "pilot", lambda s: log.append("pilot") or ok); monkeypatch.setattr(main.Screen, "run", lambda s, rows, where: log.append(where) or len(rows) == 5); monkeypatch.setattr(heavy, "run", lambda *a, **k: log.append("heavy")); monkeypatch.setattr(gate, "final", lambda s: log.append("final")); monkeypatch.setattr(outputs, "write", lambda *a: log.append("write")); monkeypatch.setattr(report, "closing", lambda *a: "the end")
     go = lambda: main.main([str(folder), "--out", str(tmp_path / "o"), *flags])
     if ok: go()
     else:
         with pytest.raises(SystemExit, match="quality gate"): go()
-    assert log == done
+    assert log == done and (tmp_path / "o/closing.md").exists() == ("write" in done)
 
 
 def test_35_counts_and_rankings_per_collection_and_overall(screen, monkeypatch):
@@ -260,6 +287,7 @@ def test_35_counts_and_rankings_per_collection_and_overall(screen, monkeypatch):
     d = {r["dataset"]: r for r in read("dataset_summary.csv")}; assert (d["alpha"]["unique_structures"], d["beta"]["unique_structures"], d["beta"]["cifs_unreadable"], d["beta"]["also_in_another_dataset"]) == ("2", "3", "1", "1")
     a, b = read("datasets/alpha/ranking.csv"), read("datasets/beta/ranking.csv"); assert {r["mof_id"] for r in a} | {r["mof_id"] for r in b} == {r["mof_id"] for r in R} and (screen.out / "datasets/beta/summary.md").exists() and "recommended experimental testing order" in (screen.out / "REPORT.md").read_text()
     s = read("structures.csv"); assert sum(r["all_source_files"].count(": ") for r in s) == 5 and read("failed.csv")[0]["original_filename"] == "broken.cif"
+    t = report.closing(screen, c); assert [l[3:5] for l in t.splitlines() if l.startswith("## ")] == [f"{k}." for k in range(1, 10)] and "5 CIFs, 5 distinct contents, 4 distinct structures" in t and "None was run." in t and all(r["original_filename"] in t for r in R)          # the nine items shown at the end of a run
 
 
 # ---- heavy queue (36 to 39)
@@ -316,6 +344,36 @@ def test_force_field_covers_every_element_and_changes_none():
     assert raspa.framework_lj() == old
 
 
+def net(i): return nets.framework(cif(atoms(i)))
+def test_polymorphs_are_different_frameworks():
+    """Each pair has the same bonds around every atom and another topology: NU-1000's net and NU-901's, UiO-66's and a hexagonal one, diamond and quartz."""
+    for a, b in (("2019[Zr][csq]3[ASR]1", "2020[Zr][scu]3[ASR]1"), (UIO, "2020[Zr][hex]3[ASR]1"), ("2020[Zn][dia]3[ASR]1", "2020[Zn][qtz]3[ASR]1")): x, y = net(a), net(b); assert (x["core"], x["nets"]) == (y["core"], y["nets"]) and x["net"] != y["net"]
+
+
+def test_the_net_has_its_known_coordination_sequence_in_any_cell():
+    z = net(ZIF); assert z["sequence"][1:12:2] == [4, 10, 20, 34, 52, 74] and net("2020[Zn][dia]3[ASR]1")["sequence"][1:10:2] == [4, 12, 24, 42, 64]          # sodalite 2n^2 + 2; diamond, 10.1107/S0108767396007519
+    a = atoms(ZIF); b = a.repeat((2, 1, 1)); b.positions += (0.7, 1.9, 0.3); b.wrap(); b = b[np.random.default_rng(1).permutation(len(b))]; assert {k: v for k, v in nets.framework(cif(b)).items()} == z
+    assert nets.framework(cif(plus(UIO, METHANOL))) == net(UIO)                                       # a guest changes nothing
+
+
+def test_nets_with_the_same_sequence_are_told_apart():
+    """The zeolites LTA and RHO share every number of their coordination sequence; the shortest paths differ."""
+    from ase.neighborlist import neighbor_list
+    from ase.spacegroup import crystal
+    def points(xyz, group, a):
+        c = crystal(["Si"], [xyz], spacegroup=group, cellpar=[a, a, a, 90, 90, 90]); L = [{} for _ in range(len(c))]
+        for p, q, s in zip(*neighbor_list("ijS", c, 3.6)): L[p][int(q), tuple(map(int, s))] = 1
+        assert all(len(x) == 4 for x in L); return nets.shells(["Si"] * len(c), L, 1, 10)[0]
+    a, b = points((0, 0.1823, 0.3684), 221, 11.919), points((0.25, 0.1014, 0.3986), 229, 14.919); assert a[0] == b[0] == (4, 9, 17, 28, 42, 60, 81, 105, 132, 162) and a[1] != b[1]
+
+
+def test_every_measured_framework_has_a_checked_reference_or_a_reason():
+    refs = named(); tested = order.measured(); why = settings.cfg()["no_reference"]; assert set(tested) == {n for n in tested if n in refs} | set(why) and not set(why) & set(refs) and all(len(w) > 40 for w in why.values())
+    assert len({r["core"] for r in refs.values()}) == len(refs) and all(None not in r["core"] for r in refs.values())          # no two names for one framework
+    assert refs["MAF-5"]["loose"] == refs["MAF-6"]["loose"] and refs["MAF-5"]["elements"] == refs["MAF-6"]["elements"] == {"C", "N", "Zn"}          # the same bonds, told apart by the net alone
+    f, N = evidence.flexible(refs), {"ZIF-8", "UiO-66", "ZIF-90", "MIL-53(Al)", "CAU-13(Al)", "ZIF-67", "Zn2(chdc)2(dabco)", "Zn(bpy) with 2,5-bis(2-nitrobenzyloxy)terephthalate"}; assert {f[refs[n]["core"]]["name"] for n in N} == N == {x["name"] for x in f.values()} and all(x["doi"].startswith("10.") and len(x["evidence"]) > 60 for x in f.values())
+
+
 def test_class_that_usually_survives_is_no_evidence():
     f = dict(cleaned(UIO)); s = evidence.stable(f, "A", [], None); assert s["call"] == "unknown" and s["evidence"] == "none" and "pointer" in s["note"] and "stability = unknown" == judge.stability(s)[2]
 
@@ -340,7 +398,7 @@ def test_uma_is_capped_and_running_out_of_memory_is_no_failure(monkeypatch):
 
 
 def test_a_framework_whose_uptake_was_measured_was_made(screen):
-    s = screen; s.read(s.files); s.group(s.files); s.evidence(); i = next(k for k in s.of if k[0] == "S"); core = evidence.core(s.fact(i)); names, tested = s.names, s.tested
+    s = screen; s.read(s.files); s.group(s.files); s.evidence(); i = next(k for k in s.of if k[0] == "S"); core = ("a", 1, "b"); s.net[i] = dict(core="a", nets=1, net="b"); names, tested = s.names, s.tested
     try:
         s.names, s.tested = {core: ["X"]}, {"X": dict(doi="10.1/x", not_ranked_because=None)}; m = s.made(i); assert m[0] == "made" and (all(r["made"] != "made" for r in s.of[i]) <= ("10.1/x" in m[1]))
         s.tested = {"X": dict(doi="10.1/x", not_ranked_because=order.MODIFIED)}; assert s.made(i)[0] == next((r["made"] for w in ("made", "hypothetical") for r in s.of[i] if r["made"] == w), "unknown")
@@ -353,6 +411,16 @@ def test_keys_are_the_same_in_every_process():
     a, b = (subprocess.run([sys.executable, "-c", code], cwd=prov.ROOT, capture_output=True, text=True) for _ in range(2)); assert a.returncode == 0, a.stderr[-500:]
     assert a.stdout == b.stdout
     with pytest.raises(TypeError): settings.key(object())
+
+
+def test_the_statement_on_simulation_follows_the_record(monkeypatch):
+    f = lambda ok, d: dict(within_tolerance=ok, converged=True, log10_simulated_over_measured=d); r = lambda a, b: dict(validated=a[0] and b[0], frameworks={"ZIF-8": f(*a), "NU-1000": f(*b)}); had = {}
+    def load(p):
+        if "r" not in had: raise FileNotFoundError(p)
+        return had["r"]
+    monkeypatch.setattr(heavy.prov, "load", load); assert "has not been run" in heavy.simulation()
+    had["r"] = r((True, 0.2), (False, -1.0)); assert "passes on ZIF-8 and fails on NU-1000, where HMF binds 10 times too strongly" in heavy.no_gcmc()
+    had["r"] = r((True, 0.2), (True, -0.3)); assert "right concentration range in both frameworks, for HMF alone" in heavy.simulation()
 
 
 def test_chemistry_is_told_from_adsorption():

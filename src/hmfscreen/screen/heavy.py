@@ -27,8 +27,19 @@ from .settings import cfg, key, say
 
 GUESTS = ("HMF", "levulinic_acid", "water")
 LABEL = "UNVALIDATED BINDING ESTIMATE"
-WHY_NOT = {"levulinate": "At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions.",
-           "gcmc": "GCMC and MD are not in the queue: the classical model has failed its two measured isotherms, and a stage that fails its validation returns nothing."}
+WHY_NOT = {"levulinate": "At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions."}
+
+
+def simulation() -> str:
+    """What the tests of the classical model allow, in words."""
+    from ..report_text import filled_short
+    say = "The classical model misses the first slope of both measured HMF isotherms (ZIF-8 and NU-1000). "
+    try: r = prov.load("results/filled_pores.json")
+    except (FileNotFoundError, prov.StaleRecord): return say + "Its test with filled pores has not been run."
+    return say + filled_short(dict(filled_pores=r))
+
+
+def no_gcmc() -> str: return f"GCMC and MD are not in the queue, because a model has to pass every test against measured isotherms first. {simulation()}"
 
 
 class NotPossible(RuntimeError): pass
@@ -195,10 +206,10 @@ def listing(s, out) -> None:
         if g == "levulinic_acid": case = [c for c in case if c == "pH 2.2"] or ["neither: neutral acid, for comparison only"]
         rows.append(dict(rank=r["rank"], mof_id=i, name=", ".join(r["names"]) or None, operating_case=" and ".join(case), task={"bind": "UMA binding estimate", "dft": "DFT check"}[task], molecule=g, status="queued" if not have else x.get("kind", "failed") if "not_assessed" in x else "completed", result_kJ_mol_UNVALIDATED=x.get("energy_kJ_mol"), checkpoint=f"store.sqlite, stage {task}_{g}" if have else None, reason=x.get("not_assessed"), seconds=x.get("seconds"), finished=x.get("finished")))
         if t == ("bind", "levulinic_acid") and v["cases"]["B"]["status"] == judge.PASS: rows.append(dict(rows[-1], operating_case="pH 7", molecule="levulinate", status="not applicable", result_kJ_mol_UNVALIDATED=None, checkpoint=None, reason=WHY_NOT["levulinate"], seconds=None, finished=None))
-    outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows)
+    outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows); ions = sum(x["molecule"] == "levulinate" for x in rows)
     outputs.text(out / "heavy_computation.md", "\n".join(["# Heavy calculations", "", f"Every energy here is an {LABEL}. It stands beside the ranking and never changes it.", "",
-        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT, but it failed both measured isotherms, so it does not predict uptake.",
+        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap, but it failed both measured isotherms, so it does not predict uptake.",
         "- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.",
-        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']}. Jobs: {p['jobs']}, of which {n('completed')} completed, {n('failed')} failed, {n('not applicable')} not applicable, {n('queued')} queued.",
+        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
         f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
-        f"- Machine: {json.dumps(note['machine'])}." if note.get("machine") else "", f"- {WHY_NOT['gcmc']}", f"- {WHY_NOT['levulinate']}", ""]))
+        f"- Machine: {json.dumps(note['machine'])}." if note.get("machine") else "", f"- {no_gcmc()}", f"- {WHY_NOT['levulinate']}", ""]))

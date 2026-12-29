@@ -30,9 +30,14 @@ def early(c, label=None) -> list:
     return [*out, ("C", PASS, None)]
 
 
-def pore(z, fit, flex) -> list:
-    """Checks D to F. flex: published evidence that the framework opens; it turns a failure of the rigid crystal into a pass."""
+ONLY_SMALLER = "though it was shown only for guests smaller than HMF"
+
+
+def pore(z, fit, flex, opens=None) -> list:
+    """Checks D to F. flex: published evidence that the framework opens for a molecule as large as HMF; it turns a failure of the rigid crystal into a pass.
+    opens: such evidence for smaller guests only; it turns a failure into a review."""
     ok = lambda why: (PASS, f"flexibility_override: {why} in the rigid crystal, which alone is not decisive; {flex['doi']}: {' '.join(flex['evidence'].split())}")
+    may = lambda why: (REVIEW, f"{why} in the rigid crystal, which alone is not decisive. The framework is published as one that opens, {ONLY_SMALLER}. {opens['doi']}: {' '.join(opens['evidence'].split())}")
     if z is None: return [("D", OPEN, "no pore size yet")]
     if "not_assessed" in z: return [("D", OPEN, f"Zeo++: {z['not_assessed']}")]
     w, p = pores.width(), z["limiting_A"]; gap = f"opening {p:.2f} A, {'%.2f A narrower than' % (w - p) if p < w else '%.2f A wider than' % (p - w)} HMF ({w:.2f} A)"; kind = pores.network(z)
@@ -41,13 +46,14 @@ def pore(z, fit, flex) -> list:
     v = z["verdict"]; out = []
     if v == "pass": out += [("D", PASS, gap), ("E", PASS, "along " + ", ".join(pores.directions(z)) if pores.directions(z) else kind)]
     elif flex: out += [("D", *ok(gap)), ("E", *ok(kind))]
+    elif opens: out += [("D", *may(gap)), ("E", *may(kind))]
     elif v == "fail": return [("D", FAIL, gap)]
     else: out += [("D", REVIEW, f"{gap}. Within the {limit('pore_review_margin')['value_A']:g} A margin, which is a judgement call"), ("E", REVIEW, f"{kind}; HMF could pass only if the framework gives way")]
     if fit is None: return [*out, ("F", OPEN, "no placement search yet")]
     if "not_assessed" in fit: return [*out, ("F", OPEN, f"placement search: {fit['not_assessed']}")]
     if fit["fits"]: return [*out, ("F", PASS, f"placed after {fit['attempts']:,} attempts")]
     miss = f"no placement of HMF in {fit['attempts']:,} attempts"
-    return [*out, ("F", *ok(miss)) if flex else ("F", FAIL, miss + ": a failure to find one within the search budget, not a proof that none exists")]
+    return [*out, ("F", *ok(miss)) if flex else ("F", *may(miss)) if opens else ("F", FAIL, miss + ": a failure to find one within the search budget, not a proof that none exists")]
 
 
 def stability(s) -> tuple:
@@ -64,13 +70,13 @@ def status(steps) -> tuple:
     return PASS, None, None
 
 
-def verdict(c, z=None, fit=None, stab=None, flex=None, label=None) -> dict:
+def verdict(c, z=None, fit=None, stab=None, flex=None, label=None, opens=None) -> dict:
     """Everything about one structure. stab: {case: stability call}."""
     steps = early(c, label)
-    if status(steps)[0] not in (FAIL, OPEN): steps += pore(z, fit, flex)
+    if status(steps)[0] not in (FAIL, OPEN): steps += pore(z, fit, flex, opens)
     done = status(steps); cases = {}
     for k in CASE:
         mine = [*steps, stability(stab[k])] if done[0] not in (FAIL, OPEN) and stab else steps; cases[k] = dict(zip(("status", "check", "reason"), status(mine)), steps=mine)
     a, b = cases["A"], cases["B"]; best = min((a, b), key=lambda x: (PASS, REVIEW, OPEN, FAIL).index(x["status"])); differ = a["status"] != b["status"]
     note = "; ".join(f"{CASE[k]}: {x['status']}" + (f" ({CHECKS[x['check']]})" if x["check"] else "") for k, x in cases.items()) if differ else None
-    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps))
+    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps))

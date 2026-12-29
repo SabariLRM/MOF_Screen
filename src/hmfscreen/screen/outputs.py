@@ -8,7 +8,7 @@ import csv, json, os, tempfile
 from collections import Counter, defaultdict
 from pathlib import Path
 from .. import prov, stability
-from . import evidence, heavy, judge, order, pores, warn
+from . import evidence, heavy, judge, order, papers, pores, warn
 from .settings import cfg, limit, say
 
 STATUS = (judge.PASS, judge.FAIL, judge.REVIEW, judge.OPEN)
@@ -45,13 +45,18 @@ def manifest(s, log) -> None:
 # ---- what the tables share
 def source(s, i) -> dict:
     r = sorted(s.of[i], key=s.order_of)[0]; made, why, doi = s.made(i); c = s.fact(i)
-    return dict(mof_id=i, name=", ".join(s.names.get(evidence.core(c), []) or sorted({x.split("named ")[1].split(";")[0] for r in s.of[i] if "named " in (x := r["label"] or "")})[:3]) or None, original_filename=r["name"], source=r["dataset"], source_file=r["path"], source_identifier=r["ref"], source_files=len(s.of[i]), other_datasets=sorted({x["dataset"] for x in s.of[i]} - {r["dataset"]}) or None,
+    return dict(mof_id=i, name=", ".join(s.names.get(s.core(i), []) or sorted({x.split("named ")[1].split(";")[0] for r in s.of[i] if "named " in (x := r["label"] or "")})[:3]) or None, original_filename=r["name"], source=r["dataset"], source_file=r["path"], source_identifier=r["ref"], source_files=len(s.of[i]), other_datasets=sorted({x["dataset"] for x in s.of[i]} - {r["dataset"]}) or None,
                 synthesis_status=made, synthesis_evidence=why, structure_doi=doi, formula=c.get("formula"), metals=" ".join(c["metals"]) if c.get("metals") else None, original_sha256=r["sha"])
 
 
 def fingerprint(s, i) -> str | None:
     """Composition, bond graph, number of nets, and the mean distances to the 1st, 10th and 100th neighbour in A."""
     a = s.amd.get(s.sha_of[i]); c = s.fact(i); return f"{c['formula']} | {str(c['signature'])[:16]} | {c['nets']} net{'s' if c['nets'] != 1 else ''}" + (f" | {a[0]:.2f} {a[9]:.2f} {a[99]:.2f}" if a is not None else "") if c.get("signature") else None
+
+
+def framework_id(s, i) -> str | None:
+    """The same for every structure of one framework: surroundings, number of nets, net."""
+    c = s.core(i); return f"{c[0][:8]}-{c[1]}-{c[2][:8]}" if c else None
 
 
 def states(v) -> dict: return {"status_pH_2.2": v["cases"]["A"]["status"], "status_pH_7": v["cases"]["B"]["status"], "overall_status": v["status"], "status_differs_because": v["differs"]}
@@ -94,7 +99,7 @@ def explain(s, r, b) -> str | None:
 def listed(s, r) -> dict:
     """One row of ranking.csv."""
     i = r["id"]; v = s.verdicts[i]; c = s.fact(i); p = r["props"]; g, k, a, w, e = p["geometry"], p["contacts"], p["acid"], p["water"], p["water_eqeq"]; h, l = (a.get(n) or {} for n in ("HMF", "levulinic_acid")); m = r["measured"] or {}; S = s.stability(i); x = r.get("weights") or {}; o = r.get("other_charges") or {}
-    st, so = k.get("strict") or {}, k.get("soft") or {}; hs, ls = h.get("surface") or {}, l.get("surface") or {}; pot = w.get("potential_V") or {}; b = heavy.found(s, i); f = s.flex.get(evidence.core(c)); num = lambda d, q: d.get(q) if "not_assessed" not in d else None; low = lambda n: (b.get(n) or {}).get("energy_kJ_mol"); charge, basis = s.surface.get(i, (None, None))
+    st, so = k.get("strict") or {}, k.get("soft") or {}; hs, ls = h.get("surface") or {}, l.get("surface") or {}; pot = w.get("potential_V") or {}; b = heavy.found(s, i); f = s.flex.get(s.core(i)); num = lambda d, q: d.get(q) if "not_assessed" not in d else None; low = lambda n: (b.get(n) or {}).get("energy_kJ_mol"); charge, basis = s.surface.get(i, (None, None))
     row = dict(rank=r.get("rank"), ranked_by=r.get("ranked_by")) | source(s, i) | dict(structural_fingerprint=fingerprint(s, i), other_structures_of_this_framework=len(r["others"])) | states(v) | {
         "tier_unweighted": r.get("tier"), "rank_unweighted_tier": r.get("tier_rank"), "rank_pH_2.2": r.get("rank_A"), "rank_pH_7": r.get("rank_B"), "equal_weight_score_0_to_1": r.get("equal_weight_score"), "rank_equal_weight": r.get("equal_weight_rank"), "rank_without_hydrophobicity": r.get("rank_without_hydrophobicity"), "in_top_10_with_and_without_hydrophobicity": r.get("top_in_both"), "stays_near_the_top": s.steady.get(i),
         "weight_trials_in_top_10": x.get("times_in_top_10"), "weight_trials_in_top_10_percent": x.get("percent_in_top_10"), "weight_trials_mean_rank": x.get("mean_rank"), "weight_trials_best_rank": x.get("best_rank"), "weight_trials_worst_rank": x.get("worst_rank"),
@@ -109,9 +114,14 @@ def listed(s, r) -> dict:
         "hydrophobic_pocket": pocket(r["dry"], hs), "electrostatic_potential_at_HMF_mean_V": pot.get("mean"), "electrostatic_potential_at_HMF_sd_V": pot.get("sd"),
         "levulinic_acid_fits_per_100000_placements": 1e5 * l["fits"] / l["attempts"] if l.get("attempts") else None, "HMF_fits_per_100000_placements": 1e5 * h["fits"] / h["attempts"] if h.get("attempts") else None, "levulinic_acid_surface_contact_percent": ls.get("contact_percent"), "HMF_advantage_over_levulinic_acid_fit_ratio": a.get("fit_ratio"), "fit_ratio_error": a.get("fit_ratio_error"),
         "HMF_binding_kJ_mol_UNVALIDATED": low("HMF"), "levulinic_acid_binding_kJ_mol_UNVALIDATED": low("levulinic_acid"), "water_binding_kJ_mol_UNVALIDATED": low("water"), "binding_that_is_more_than_adsorption": "; ".join(f"{n.replace('_', ' ')}: {t}" for n, x in b.items() if x and (t := heavy.touching(x))) or None,
-        "stability_pH_2.2": S["A"]["call"], "stability_pH_7": S["B"]["call"], "stability_evidence": evidence.told(S), "stability_doi": sorted({q["doi"] for q in S.values() if q["doi"]}) or None,
+        "stability_pH_2.2": S["A"]["call"], "stability_pH_7": S["B"]["call"], "stability_evidence": evidence.told(S), "stability_doi": sorted({q["doi"] for q in S.values() if q["doi"]}) or None, "own_paper_mentions": mentions(s, [i, *r["others"]]),
         "surface_charge_class_at_pH_7": charge, "surface_charge_basis": basis, "warnings": "; ".join(s.warned.get(i, {}).values()) or None, "warning_kinds": " ".join(s.warned.get(i, {})) or None, "flexibility_evidence": f"flexibility_override, {f['doi']}: {f['evidence']}" if v["flexibility_override"] and f else None}
     return row | dict(notes_and_missing_values=explain(s, r, b))
+
+
+def mentions(s, ids) -> str | None:
+    """What the abstracts of a framework's own papers mention about water, acid and pH: a pattern search that nobody has read, and no evidence."""
+    D = dict.fromkeys(r["doi"] for i in ids for r in s.of[i] if r["doi"]); return "; ".join(f"{d}: {s.mentions[d]}" for d in D if d in s.mentions) or None
 
 
 def pocket(dry, surface) -> str | None:
@@ -141,19 +151,20 @@ def export(s, i, folder) -> None:
 def write(s, rows, out, where) -> dict:
     """All tables of one run, for the whole set and for each collection, and the report. Returns the counts."""
     from . import report
-    out.mkdir(parents=True, exist_ok=True); V = s.verdicts; warn_all(s); s.steady = {}; [s.steady.setdefault(i, f"in the first {n} whatever is chosen") for n in (10, 25, 50, 100) for i in order.robust(s.ranking, n)]; ranked = [listed(s, r) for r in [*s.ranking, *s.unranked]]; table(out / "ranking.csv", ranked)
-    base = {i: source(s, i) for i in V}; failed, review, opened, unknown = [], [], [], []
+    out.mkdir(parents=True, exist_ok=True); V = s.verdicts; s.mentions = papers.pointers({r["doi"] for i, v in V.items() if v["status"] == judge.PASS for r in s.of[i] if r["doi"]}); warn_all(s); s.steady = {}; [s.steady.setdefault(i, f"in the first {n} whatever is chosen") for n in (10, 25, 50, 100) for i in order.robust(s.ranking, n)]; ranked = [listed(s, r) for r in [*s.ranking, *s.unranked]]; table(out / "ranking.csv", ranked)
+    base = {i: source(s, i) for i in V}; failed, review, opened, unknown = [], [], [], []; stands = {r["core"]: r["id"] for r in [*s.ranking, *s.unranked]}
     for i, v in V.items():
         a, b = v["cases"]["A"], v["cases"]["B"]; at = lambda st: [judge.CASE[k] for k in judge.CASE if v["cases"][k]["status"] == st]
         for st, L in ((judge.FAIL, failed), (judge.REVIEW, review), (judge.OPEN, opened)):
             if hit := [(k, x) for k, x in v["cases"].items() if x["status"] == st]:
                 k, x = hit[0]; row = base[i] | dict(overall_status=v["status"], operating_condition=" and ".join(at(st)), check=x["check"], check_name=judge.CHECKS[x["check"]], reason=x["reason"])
+                if v["status"] != judge.PASS: row["another_crystal_of_this_framework_passes"] = stands.get(s.core(i))
                 L.append(row | (dict(evidence=(s.stability(i)[k]["doi"] or "class rule") if x["check"] == "G" else f"cleaned structure {i}, stage records in store.sqlite") if st == judge.FAIL else dict(needed=NEEDED.get(x["check"], "a correct file")) if st == judge.REVIEW else dict(stage=judge.CHECKS[x["check"]])))
         if i in s.opening and any((x := step(v, k, "G")) and x[2] == "stability = unknown" for k in judge.CASE):
             S = s.stability(i); unknown.append(base[i] | states(v) | dict(unknown_at=" and ".join(judge.CASE[k] for k in judge.CASE if S[k]["call"] == "unknown"), metal_linker_class=S["A"]["metal_linker_class"], note=S["A"]["note"]))
-    table(out / "failed.csv", failed); table(out / "review.csv", review); table(out / "not_assessed.csv", opened); table(out / "unknown_stability.csv", unknown)
+    table(out / "failed.csv", failed); table(out / "review.csv", review); table(out / "not_assessed.csv", opened); table(out / "unknown_stability.csv", unknown); table(out / "stability_findings.csv", evidence.findings((i, s.core(i) or i, s.stability(i)) for i in s.fits))
     where_ranked = {r["mof_id"]: r["rank"] for r in ranked}; through = {j: r["id"] for r in [*s.ranking, *s.unranked] for j in r["others"]}
-    table(out / "structures.csv", [base[i] | dict(structural_fingerprint=fingerprint(s, i)) | states(v) | dict(first_open_or_failing_check=v["check"], reason=v["reason"], rank=where_ranked.get(i), ranked_through=through.get(i), all_source_files=" | ".join(f"{r['dataset']}: {r['path']}" for r in sorted(s.of[i], key=s.order_of))) for i, v in V.items()])
+    table(out / "structures.csv", [base[i] | dict(structural_fingerprint=fingerprint(s, i), framework_id=framework_id(s, i)) | states(v) | dict(first_open_or_failing_check=v["check"], reason=v["reason"], rank=where_ranked.get(i), ranked_through=through.get(i), all_source_files=" | ".join(f"{r['dataset']}: {r['path']}" for r in sorted(s.of[i], key=s.order_of))) for i, v in V.items()])
     summary = []; by = defaultdict(set); n = Counter(); bad = Counter()
     for r in rows: i = s.rep[r["sha"]]; by[r["dataset"]].add(i); n[r["dataset"]] += 1; bad[r["dataset"]] += "unreadable" in s.facts[r["sha"]]
     for d in s.registry:

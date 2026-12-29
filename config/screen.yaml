@@ -99,7 +99,8 @@ thresholds:
     clean_s: 120
     zeo_s: 600
     property_s: 900
-    justification: A step that takes longer on one structure is stopped, and the structure is reported as not assessed.
+    abstracts_s: 1800
+    justification: A step that takes longer on one structure is stopped, and the structure is reported as not assessed. Fetching abstracts stops after its limit and keeps what it has.
 
 # Zeo++ probes: HMF's narrowest width for its own accessibility, nitrogen's 1.86 A for the surface area and pore volume CoRE MOF tabulates.
 probe_nitrogen_A: 1.86
@@ -123,3 +124,74 @@ heavy:
   steps: 150
   job_hours: 2.0
   disk_GiB: 10
+
+# ---- Frameworks with published evidence that the original database list does not hold
+# The supplied crystal file each one is recognised by, and how that file was identified (2026-12-29). Names as in config/benchmark.yaml. The metal, the linker
+# with the places of its groups, and the net were worked out from the file. A structure counts as the framework only if it has the same bonds and the same net.
+references:
+  ZIF-90: {path: dataset/litmof_db_ccdc/FSR/neutral/YESYAZ.cif, identified_by: "zinc with imidazole-2-carbaldehyde and ZIF-8's sodalite net, as in 10.1021/ja805222x; cell within 0.2% of the crystal of that paper (COD 4108377), which lays two orientations of each aldehyde over each other and cannot be assessed"}
+  MIL-100(Al): {path: data/coremof2024/SI/NCR/both/cm901983a_si_001_FSR_pacman.cif, identified_by: "supporting information of the paper that reports it, 10.1021/cm901983a; also open as COD 4001058 (cubic, 71.69 A)"}
+  MOF-808: {path: dataset/CSD_MOF_Collection-2/dushil_P1_H.cif, identified_by: "Zr6 nodes that six trimesates join, two trimesates and six formates to a node, and the same net as the crystal of 10.1021/ja500330a, whose disordered formates keep it from being assessed"}
+  CAU-23(Al): {path: dataset/litmof_db_ccdc/FSR/neutral/ZOVHUQ.cif, identified_by: "aluminium hydroxide chains with thiophene-2,5-dicarboxylate, half of the aluminium atoms with their two hydroxides side by side and half with them opposite, as described in 10.1038/s41467-019-10960-0"}
+  MIL-53(Al)-FA: {path: dataset/litmof_db_ccdc/FSR/neutral/DOYBEA.cif, identified_by: "aluminium fumarate with MIL-53's chains and net, from its structure paper 10.1002/anie.201410459"}
+  MAF-5: {path: dataset/litmof_db_ccdc/FSR/neutral/MECWIB.cif, identified_by: "zinc 2-ethylimidazolate with the net of the zeolite analcime (ANA), as in 10.1002/anie.200503778"}
+  MAF-6: {path: dataset/litmof_db_ccdc/FSR/neutral/IGOGOD.cif, identified_by: "zinc 2-ethylimidazolate with the net of the zeolite RHO, as in 10.1002/anie.200503778"}
+  CAU-13(Al): {path: data/coremof2024/SI/NCR/both/c6dt03998g2_FSR_pacman.cif, identified_by: "aluminium hydroxide chains with trans-1,4-cyclohexanedicarboxylate; supporting information of 10.1039/c6dt03998g"}
+  ZIF-67: {path: dataset/litmof_db_ccdc/FSR/neutral/GITTOT.cif, identified_by: "cobalt 2-methylimidazolate with the sodalite net, from its paper 10.1126/science.1152516"}
+  Zn2(chdc)2(dabco): {path: dataset/litmof_db_ccdc/FSR/neutral/PACDAC.cif, identified_by: "zinc with 1,4-cyclohexanedicarboxylate and dabco, from its paper 10.1021/acs.inorgchem.0c02125"}
+  Zn(bpy) with 2,5-bis(2-nitrobenzyloxy)terephthalate: {path: dataset/litmof_db_ccdc/FSR/neutral/YALTIS.cif, identified_by: "zinc with this linker and 4,4'-bipyridine, from its paper 10.1021/acsami.1c10061"}
+# Measured frameworks for which no matching open crystal was found, searched on 2026-12-29 in the supplied files (metal, linker, net) and in the Crystallography Open Database.
+no_reference:
+  ZIF-93: "no zinc 4-methylimidazole-5-carbaldehyde with this net among the supplied files, none in the Crystallography Open Database by composition or by its paper"
+  MIL-53(Al)-TDC: "the supplied aluminium thiophenedicarboxylates all have CAU-23's chains, not MIL-53's. None of the 34 entries of aluminium with sulfur, carbon and oxygen in the Crystallography Open Database is such a framework"
+  MIL-53(Al)-NDC: "the paper's supplement does not say which naphthalenedicarboxylate it used. The supplied files hold the 1,4 compound (WOJJOV) and a closed form of the 2,6 compound (PARPII), and the Crystallography Open Database has the 1,4 compound (4108452); choosing one would be a guess"
+  MIL-53(Al)-BPDC: "no aluminium biphenyldicarboxylate with MIL-53's chains among the supplied files or in the Crystallography Open Database; those that hold this linker are MOF-520"
+  UiO-67-2AS(10): "UiO-67 grafted with an aminosilane (10.1021/acssuschemeng.4c09346); no crystal file describes the grafted material, and the bare parent is another adsorbent"
+# Flexible frameworks beside those in config/flexible.yaml, under the same rule: published evidence that a molecule at least as large as HMF gets into the pores.
+flexible:
+  - {name: ZIF-90, doi: 10.1021/jacs.7b10897, access: abstract, hmf_specific_doi: 10.1016/j.ces.2014.07.017, evidence: "Its linkers rotate and widen the windows (single-crystal diffraction under pressure and simulation). It takes up 307 mg/g HMF from water (10.1016/j.ces.2014.07.017), several times what the outside of its 85 nm particles could hold"}
+  - {name: MIL-53(Al), doi: 10.1016/j.scitotenv.2020.137449, access: abstract, evidence: "Its pores breathe, and in water they take up drug molecules larger than HMF, which this paper ascribes to the breathing. Xylenes open them from the vapour (10.1002/chem.200802672)"}
+  - {name: CAU-13(Al), doi: 10.1021/ic500288w, access: abstract, evidence: "Its pores open wider for xylenes, and its crystals with o-xylene inside were solved (COD 4338112). o-Xylene is larger than HMF by both measures used here (narrowest width 4.18 against 4.14 A, smallest projection circle 7.55 against 6.65 A). In water its closed form opens for pyrazines (10.1039/c6dt03998g)"}
+  - {name: ZIF-67, doi: 10.1021/acsami.1c12166, access: abstract, evidence: "In the liquid all three xylenes diffuse into it, two to three times as fast as into ZIF-8. o-Xylene is larger than HMF by both measures used here (narrowest width 4.18 against 4.14 A, smallest projection circle 7.55 against 6.65 A)"}
+  - {name: Zn2(chdc)2(dabco), doi: 10.1021/acs.inorgchem.0c02125, access: abstract, evidence: "It breathes as its cyclohexane rings change shape. Cyclohexane vapour, which enters in several steps, is larger than HMF by both measures used here (narrowest width 5.04 against 4.14 A, smallest projection circle 6.72 against 6.65 A)"}
+  - {name: "Zn(bpy) with 2,5-bis(2-nitrobenzyloxy)terephthalate", doi: 10.1021/acsami.1c10061, access: abstract, evidence: "Guests make it breathe. It takes o-xylene out of mixtures with the other xylenes, and o-xylene is larger than HMF by both measures used here (narrowest width 4.18 against 4.14 A, smallest projection circle 7.55 against 6.65 A)"}
+# Frameworks whose own papers report that they open, breathe or change their pores with guests, but only for guests smaller than HMF. A crystal that is too narrow then goes to review: the rigid
+# crystal alone must not reject a flexible framework, and nothing shows that HMF gets in. Found by reading the abstracts of the papers behind the structures that fail checks D to F; all from abstracts.
+# metals, files: the statement holds only for the paper's frameworks with these metals, or for files whose names begin like this.
+flexible_for_smaller_guests:
+  - {doi: 10.1002/advs.202207127, metals: [Mo, W], evidence: "A gate in it opens for acetylene. The chromate member of the series stays closed once it has been emptied"}
+  - {doi: 10.1002/anie.200705986, evidence: "It takes up guests selectively and in steps while the crystal changes its structure; the paper compares it to a sponge"}
+  - {doi: 10.1002/anie.201306304, evidence: "Its pores open and close as terephthalate leaves and returns under water or ammonia, which lets small solvent molecules in and out"}
+  - {doi: 10.1002/anie.202308438, evidence: "Its pores change in several steps as carbon dioxide and two-carbon hydrocarbons enter"}
+  - {doi: 10.1002/chem.201602087, evidence: "A gate in it opens for carbon dioxide above a threshold pressure"}
+  - {doi: 10.1002/chem.202203773, evidence: "A gallium member of the MIL-53 family; its narrow pores open and close with heat, water and nitrogen"}
+  - {doi: 10.1002/cjoc.202100263, evidence: "Its pillars and layers swing over, and the guest decides which of them does"}
+  - {doi: 10.1002/cssc.201100378, evidence: "Its pores breathe between a very narrow, a narrow and a large form, depending on the gas and its pressure"}
+  - {doi: 10.1021/acs.cgd.8b00664, evidence: "One of six dynamic frameworks whose crystals change when water leaves; five of them change back when it returns"}
+  - {doi: 10.1021/acs.chemmater.4c02251, files: [cm4c02251_si_002, cm4c02251_si_003], evidence: "Its triazolate rings can turn, which widens the windows for three-carbon gases. The hydroxyl member of the series is held rigid by hydrogen bonds"}
+  - {doi: 10.1021/acs.inorgchem.0c03583, evidence: "One of four isomers whose frameworks flex to different degrees; the abstract does not say how far this one does"}
+  - {doi: 10.1021/acs.inorgchem.6b00320, evidence: "It shrinks and swells reversibly, set off by carbon dioxide"}
+  - {doi: 10.1021/acsami.7b12925, evidence: "One of a family of cobalt frameworks that change their structure when co-ligand or solvent is exchanged"}
+  - {doi: 10.1021/acsmaterialslett.3c00068, evidence: "It closes when emptied and opens again under carbon dioxide at 195 K"}
+  - {doi: 10.1021/cg9014948, evidence: "Its framework shrinks when solvent leaves and swells as gases enter"}
+  - {doi: 10.1021/cm9025683, metals: [Cu], files: [BUSQUC], evidence: "Guests change its structure, and the paper calls it flexible, in contrast to its rigid relative"}
+  - {doi: 10.1021/ja075408b, evidence: "It takes up benzene, toluene and mesitylene, and its framework flexes to do so. All three are narrower than HMF at their narrowest"}
+  - {doi: 10.1021/ja201170c, evidence: "It opens as gases, water and alcohols enter; the layered form more than the three-dimensional one"}
+  - {doi: 10.1021/ja910600b, evidence: "A gate in it opens for nitric oxide above 0.275 bar"}
+  - {doi: 10.1021/jacs.0c08794, evidence: "Its zinc nodes distort with the guest, and the crystal loses its periodic order and regains it"}
+  - {doi: 10.1021/jacs.7b03850, evidence: "It closes when emptied, as its ligands and pillars turn, and opens again for acetylene"}
+  - {doi: 10.1021/jacs.9b07807, evidence: "Its framework adapts to ethane, propene and propane, each in its own way"}
+  - {doi: 10.1021/jacs.9b10268, evidence: "Its narrowest windows open for hydrogen as it warms from 25 K"}
+  - {doi: 10.1021/jp312179e, evidence: "Its pores are closed when empty, swell with water and open wide with heat"}
+  - {doi: 10.1039/b809419e, evidence: "It breathes in steps that depend on the metal"}
+  - {doi: 10.1039/b817563b, evidence: "It breathes: the pores are closed when empty and open with heat"}
+  - {doi: 10.1039/c2ce26058a, evidence: "Both forms reported change their structure when solvent leaves, one of them reversibly"}
+  - {doi: 10.1039/c3ta13981f, evidence: "Its benzimidazolates turn and open the windows for carbon dioxide (neutron diffraction)"}
+  - {doi: 10.1039/c5ce01087j, files: [c5ce01087j2_1], evidence: "It breathes: the crystal changes when water leaves and changes back when it returns"}
+  - {doi: 10.1039/c7ta11158d, evidence: "Movable molecular gates divide its channels and let some molecules in"}
+  - {doi: 10.1039/d1qm00251a, evidence: "Solvent makes its interdigitated layers flex"}
+  - {doi: 10.1039/d2qi00023g, evidence: "Heat and solvent change its crystal structure reversibly"}
+  - {doi: 10.1039/d2ta09746j, evidence: "Above a threshold pressure of carbon dioxide its fluorinated rings turn together and open the way to another site"}
+  - {doi: 10.1039/d3sc06611h, evidence: "Gates in it open in several steps for carbon dioxide"}
+  - {doi: 10.1039/d3ta03300g, evidence: "It switches between a closed and an open form under carbon dioxide, water or methane"}
+  - {doi: 10.1063/4.0000015, evidence: "The paper follows how this flexible framework changes as its water leaves"}

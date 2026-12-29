@@ -24,3 +24,5 @@ results/.expensive.lock
 /results/screen/*/datasets/
 /results/screen/*/structures/
 /results/screen/*/heavy/
+# abstracts fetched for the screen: other people's texts
+/data/abstracts/screen.json

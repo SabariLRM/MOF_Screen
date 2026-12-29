@@ -13,7 +13,7 @@ from scipy.spatial import cKDTree
 from .. import channels, db, guests, henry, packing, prov, raspa, widom
 from ..channels import TH, fib
 from ..framework import RVDW
-from . import pores, store, warn
+from . import insert, pores, store, warn
 from .settings import cfg
 
 T = henry.T
@@ -108,9 +108,9 @@ def acid(text) -> dict:
 
 
 def water(job) -> dict:
-    """Water's Henry coefficient with given charges, as the original pipeline computes it, and the potential HMF's atoms meet in the same field."""
+    """Water's Henry coefficient with given charges, by the original pipeline's sums and with its random numbers, and the potential HMF's atoms meet in the same field."""
     text, q, potential = job; f = pores.load(text); w = raspa.spce()
-    with every_element(): host = widom.Host(f, q)
+    with every_element(): host = insert.Host(f, q)
     r = widom.widom(host, w, T, henry.SHORT, 1)
     if not henry.settled(r): r = widom.widom(host, w, T, henry.LONG, 1)
     r["converged"] = henry.settled(r); r["dry"] = -math.log10(r["henry_mol_kg_Pa"]) if r["henry_mol_kg_Pa"] > 0 else None; r["dry_error"] = r["henry_err"] / r["henry_mol_kg_Pa"] / math.log(10) if r["henry_mol_kg_Pa"] > 0 else None

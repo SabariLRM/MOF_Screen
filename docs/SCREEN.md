@@ -49,6 +49,9 @@ distances, 10.46793/match.87-3.529W). The last one covers lattice and coordinate
 see handedness: mirror images count as one structure, which is right here because HMF is not chiral. A different linker or functional group changes the composition or
 the bond graph, so relatives are not merged. Every source file stays linked to its structure in `structures.csv`.
 
+One of the files stands for the structure, and the others take its verdict. Two determinations of one crystal can differ by a tenth of an angstrom in their
+opening, so close to a limit a duplicate would sometimes have been judged otherwise. The final check measures 300 of them on their own and `integrity.md` says how many.
+
 Several structures can be determinations of the **same framework**: the bond graph agrees once unbound species, terminal ligands and hydrogens are
 left out, and the metals and linkers close into the same net. The bond graph alone is not enough. Polymorphs such as NU-1000 and NU-901 have the same
 surroundings around every atom, and the first pass over the supplied files took them for one framework. `nets.py` counts the metals and linkers that lie 1, 2, 3 ... 20
@@ -121,6 +124,8 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   is computed at full accuracy. After the full run 300 of the quick verdicts are repeated.
 - Zeo++ stops on crystals without hydrogen atoms. They are given one hydrogen hidden inside a larger atom, which leaves the pores unchanged.
 - Calculations use the primitive cell. The cleaned CIF keeps the file's own cell.
+- Water's affinity comes from a faster program (`insert.c`) than in the original pipeline, with the same sums and the same random numbers. On 8 frameworks with PACMAN's
+  charges the Henry coefficients of the two agree to 0.01%, and on 40 with deliberately wild charges to 0.3%.
 - Water's affinity uses the original pipeline's force field. Elements it lacks (lanthanides, alkaline earths, iodine and others) take UFF's published values.
 - A framework whose metal-linker class usually survives in water is still `unknown`. A class with published breakdown at the feed's pH fails;
   exceptions exist, so an individual framework may be rejected wrongly.

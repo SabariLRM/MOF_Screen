@@ -160,35 +160,49 @@ flexible:
 # metals, files: the statement holds only for the paper's frameworks with these metals, or for files whose names begin like this.
 flexible_for_smaller_guests:
   - {doi: 10.1002/advs.202207127, metals: [Mo, W], evidence: "A gate in it opens for acetylene. The chromate member of the series stays closed once it has been emptied"}
+  - {doi: 10.1002/anie.200453923, evidence: "One of two layered frameworks that change size when water leaves: one grows, the other shrinks"}
   - {doi: 10.1002/anie.200705986, evidence: "It takes up guests selectively and in steps while the crystal changes its structure; the paper compares it to a sponge"}
   - {doi: 10.1002/anie.201306304, evidence: "Its pores open and close as terephthalate leaves and returns under water or ammonia, which lets small solvent molecules in and out"}
   - {doi: 10.1002/anie.202308438, evidence: "Its pores change in several steps as carbon dioxide and two-carbon hydrocarbons enter"}
+  - {doi: 10.1002/chem.201100176, evidence: "Its linkers rearrange when water leaves; in one kind of channel water comes and goes reversibly"}
   - {doi: 10.1002/chem.201602087, evidence: "A gate in it opens for carbon dioxide above a threshold pressure"}
   - {doi: 10.1002/chem.202203773, evidence: "A gallium member of the MIL-53 family; its narrow pores open and close with heat, water and nitrogen"}
   - {doi: 10.1002/cjoc.202100263, evidence: "Its pillars and layers swing over, and the guest decides which of them does"}
   - {doi: 10.1002/cssc.201100378, evidence: "Its pores breathe between a very narrow, a narrow and a large form, depending on the gas and its pressure"}
+  - {doi: 10.1002/ejic.201700107, evidence: "Its stiff chains buckle when it is emptied, which takes away most of the pore volume, and straighten with guests"}
+  - {doi: 10.1002/ejic.202001085, evidence: "A gallium member of the MIL-53 family with ferrocene in its walls; its pores change with the guest, shown for pyrazine and iodine"}
+  - {doi: 10.1021/acs.cgd.6b00610, evidence: "Its crystals change reversibly when water leaves and returns, and take water up in steps"}
   - {doi: 10.1021/acs.cgd.8b00664, evidence: "One of six dynamic frameworks whose crystals change when water leaves; five of them change back when it returns"}
   - {doi: 10.1021/acs.chemmater.4c02251, files: [cm4c02251_si_002, cm4c02251_si_003], evidence: "Its triazolate rings can turn, which widens the windows for three-carbon gases. The hydroxyl member of the series is held rigid by hydrogen bonds"}
   - {doi: 10.1021/acs.inorgchem.0c03583, evidence: "One of four isomers whose frameworks flex to different degrees; the abstract does not say how far this one does"}
   - {doi: 10.1021/acs.inorgchem.6b00320, evidence: "It shrinks and swells reversibly, set off by carbon dioxide"}
+  - {doi: 10.1021/acs.inorgchem.6b02719, evidence: "Its paper calls the interlocked layers dynamic, from powder diffraction at rising temperature"}
+  - {doi: 10.1021/acs.inorgchem.7b01657, evidence: "Its paper reports a gate that opens for gases"}
   - {doi: 10.1021/acsami.7b12925, evidence: "One of a family of cobalt frameworks that change their structure when co-ligand or solvent is exchanged"}
   - {doi: 10.1021/acsmaterialslett.3c00068, evidence: "It closes when emptied and opens again under carbon dioxide at 195 K"}
+  - {doi: 10.1021/cg101435b, evidence: "Its narrow channels adapt to the guest, seen in crystals with water, dichloromethane, acetonitrile and nothing in them"}
   - {doi: 10.1021/cg9014948, evidence: "Its framework shrinks when solvent leaves and swells as gases enter"}
   - {doi: 10.1021/cm9025683, metals: [Cu], files: [BUSQUC], evidence: "Guests change its structure, and the paper calls it flexible, in contrast to its rigid relative"}
   - {doi: 10.1021/ja075408b, evidence: "It takes up benzene, toluene and mesitylene, and its framework flexes to do so. All three are narrower than HMF at their narrowest"}
   - {doi: 10.1021/ja201170c, evidence: "It opens as gases, water and alcohols enter; the layered form more than the three-dimensional one"}
+  - {doi: 10.1021/ja3073512, evidence: "It flexes as carbon dioxide enters, followed on single crystals"}
   - {doi: 10.1021/ja910600b, evidence: "A gate in it opens for nitric oxide above 0.275 bar"}
+  - {doi: 10.1021/jacs.0c02594, evidence: "Its closed cavities open for acetylene"}
   - {doi: 10.1021/jacs.0c08794, evidence: "Its zinc nodes distort with the guest, and the crystal loses its periodic order and regains it"}
   - {doi: 10.1021/jacs.7b03850, evidence: "It closes when emptied, as its ligands and pillars turn, and opens again for acetylene"}
+  - {doi: 10.1021/jacs.8b06062, evidence: "It expands around carbon dioxide and collapses again when the gas leaves"}
   - {doi: 10.1021/jacs.9b07807, evidence: "Its framework adapts to ethane, propene and propane, each in its own way"}
   - {doi: 10.1021/jacs.9b10268, evidence: "Its narrowest windows open for hydrogen as it warms from 25 K"}
   - {doi: 10.1021/jp312179e, evidence: "Its pores are closed when empty, swell with water and open wide with heat"}
   - {doi: 10.1039/b809419e, evidence: "It breathes in steps that depend on the metal"}
   - {doi: 10.1039/b817563b, evidence: "It breathes: the pores are closed when empty and open with heat"}
+  - {doi: 10.1039/c2cc38092g, evidence: "Its paper reports that it breathes; the abstract speaks of carbon dioxide and nitrogen only"}
   - {doi: 10.1039/c2ce26058a, evidence: "Both forms reported change their structure when solvent leaves, one of them reversibly"}
+  - {doi: 10.1039/c3cc49106d, evidence: "Its crystals change reversibly as solvent or iodine leaves and returns"}
   - {doi: 10.1039/c3ta13981f, evidence: "Its benzimidazolates turn and open the windows for carbon dioxide (neutron diffraction)"}
   - {doi: 10.1039/c5ce01087j, files: [c5ce01087j2_1], evidence: "It breathes: the crystal changes when water leaves and changes back when it returns"}
   - {doi: 10.1039/c7ta11158d, evidence: "Movable molecular gates divide its channels and let some molecules in"}
+  - {doi: 10.1039/c9dt04836g, evidence: "A gate in it opens for nitrogen, oxygen, argon, nitric oxide and carbon dioxide, each above a pressure of its own"}
   - {doi: 10.1039/d1qm00251a, evidence: "Solvent makes its interdigitated layers flex"}
   - {doi: 10.1039/d2qi00023g, evidence: "Heat and solvent change its crystal structure reversibly"}
   - {doi: 10.1039/d2ta09746j, evidence: "Above a threshold pressure of carbon dioxide its fluorinated rings turn together and open the way to another site"}

@@ -10,7 +10,7 @@ import json, math, random, subprocess, sys, time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from .. import prov
-from . import baseline, discover, evidence, heavy, judge, outputs, pores, protect, store
+from . import baseline, discover, evidence, heavy, judge, outputs, pores, protect, report, store
 from .settings import cfg, key, limit, say
 
 FAILURES = 0.10          # share of pilot structures that may be lost to tools; a judgement call
@@ -106,12 +106,20 @@ def pilot(s) -> bool:
     outputs.text(out / "quality_gate.md", "\n".join(["# Quality gate of the pilot", "", f"**{'Passed' if passed else 'NOT passed'}**, {rec['finished']}. {__doc__.strip().split(chr(10) * 2)[1]}", "", *(f"- {'pass' if b else '**FAIL**'}: {a}. {d}" for a, b, d in C), "", "The selection is in `selection.csv`.", ""])); say("\n".join(f"  {'pass' if b else 'FAIL'}: {a}: {d}" for a, b, d in C)); return passed
 
 
+def twins(s, n, rng) -> tuple:
+    """Files that count as duplicates take the pore verdict of one of them. Here a random sample of those close to a limit is measured on its own: how many, and (structure, the one that stands for it, shared verdict, own verdict) where the two differ."""
+    from . import main
+    L = sorted({(c, i) for h, i in s.rep.items() if (c := s.facts[h].get("cid")) and c != i and s.opening.get(i, {}).get("accuracy") == "full"}); L = rng.sample(L, min(n, len(L)))
+    store.compute(s.st, "diameters", [(c, (s.db, c)) for c, _ in L], main.do_diameters, baseline.diameters_key(), s.workers, s.limits["zeo_s"]); own = dict(s.st.all("diameters", {c for c, _ in L}))
+    got = [(c, i, s.opening[i]["verdict"], pores.settle(own[c]["limiting_A"], 0.0, 0.0)) for c, i in L if "limiting_A" in own.get(c, {})]; return len(got), [x for x in got if x[2] != x[3]]
+
+
 def final(s) -> dict:
     """After the full run: counts, protected files, every original, and a random sample of verdicts that rested on a quick Zeo++ value."""
     from . import main
     rng = random.Random(1); quick = sorted(i for i, z in s.opening.items() if z.get("accuracy") in ("quick", "S4")); take = rng.sample(quick, min(300, len(quick))); store.compute(s.st, "diameters", [(i, (s.db, i)) for i in take], main.do_diameters, baseline.diameters_key(), s.workers, s.limits["zeo_s"])
     full = dict(s.st.all("diameters", set(take))); wrong = [i for i in take if "limiting_A" in full[i] and pores.settle(full[i]["limiting_A"], 0.0, 0.0) != s.opening[i]["verdict"]]; tried = sum("limiting_A" in full[i] for i in take)
-    r = dict(finished=time.strftime("%Y-%m-%d %H:%M"), does_not_add_up=reconcile(s, s.files), protected_changed=protect.changed(), baseline_changed=protect.changed("baseline"), originals_changed=originals(s, s.files), originals_checked=len(s.files), quick_verdicts_repeated=tried, quick_verdicts_wrong=wrong); prov.write_json(s.out / "integrity.json", r)
+    r = dict(finished=time.strftime("%Y-%m-%d %H:%M"), does_not_add_up=reconcile(s, s.files), protected_changed=protect.changed(), baseline_changed=protect.changed("baseline"), originals_changed=originals(s, s.files), originals_checked=len(s.files), quick_verdicts_repeated=tried, quick_verdicts_wrong=wrong, duplicates_measured_alone=(t := twins(s, 300, rng))[0], duplicates_with_another_verdict_alone=t[1]); prov.write_json(s.out / "integrity.json", r)
     line = lambda ok, a, b: f"- {'pass' if ok else '**FAIL**'}: {a if ok else b}"
     outputs.text(s.out / "integrity.md", "\n".join(["# Integrity after the full run", "", r["finished"], "", line(not r["does_not_add_up"], "files, structures, checks and ranks add up", "; ".join(r["does_not_add_up"])), line(not r["protected_changed"], "UMA's code, weights and geometries and the CP2K inputs and outputs have the recorded SHA-256", ", ".join(r["protected_changed"])),
-        line(not r["baseline_changed"], "the baseline results have the recorded SHA-256", ", ".join(r["baseline_changed"][:10])), line(not r["originals_changed"], f"all {r['originals_checked']:,} source CIFs hashed again, none changed", ", ".join(r["originals_changed"][:10])), line(not wrong, f"{tried} random structures settled by a quick Zeo++ value were run again at full accuracy, and every verdict stood", f"{len(wrong)} of {tried} quick verdicts were wrong: {', '.join(wrong[:10])}"), ""])); say((s.out / "integrity.md").read_text()); return r
+        line(not r["baseline_changed"], "the baseline results have the recorded SHA-256", ", ".join(r["baseline_changed"][:10])), line(not r["originals_changed"], f"all {r['originals_checked']:,} source CIFs hashed again, none changed", ", ".join(r["originals_changed"][:10])), line(not wrong, f"{tried} random structures settled by a quick Zeo++ value were run again at full accuracy, and every verdict stood", f"{len(wrong)} of {tried} quick verdicts were wrong: {', '.join(wrong[:10])}"), f"- note: {report.shared(r)}", ""])); say((s.out / "integrity.md").read_text()); return r

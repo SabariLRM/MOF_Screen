@@ -6,9 +6,10 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from ase import Atoms
-from hmfscreen import db, prov, rank, raspa
-from hmfscreen.framework import read_p1
-from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, store, warn
+from scipy.spatial import cKDTree
+from hmfscreen import db, guests, prov, rank, raspa, widom
+from hmfscreen.framework import Framework, read_p1
+from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, insert, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -344,6 +345,16 @@ def test_force_field_covers_every_element_and_changes_none():
     assert raspa.framework_lj() == old
 
 
+@pytest.mark.parametrize("name,split", [(ZIF, None), (UIO, None), (UIO, 0.0), (MIL, None)])
+def test_fast_insertions_repeat_the_original_ones(name, split, monkeypatch):
+    """The screen's insertion program against the original pipeline's: the same energy at the same places, for water and for a guest with fifteen atoms, and the same Henry coefficient from the same random numbers. A split at 0 A^3 tries the settings for very large cells."""
+    if split is not None: monkeypatch.setattr(insert, "SPLIT", (split, *insert.SPLIT[1:]))
+    f = Framework(prov.ROOT / db.cif(name)); a, b = widom.Host(f), insert.Host(f); rng = np.random.default_rng(4); p, r = rng.random((4000, 3)) @ a.h, widom.rotations(rng, 4000); assert b.alpha == (0.5 if split is None else widom.ALPHA)
+    for g in (raspa.spce(), guests.model("HMF")): x, y = a.energy(g, p, r), b.energy(g, p, r); k = np.isfinite(x) & (x < 5000); assert np.isfinite(y[k]).all() and np.allclose(x[k], y[k], atol=0.3) and (y[~np.isfinite(x)] > 5000).all()
+    probe = dict(xyz=[[0, 0, 0]], charges=[1.0], lj=[(0.0, 1.0)]); x, y = a.energy(probe, p, r), b.energy(probe, p, r); k = cKDTree(a.atoms[:, :3]).query(p)[0] > 1.5; assert k.sum() > 1000 and np.allclose(x[k], y[k], atol=1.0)          # the electrostatic potential: a charge without a core, wherever an atom of a molecule can be. Closer to a nucleus both are up to 3 K off an exact sum
+    x, y = (widom.widom(h, raspa.spce(), 298.0, 50000, 1) for h in (a, b)); assert y["henry_mol_kg_Pa"] == pytest.approx(x["henry_mol_kg_Pa"], rel=1e-3) and y["henry_err"] == pytest.approx(x["henry_err"], rel=5e-3)
+
+
 def net(i): return nets.framework(cif(atoms(i)))
 def test_polymorphs_are_different_frameworks():
     """Each pair has the same bonds around every atom and another topology: NU-1000's net and NU-901's, UiO-66's and a hexagonal one, diamond and quartz."""
@@ -421,6 +432,13 @@ def test_the_statement_on_simulation_follows_the_record(monkeypatch):
     monkeypatch.setattr(heavy.prov, "load", load); assert "has not been run" in heavy.simulation()
     had["r"] = r((True, 0.2), (False, -1.0)); assert "passes on ZIF-8 and fails on NU-1000, where HMF binds 10 times too strongly" in heavy.no_gcmc()
     had["r"] = r((True, 0.2), (True, -0.3)); assert "right concentration range in both frameworks, for HMF alone" in heavy.simulation()
+
+
+def test_duplicates_near_a_limit_are_measured_on_their_own(monkeypatch):
+    import random; from types import SimpleNamespace as N; w = pores.width(); own = {"b": dict(limiting_A=w - 0.01), "c": dict(limiting_A=w + 0.2), "d": dict(not_assessed="x")}; seen = []
+    s = N(rep=dict(h1="a", h2="a", h3="a", h4="a", h5="Ux"), facts=dict(h1=dict(cid="a"), h2=dict(cid="b"), h3=dict(cid="c"), h4=dict(cid="d"), h5={}), opening=dict(a=dict(accuracy="full", verdict="pass")), st=N(all=lambda stage, only: [(k, v) for k, v in own.items() if k in only]), db="", workers=1, limits=dict(zeo_s=1))
+    monkeypatch.setattr(gate.store, "compute", lambda st, stage, jobs, *a, **k: seen.extend(i for i, _ in jobs)); n, L = gate.twins(s, 10, random.Random(0)); assert sorted(seen) == ["b", "c", "d"] and n == 2 and L == [("b", "a", "pass", "review")]
+    say = report.shared(dict(duplicates_measured_alone=n, duplicates_with_another_verdict_alone=L)); assert "Of 2 random ones" in say and "1 would have got another verdict on their own (1 review instead of pass)" in say; s.opening["a"]["accuracy"] = "quick"; assert gate.twins(s, 10, random.Random(0)) == (0, [])
 
 
 def test_chemistry_is_told_from_adsorption():

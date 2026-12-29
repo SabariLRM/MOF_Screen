@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import gemmi, numpy as np
 from .. import channels, framework, guests, henry, identity, packing, prov, raspa, widom
-from . import clean, discover, evidence, feed, judge, nets, order, papers, pores, props, store, warn
+from . import clean, discover, evidence, feed, insert, judge, nets, order, papers, pores, props, store, warn
 from .settings import cfg, key, limit, say
 
 CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid", "n_calc")
@@ -34,7 +34,7 @@ def keys() -> dict:
     k["room"] = key(props.room, packing, packing.SRC, hmf)
     k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
     k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(props.charge, prov.ROOT / "bin/eqeq_run.py")
-    w = key(props.water, props.lj, props.UFF, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
+    w = key(props.water, props.lj, props.UFF, insert, insert.SRC, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
     return k
 
 
@@ -189,11 +189,12 @@ class Screen:
         say(f"  {tool}: done in {(time.time() - t0) / 60:.1f} min")
 
     def properties(self, ids):
-        s = self.limits["property_s"]
-        for stage, work in (("geometry", do_geometry), ("contacts", do_contacts), ("room", do_room), ("acid", do_acid)):
-            if not (stage == "acid" and "levulinic_acid" in self.unavailable): self.compute(stage, ids, work, s)
+        """First what the order rests on, then what only describes a framework."""
+        s = self.limits["property_s"]; self.compute("contacts", ids, do_contacts, s); self.compute("room", ids, do_room, s)
         for tool, stage in (("pacman", "water"), ("eqeq", "water_eqeq")):
             if "water" not in self.unavailable: self.charges(tool, ids); self.compute(stage, ids, do_water, s, (tool,))
+        if "levulinic_acid" not in self.unavailable: self.compute("acid", ids, do_acid, s)
+        self.compute("geometry", ids, do_geometry, s)
 
     def rows(self, best) -> list:
         """One row per passing framework with the values it is ordered by."""

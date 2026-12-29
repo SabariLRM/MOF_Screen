@@ -48,19 +48,19 @@ def originals(s, rows) -> list:
     return [r["path"] for r, x in zip(rows, h) if x != r["sha"]]
 
 
-def again(s, n=3) -> list:
-    """Repeat the calculations of a few structures and compare with what is stored."""
+def again(s, n=3) -> tuple:
+    """Repeat the calculations of a few structures and compare with what is stored: how many were repeated in each stage, and those that differ."""
     from . import main
-    bad = []
+    bad, done = [], Counter()
     for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry),
                         ("rings", main.do_rings), ("without_metal", main.do_without_metal), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
         have = s.st.keys(stage)
         for i in [i for i in sorted(s.fits) if i in have][:n]:
             a = s.st.get(stage, i)
             if a is None or "not_assessed" in a: continue
-            a.pop("seconds", None); b = json.loads(json.dumps(work((s.db, i)), default=float))
+            a.pop("seconds", None); b = json.loads(json.dumps(work((s.db, i)), default=float)); done[stage] += 1
             if a != b: bad.append(f"{stage} of {i}")
-    return bad
+    return done, bad
 
 
 def odd(s) -> list:
@@ -100,7 +100,7 @@ def pilot(s) -> bool:
     if old and old["passed"] and s.st.keys("gate").get("pilot") == k: say("the pilot passed before and nothing it rests on has changed"); return True
     out = s.out / "pilot"; val = validation(s); rows, drawn = sample(s, cfg()["pilot"]["structures"]); outputs.table(out / "selection.csv", drawn); c = s.run(rows, "pilot"); heavy.run(s, 0, out, cfg()["heavy"]["pilot_hours"], pilot=True); outputs.write(s, rows, out, "pilot")
     ok, said = tests(); lost = [i for i, v in s.verdicts.items() if v["status"] == judge.OPEN and "disorder" not in str(v["reason"]) and "alternative atom" not in str(v["reason"])]; allowed = math.floor(FAILURES * len(s.verdicts)); core = (val or {}).get("core")
-    C = [("software tests", ok, said), ("HMF, the acids and water are the molecules named", bool(s.molecules) and not s.unavailable, ", ".join(f"{n} {'verified' if v['verified'] else 'NOT verified'}" for n, v in s.molecules.items())), ("files, structures and checks add up", not (b := reconcile(s, rows)), "; ".join(b) or f"{len(rows)} files, {len(s.verdicts)} structures"), ("a repeated calculation gives the same result", not (b := again(s)), "; ".join(b) or "eight stages of three structures repeated, all identical"),
+    C = [("software tests", ok, said), ("HMF, the acids and water are the molecules named", bool(s.molecules) and not s.unavailable, ", ".join(f"{n} {'verified' if v['verified'] else 'NOT verified'}" for n, v in s.molecules.items())), ("files, structures and checks add up", not (b := reconcile(s, rows)), "; ".join(b) or f"{len(rows)} files, {len(s.verdicts)} structures"), ("a repeated calculation gives the same result", not (b := (r := again(s))[1]), "; ".join(b) or f"{sum(r[0].values())} results of {len(r[0])} stages ({', '.join(k.replace('_', ' ') for k in r[0])}) calculated again, all identical"),
          ("no impossible values", not (b := odd(s)), "; ".join(b[:5]) or "geometry, density, packing and water affinity checked"), ("tools worked", len(lost) <= allowed, f"{len(lost)} of {len(s.verdicts)} structures lost to a tool or time limit, {allowed} allowed (a judgement call)"),
          ("source files unchanged", not (b := originals(s, rows)), "; ".join(b[:3]) or f"{len(rows)} files hashed again"), ("protected UMA and CP2K files unchanged", not (b := protect.changed()), "; ".join(b) or "all recorded SHA-256 match"), ("baseline results unchanged", not (b := protect.changed("baseline")), "; ".join(b[:5]) or "all recorded SHA-256 match"),
          ("the store is intact", (q := s.st.db.execute("PRAGMA integrity_check").fetchone()[0]) == "ok", q)]

@@ -83,8 +83,8 @@ def known(s, L, row, n=10) -> list:
     """The same order, only frameworks that a paper reports as made and as surviving in water near pH 7: where an experiment can start with the least preparation."""
     G = [r for r in L if r.get("rank_B") and row[r["id"]]["synthesis_status"] == "made" and row[r["id"]]["stability_pH_7"] == "supported"]
     if not G: return []
-    return [f"The same order, but only the {len(G):,} frameworks that a paper reports as made and that are published as surviving in water near pH 7. The others are not worse, only less known: they need a synthesis or a water test first.", "",
-            *md(["rank", "framework", "metals", "opening (A)", "room (mg/g)", "crystal from", "survives water", "at pH 2.2", "warnings"], [[r["rank"], called(x := row[r["id"]]), x["metals"], num(x["limiting_pore_diameter_A"]), num(r["room"], 0), link(x["source_doi"]), ", ".join(map(link, s.stability(r["id"])["B"]["doi"].split())) if s.stability(r["id"])["B"]["doi"] else "none", x["status_pH_2.2"], (x["warning_kinds"] or "none").replace(" ", ", ").replace("_", " ")] for r in G[:n]])]
+    return [f"The same order, but only frameworks that a paper reports as made and that are published as surviving in water near pH 7 ({len(G):,} here). The others are not worse, only less known: they need a synthesis or a water test first.", "",
+            *md(["rank", "framework", "metals", "opening (A)", "room (mg/g)", "crystal from", "survives water", "at pH 2.2", "warnings"], [[r["rank"], called(x := row[r["id"]]), x["metals"], num(x["limiting_pore_diameter_A"]), num(r["room"], 0), link(x["structure_doi"] or (s.reported.get(s.core(r["id"])) or {}).get("doi")), link(s.stability(r["id"])["B"]["doi"]), x["status_pH_2.2"], (x["warning_kinds"] or "none").replace(" ", ", ").replace("_", " ")] for r in G[:n]])]
 
 
 def feed_table(s) -> list:

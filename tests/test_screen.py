@@ -391,6 +391,12 @@ def test_faster_charges_are_the_packages_own(tmp_path):
     assert got[0] == got[1] and len(got[0]) == cleaned(MIL)["n_calc"] and abs(sum(got[0])) < 1e-3
 
 
+def test_the_report_lists_frameworks_that_are_made_and_known_to_survive(screen, monkeypatch):
+    stand_in(screen, monkeypatch); screen.run(screen.files, "full"); s = screen; R = s.ranking; row = {r["mof_id"]: r for r in report.outputs_rows(s)}; assert report.known(s, R, row) == []          # nothing says who made them
+    made = {i: dict(r, synthesis_status="made", structure_doi="10.1/x") for i, r in row.items()}; L = report.known(s, R, made); mil = next(r for r in R if row[r["id"]]["stability_pH_7"] == "supported")
+    assert "(1 here)" in L[0] and any(f"| {mil['rank']} | MIL-53(Al) |" in x and "10.1/x" in x and s.stability(mil["id"])["B"]["doi"] in x for x in L) and len(R) > 1
+
+
 def test_who_reported_a_crystal(tmp_path):
     d = tmp_path / "in/papers"; d.mkdir(parents=True); text = cif(atoms(MIL)); names = ["ja202154j_si_002_ASR.cif", "ic048812+si20040826_035032.cif", "ja0660047si20060818_060256.cif", "c6ce00407e5_ASR_pacman.cif", "s42256-020-00271-1_6_FSR.cif", "41557_2017_BFnchem2718_MOESM486_ESM.cif", "s10876-021-02049-w_ASR.cif", "alf100K_ASR.cif", "DUHNIH_x.cif", "ABCDEF_x.cif"]
     for n in names: (d / n).write_text(text)

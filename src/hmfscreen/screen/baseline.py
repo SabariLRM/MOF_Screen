@@ -45,7 +45,7 @@ def why(old, new, c, z, fit, pld) -> tuple:
     if k == "C" and st == judge.REVIEW: return "charge rule", f"{'the baseline rejected it for its formula too' if o == 's1_sanity' else 'the baseline let the formula pass'}. {new['reason'][:1].upper()}{new['reason'][1:]}. That is a doubt, not a definite failure, so it goes to review"
     if o is None and k == "C": return "charge rule", f"now rejected: {new['reason']}"
     if o == "s2_geometry" and st == judge.PASS: return ("flexibility", "published evidence that it opens") if new.get("flex") else ("pore size", f"the table's opening is {pld:.3f} A, Zeo++ gives {p:.3f} A on the cleaned structure, on the other side of HMF's {w:.3f} A{turned}")
-    if (o == "s3_stability") != (k == "G") and (o in ("s3_stability", None) and k in ("G", None)): return "stability", f"baseline: {r or 'not failed'}; now: {new['reason'] or 'no published breakdown at this pH'}"
+    if (o == "s3_stability") != (k == "G") and (o in ("s3_stability", None) and k in ("G", None)): return "stability", f"baseline: {r or 'not failed'}; now: " + (new["reason"] or f"no published breakdown at this pH. {new.get('found') or ''}".strip())
     if st == judge.OPEN: return "not assessed", new["reason"]
     return "unexplained", f"baseline {OLD.get(o, o)} {r}; now {st} at {judge.CHECKS.get(k, k)}: {new['reason']}"
 
@@ -58,7 +58,7 @@ def differences(s) -> tuple:
         r = by[path]; j = s.rep[r["sha"]]; v, c, z, f = s.verdicts[j], s.st.get("clean", r["sha"]), s.opening.get(j), s.fits.get(j); e = E[i]; pld = float(e["pld_table_A"]) if e["pld_table_A"] is not None else None
         if z and z.get("accuracy") == "full" and pld is not None: pore.append((i, pld, z["limiting_A"]))
         for k, name in (("A", "A_as_received"), ("B", "B_neutralised")):
-            new = dict(v["cases"][k], flex=v["flexibility_override"], opens=v["opens_for_smaller_guests"], missing=v["missing"], apart=v["apart"]); kind, text = why(e[name], new, c, z, f, pld); kinds[k][kind] += 1; good[k] += new["status"] == judge.PASS
+            new = dict(v["cases"][k], flex=v["flexibility_override"], opens=v["opens_for_smaller_guests"], missing=v["missing"], apart=v["apart"], found=s.stability(j)[k]["note"] if j in s.fits else None); kind, text = why(e[name], new, c, z, f, pld); kinds[k][kind] += 1; good[k] += new["status"] == judge.PASS
             if kind != "same" or text: rows.append(dict(entry=i, operating_case=judge.CASE[k], baseline="PASS" if e[name]["failed"] is None else f"FAIL: {OLD.get(e[name]['failed'], e[name]['failed'])}", baseline_reason=e[name]["reason"], now=new["status"], now_check=new["check"] and judge.CHECKS[new["check"]], now_reason=new["reason"], kind=kind, explanation=text, opening_in_table_A=pld, opening_now_A=z.get("limiting_A") if z else None, zeo_accuracy=z.get("accuracy") if z else None))
     return rows, kinds, pore, good
 

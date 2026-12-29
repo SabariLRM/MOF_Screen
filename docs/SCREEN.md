@@ -21,16 +21,17 @@ packing, water's affinity and charges, so both compute the same quantities the s
 |---|---|---|---|
 | inventory | `discover.py` | the folder | every CIF with size, SHA-256, collection, source identifier, evidence of synthesis; `dataset_manifest.csv` |
 | molecules and feeds | `feed.py` | PubChem 3D records, `config/operating.yaml` | InChIKey check, conformers, `operating_pH_2.2.yaml`, `operating_pH_7.yaml` |
-| cleaning | `clean.py` | a file's bytes | facts and audit trail (`clean`, by file hash), cleaned structure (`structure`, by structure hash) |
+| cleaning | `clean.py`, `ions.py` | a file's bytes | facts and audit trail (`clean`, by file hash), cleaned structure (`structure`, by structure hash) |
 | duplicates | `main.Screen.group` | cleaning | which files are the same crystal |
 | A to C | `judge.early` | cleaning | elements, overlaps and bonds, formula and charge |
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
 | which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
 | F | `pores.fit` | D and E passed or in review, or the framework is known to open | `fit` |
+| kind of nitrogen ring | `stability.azoles` | zinc, copper, nickel and similar metals on five-membered nitrogen rings, D and E passed or in review | `rings` |
 | B again | `hold.py` | chains, layers and cages that got through D to F | `hold`: whether they touch each other |
 | G | `evidence.py`, `config/stability.yaml` | the framework's identity | one call per feed, not stored: it is a table lookup |
 | verdict | `judge.verdict` | all of the above | recomputed each time from stored results |
-| properties | `props.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `eqeq`, `water_eqeq` |
+| properties | `props.py`, `settle.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `water_sites`, `eqeq`, `water_eqeq`, `water_eqeq_sites`, `without_metal` |
 | order | `order.py` | properties, `config/benchmark.yaml` | rank, tier, score and the robustness figures |
 | abstracts | `papers.py` | DOIs of the passing frameworks | `data/abstracts/`; what they mention about water and acid, for a reader to follow up. No verdict uses it |
 | warnings | `warn.py` | cleaning, properties | text beside the ranking |
@@ -95,8 +96,9 @@ file bytes -> clean -> opening -> fit
                     -> hold
                     -> net
                     -> geometry, contacts, room, acid
-                    -> pacman -> water, bind_* -> dft_*
-                    -> eqeq   -> water_eqeq
+                    -> pacman -> water -> water_sites
+                              -> bind_* -> dft_*
+                    -> eqeq   -> water_eqeq -> water_eqeq_sites
 ```
 
 A run that is stopped loses at most the last few seconds of work. The next run finds added, removed and changed files from the manifest,
@@ -136,12 +138,24 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   direct searches. The charges of 166 frameworks came out identical to the last digit.
 - Water's affinity comes from a faster program (`insert.c`) than in the original pipeline, with the same sums and the same random numbers. On 8 frameworks with PACMAN's
   charges the Henry coefficients of the two agree to 0.01%, and on 40 with deliberately wild charges to 0.3%.
+- Where a few strong sites hold water, uniform insertion never settles: after 1.6 million placements 21% of the passing frameworks still had an error above 30%, and by the original pipeline's
+  rule they counted as the least water-repellent. The screen adds a third step (`settle.py`): the same average with half of the placements drawn around the strong sites, each with its known
+  odds, as the original pipeline does for HMF. It settled all 84 such frameworks that were tried. On 84 others that uniform insertion had settled, 75 agree within 0.2 in log10 (median difference 0.03).
+  In the other nine uniform insertion rested on fewer than 40 effective placements and read up to 0.8 too low, more than its error bar says. `water_henry_found_by` says which way was used.
 - Water's affinity uses the original pipeline's force field. Elements it lacks (lanthanides, alkaline earths, iodine and others) take UFF's published values.
 - A framework whose metal-linker class usually survives in water is still `unknown`. A class with published breakdown at the feed's pH fails;
   exceptions exist, so an individual framework may be rejected wrongly.
+- In acid the rule for azolates applies only to frameworks that hold them: five-membered rings whose nitrogens carry nothing but metals. Imidazole, triazole and pyrazole rings with
+  hydrogen or carbon on a nitrogen are neutral donors like pyridine. No study of those in acid was found, so they stay `unknown`. Nickel pyrazolates stay `unknown` as well, because one of
+  them survives two weeks in boiling water from pH 2 to 14 (10.1039/c1sc00136a, abstract).
+- A loose molecule is taken out only if it is neutral. The valence rules in `clean.py` misread some ions, such as guanidinium, and ions drawn in two overlapping positions. So a file is
+  cleaned a second time (`ions.py`) if a molecule that was taken out has an odd number of electrons, more hydrogens than its atoms can hold, or no neutral form. An ion then stays, and an
+  unclear molecule stays unless the rest of the formula balances without it. That concerned 737 of the 252,665 distinct files, and 606 of them now keep something in their pores. If what
+  was kept overlaps with itself, the file leaves the atoms' places open and cannot be assessed.
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
-  (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself.
+  (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself. The CSD MOF Collection keeps the ions and
+  writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, even if another collection calls the framework neutral.
 - Some files hold only part of their crystal in another way: one of three interpenetrating nets, chains without the rings threaded on them, a framework without its clusters. A file goes to review if
   another sound file of the same crystal, or its entry in the Crystallography Open Database, holds more metal atoms in the same volume (`Screen.incomplete`). The database was asked only for frameworks
   that rank high. `whole_crystal_confirmed_by` in `ranking.csv` names the second source where there is one, and a warning says where there is none.

@@ -138,7 +138,7 @@ def find(root) -> dict:
                 elif m := re.match(r"COD_(\d+)", stem): made, why, ref = "made", f"Crystallography Open Database entry {m[1]}, a published crystal structure.", m[0]
                 elif code and "CSD" in f"{r.get('name', '')} {r.get('provenance', '')}": made, why = "unknown", f"Named after CSD refcode {code}. The paper was not identified here, and an entry in a database alone is not taken as proof of synthesis."
                 else: made, why = "unknown", "Nothing supplied with the file says whether it was made."
-                rows.append(dict(path=str((q / f).relative_to(root)), dataset=name, part=part, name=f, ref=code or ref or stem, doi=doi, made=made, evidence=why, label=";".join(x for x in (label, what, common and f"named {common}") if x) or None))
+                rows.append(dict(path=str((q / f).relative_to(root)), dataset=name, part=part, name=f, ref=code or ref or stem, doi=doi, made=made, evidence=why, label=";".join(x for x in (label or (r.get("charged_names", "\0") in f and "framework charged"), what, common and f"named {common}") if x) or None))
         reg[-1]["cifs"] = sum(x["dataset"] == name for x in rows)
     with ThreadPoolExecutor(8) as ex: hashes = list(ex.map(lambda r: sha(root / r["path"]), rows))
     for r, h in zip(rows, hashes): s = os.stat(root / r["path"]); r.update(sha=h, size=s.st_size, mtime=int(s.st_mtime))

@@ -137,10 +137,20 @@ def agreed(P, case) -> dict | None:
     return next((p for p in P if p[case] == "supported"), P[0] if P else None)
 
 
-def metal_class(facts) -> str:
+def metals_of(facts) -> tuple:
+    """The class rules, the framework's metals and charge as those rules read them, and the metals found to be in a lower state."""
     c = tables()[0]["classes"]; q = {k: 0 for k in ("metal_charge_required", "bare_oxygens")} | facts["charge"]; m = [e for e, n in facts["metals"].items() for _ in range(n)]
+    return c, m, q, c["variable"] if "metal_charge_required" in facts["charge"] and stability.reduced(m, q, c) else ()
+
+
+def rings_matter(facts) -> bool:
+    c, _, _, low = metals_of(facts); return stability.rings_matter(facts["linkages"], c, low)
+
+
+def metal_class(facts) -> str:
+    c, m, q, low = metals_of(facts)
     if stability.zinc_oxide(facts["linkages"], m, q): return "zinc_oxide_cluster_carboxylate"
-    return stability.classify(facts["linkages"], c, c["variable"] if "metal_charge_required" in facts["charge"] and stability.reduced(m, q, c) else ())
+    return stability.classify(facts["linkages"], c, low, facts.get("rings"))
 
 
 def under(e) -> dict:

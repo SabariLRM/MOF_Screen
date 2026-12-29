@@ -73,6 +73,28 @@ not_in_the_database:
   ZIF-93:
     class: low_valent_azolate
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ces.2014.07.017, access: full_text, note: "Diffraction pattern kept after one uptake and regeneration in water, pH not stated. ZIF-8 lost about 40% in phosphate buffer at pH 6.5."}
+  NU-1100:
+    class: high_valent_carboxylate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1002/chem.201402895, access: abstract, note: "Called water-stable in the title of its paper. The abstract names no test and no pH."}
+  Ni3(BTP)2:
+    class: nickel_pyrazolate
+    A_as_received: &btp {call: supported, evidence_class: this_framework, pH_tested: [2, 14], doi: 10.1039/c1sc00136a, T: boiling, time: two weeks, access: abstract, note: "Kept its crystals in boiling water from pH 2 to 14 for two weeks."}
+    B_neutralised: *btp
+  Cu3(BTP)2:
+    class: low_valent_azolate
+    B_neutralised: &cubtp {call: contested, evidence_class: this_framework, pH_tested: water, doi: 10.1039/c1sc00136a, T: boiling, access: abstract, note: "Turns into another crystalline framework in boiling water. Nothing nearer the feed's temperature is reported in the abstract."}
+  Zn3(BTP)2:
+    class: low_valent_azolate
+    B_neutralised: *cubtp
+  Ni2Cl2(BTDD):
+    class: low_valent_azolate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.1021/jacs.9b06246, T: 25 C, time: 400 vapour cycles, access: full_text, note: "After 400 cycles of water vapour 98% of its water uptake was left, and its crystals and pores were unchanged. No liquid water near pH 7 was tested. In dilute potassium hydroxide its chloride is replaced by hydroxide, and that form loses 45% of its surface area in water."}
+  Ni2Br2(BTDD):
+    class: low_valent_azolate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.1021/jacs.9b06246, T: 25 C, time: 400 vapour cycles, access: full_text, note: "Water uptake, crystals and pores kept over 400 cycles of water vapour. No liquid water near pH 7 was tested."}
+  Ni2F0.83Cl0.17(BTDD):
+    class: low_valent_azolate
+    B_neutralised: {call: degrades, evidence_class: this_framework, pH_tested: water vapour, doi: 10.1021/jacs.9b06246, T: 25 C, time: from the first vapour cycle, access: full_text, note: "Partly amorphous after contact with water, and its water uptake falls quickly after the first cycle, although most of its pores stay open."}
   MAF-5: {class: low_valent_azolate}
   MAF-6: {class: low_valent_azolate}
 
@@ -412,9 +434,31 @@ classes:
       access: full_text
       time: under 1 h at pH 4.5 for ZIF-8
       note: Azolate frameworks usually resist base but not acid, because protons bind azolates strongly. ZIF-8 is the tested member (10.1021/acsomega.5c13152).
+    nickel_pyrazolate:
+      # Split from the class above on 2026-12-29, when a member was found that survives in acid.
+      A_as_received: unknown
+      B_neutralised: supported
+      doi: 10.1039/c1sc00136a
+      access: abstract
+      time: two weeks in boiling water from pH 2 to 14 for Ni3(BTP)2
+      note: >-
+        The rule for azolates rests on ZIF-8, a zinc imidazolate. Ni3(BTP)2, a nickel pyrazolate, survives two weeks in boiling water from pH 2 to 14
+        (10.1039/c1sc00136a, abstract), so that rule is not applied to nickel pyrazolates. One tested member does not show that the others survive.
+    azolate_and_neutral_donor:
+      # Split from the two classes around it on 2026-12-29.
+      A_as_received: degrades
+      B_neutralised: unknown
+      doi: 10.1039/c9sc03916c
+      access: full_text
+      time: under 1 h at pH 4.5 for ZIF-8
+      note: >-
+        Held by azolates and by neutral nitrogen rings. Azolate frameworks usually resist base but not acid, because protons bind azolates strongly; ZIF-8
+        is the tested member (10.1021/acsomega.5c13152). On the bonds to the neutral rings no study in water was retrieved.
     pyridyl_or_neutral_donor:
       A_as_received: unknown
       B_neutralised: unknown
       doi: null
-      note: Protonation of pyridine at the feed's pH would be expected to break the bond, but no study of these frameworks in acid was retrieved, so no call is made.
+      note: >-
+        Held by pyridine or by neutral imidazole, triazole or pyrazole rings, which carry hydrogen or carbon on a nitrogen. Protonation at the feed's pH would be
+        expected to break the bond, but no study of these frameworks in acid was retrieved, so no call is made.
     other: {A_as_received: unknown, B_neutralised: unknown, doi: null, note: No class evidence retrieved.}

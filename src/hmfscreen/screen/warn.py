@@ -2,6 +2,7 @@
 from __future__ import annotations
 import re
 from .. import prov
+from . import clean, pores
 
 LEWIS = "may bind levulinic or formic acid instead of HMF"
 QUALITY = dict(hydrogens_added_on_carbon="hydrogens missing on carbon were added for the calculations", hydrogens_missing_on_oxygen_or_nitrogen="hydrogens seem to be missing on oxygen or nitrogen", disorder="the crystal is disordered; the most occupied alternative was used",
@@ -31,6 +32,11 @@ def acid_groups(f) -> int:
     return n
 
 
+def without_metal(text) -> dict:
+    """In how many directions a framework still holds together once its metals are taken out."""
+    f = pores.load(text); return dict(rank=max((p["rank"] for p in clean.components(clean.Graph(f.atoms[~f.metal]))), default=0))
+
+
 def stripped(c, label, sibling) -> str | None:
     """Why the metals seem to have lost bound water or solvent. sibling: another file of the same crystal that still has it."""
     if not c["open_metals"]: return None
@@ -53,6 +59,7 @@ def warnings(c, props, label=None, sibling=None, made="unknown", second="not loo
     if second is None: w["one_source"] = "no second source confirms that the file holds the whole crystal; if a net or a cluster is missing from it, the pores are narrower than calculated"
     if made == "hypothetical": w["hypothetical"] = "never made as far as its source says"
     if c["rank"] < 3: w["low_dimensional"] = f"{('separate molecules', 'chains', 'layers')[c['rank']]} held together by weak forces: the pores exist only as long as the packing does"
+    if (props.get("without_metal") or {}).get("rank") == c["rank"] > 0: w["covalent"] = "the framework holds together without its metals: a covalent organic framework that carries metal, not a metal-organic framework in the strict sense"
     if q := CHARGE.get(c["charge"]["verdict"]): w["charge"] = q
     if x := [v for k, v in QUALITY.items() if k in c["flags"]]: w["structure"] = "; ".join(x)
     if x := [n for n in c["coordinated"] if n not in ("water", "hydroxide", "oxygen without hydrogens")]: w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water would replace"

@@ -79,8 +79,9 @@ def tests() -> tuple:
 
 def state(s) -> str:
     """What the pilot's verdict rests on: every stage's key, the checks' own code, the settings, and the files drawn."""
+    from .. import stability
     from . import clean, main, order, outputs as o, props, warn
-    return key(s.key, judge, evidence, order, warn, main, o, props, clean, baseline, cfg(), evidence.compared(), prov.cfg("stability"), prov.cfg("benchmark"), [r["sha"] for r in main.choose(s.files, cfg()["pilot"]["structures"], cfg()["pilot"]["seed"])[:40]])
+    return key(s.key, judge, evidence, stability, order, warn, main, o, props, clean, baseline, cfg(), evidence.compared(), prov.cfg("stability"), prov.cfg("benchmark"), [r["sha"] for r in main.choose(s.files, cfg()["pilot"]["structures"], cfg()["pilot"]["seed"])[:40]])
 
 
 def validation(s) -> dict | None:

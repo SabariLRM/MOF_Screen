@@ -9,12 +9,16 @@ from ase import Atoms
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, hold, insert, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, store, warn
+from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, hold, insert, ions, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
 WATER = [("O", (0, 0, 0)), ("H", (0.96, 0, 0)), ("H", (-0.24, 0.93, 0))]
 METHANOL = [("C", (0, 0, 0)), ("O", (1.42, 0, 0)), ("H", (1.74, 0.91, 0)), ("H", (-0.36, 1.03, 0)), ("H", (-0.36, -0.51, 0.89)), ("H", (-0.36, -0.51, -0.89))]
+
+
+def around(t, r=1.0): return r * np.cos(np.radians(t)), r * np.sin(np.radians(t)), 0.0
+GUANIDINIUM = [("C", (0, 0, 0)), *(x for t in (90, 210, 330) for x in (("N", around(t, 1.33)), *(("H", tuple(np.add(around(t, 1.33), around(t + d, 1.01)))) for d in (60, -60))))]
 
 
 @functools.lru_cache
@@ -82,6 +86,30 @@ def test_03_cleaning_keeps_the_framework_and_says_what_it_did():
 def test_04_counterions_stay(): c = proc(plus(MIL, [("Cl", (0, 0, 0))])); assert "Cl" in c["elements"] and "counterions" in c["flags"] and any(x["action"] == "kept" and x["what"] == "Cl" for x in c["audit"])
 
 
+def test_04_ions_written_in_unusual_ways_stay():
+    """Each is a neutral molecule by the first cleaning. The second look keeps what must be an ion, and what may be one if the framework needs it."""
+    u = around; cube = [(x, y, z) for x in (-1, 1) for y in (-1, 1) for z in (-1, 1)]; look = lambda a: ions.process(cif(a).encode())
+    methyl = lambda c, d: [("H", tuple(np.array(c) + 1.09 * v)) for v in tetrahedron(np.array(d, float))]; amine = [("N", (0, 0, 0)), ("H", (-0.4, 0.93, 0)), ("H", (-0.4, -0.5, 0.8)), ("C", (1.47, 0, 0)), *methyl((1.47, 0, 0), (1, 0, 0))]
+    nitroxide = [("N", (0, 0, 0)), ("O", (1.28, 0, 0)), *(x for t in (120, 240) for x in (("C", u(t, 1.46)), *methyl(u(t, 1.46), u(t))))]; twice = lambda e, r: [(e, (0, 0, 0)), *(("H", tuple(r / 3 ** 0.5 * np.array(v))) for v in cube)]
+    kept = lambda c: any(x["action"] == "kept" for x in c["audit"]); n = len(atoms(MIL)); a = plus(MIL, GUANIDINIUM); assert not kept(clean.process(cif(a).encode())); c = look(a); assert kept(c) and "counterions" in c["flags"] and c["n"] == n + 10 and c["second_look"]
+    c = look(plus(MIL, twice("N", 1.02))); assert "disorder_unresolved" in c["flags"] and not c["defects"] and judge.early(c)[-1][:2] == ("B", judge.OPEN)          # ammonium in two orientations: which hydrogens belong together is not known
+    for m in (twice("O", 0.96), nitroxide, METHANOL, WATER, amine): c = look(plus(MIL, m)); assert c["n"] == n and not kept(c)          # water in four orientations, a neutral radical, solvents, and an amine that a neutral framework does not need
+    a = plus(MIL, amine); a.symbols[[k for k, e in enumerate(a.get_chemical_symbols()) if e == "Al"]] = "Zn"; assert clean.process(cif(a).encode())["charge"]["verdict"] == "unbalanced"; c = look(a); assert kept(c) and c["charge"]["verdict"] == "undetermined" and judge.early(c)[-1][:2] == ("C", judge.PASS)          # zinc gives one charge less than aluminium: the amine is the ammonium ion
+    assert not ions.doubtful(cleaned(MIL)) and clean.loose.__module__.endswith("clean")
+
+
+def test_04_files_cleaned_before_the_second_look_get_it(tmp_path):
+    (tmp_path / "in").mkdir(); raw = cif(plus(MIL, GUANIDINIUM)).encode(); (tmp_path / "in/a.cif").write_bytes(raw); (tmp_path / "in/b.cif").write_text(cif(atoms(MIL))); new = lambda: main.Screen(tmp_path / "in", tmp_path / "out", 1)
+    s = new(); s.files = [dict(path=f"{n}.cif", dataset="in", part="", name=f"{n}.cif", ref=n, doi=None, made="unknown", evidence="", label=None, size=1, mtime=1, sha=discover.sha(tmp_path / f"in/{n}.cif")) for n in "ab"]; x, y = (r["sha"] for r in s.files)
+    d = clean.process(raw, "cleaned"); s.st.put("clean", [(x, s.key["clean"], {k: v for k, v in d.items() if k not in ("cif", "calc")} | dict(cid="S0"))]); rows = s.files; s.read(rows); assert s.st.keys("clean") == {x: s.key["ions"], y: s.key["clean"]} and "counterions" in s.facts[x]["flags"] and s.facts[x]["cid"] != "S0"
+    t = new(); t.clean = lambda paths: pytest.fail("cleaned again") if paths else None; t.read(rows); assert t.facts == s.facts          # nothing is done twice
+
+
+def tetrahedron(d):
+    """The three other directions of a tetrahedral atom whose fourth neighbour lies opposite to d."""
+    d = d / np.linalg.norm(d); e = np.cross(d, (0.3, 0.5, 0.8)); e /= np.linalg.norm(e); g = np.cross(d, e); return [d / 3 + 8 ** 0.5 / 3 * (np.cos(t) * e + np.sin(t) * g) for t in np.radians([0, 120, 240])]
+
+
 def test_05_coordinated_water_stays():
     f = clean.Graph(atoms(HKUST).copy()); m = clean.open_sites(f)[0]; w = np.array([v for _, v in f.nb[m]]); u = -w.sum(0); u = u / np.linalg.norm(u) if np.linalg.norm(u) > 0.3 else np.cross(w[0], w[1]) / np.linalg.norm(np.cross(w[0], w[1])); d = min((u, -u), key=lambda x: (w @ x).max()); e = np.cross(d, w[0]); e /= np.linalg.norm(e); at = f.pos[m] + 2.2 * d
     c = proc(plus(HKUST, [("O", (0, 0, 0)), ("H", 0.6 * d + 0.75 * e), ("H", 0.6 * d - 0.75 * e)], at)); assert c["n"] == len(atoms(HKUST)) + 3 and c["coordinated"] == {"water": 1} and c["core"] == cleaned(HKUST)["core"]
@@ -131,6 +159,7 @@ def test_11_files_without_their_ions(screen):
         assert set(case("charged;x")) == {i} and "ABCDEF.cif holds" in case("charged;x")[i] and "missing" in case("charged;x", "OTHERS")[i]
         assert "same crystal" in case(None)[i] and case("neutral;x") == {} and case(None, "OTHERS") == {} and case(None, core="h") == {} and case(None, flags=("counterions",)) == {}
         assert case("charged;x", "OTHERS", charge="node_protons_missing") == {} and set(case("charged;x", charge="node_protons_missing")) == {i}
+        assert "no ion was found" in case("framework charged;x", "OTHERS")[i] and case("framework charged;x", "OTHERS", flags=("counterions",)) == {}          # a collection that keeps the ions
     finally: s.of.clear(); s.of.update(old[0]); s.facts.update(old[1])
     assert [evidence.crystal(x) for x in ("d0cc03472j2_4_FSR_pacman", "c8ce01015c2_3_ion_pacman", "ABCDEF01", None)] == ["d0cc03472j2_4", "c8ce01015c2_3", "ABCDEF01", ""]
 
@@ -212,6 +241,22 @@ def named():
 def test_17_stability_evidence_and_unknown():
     refs = named(); names = evidence.names(refs); c = cleaned(ZIF); n = nets.framework(c["calc"] or c["cif"]); k = (n["core"], n["nets"], n["net"]); z = evidence.stable(c, "A", names[k], None); assert "ZIF-8" in names[k] and evidence.loose(c) == refs["ZIF-8"]["loose"] and z["call"] == "degrades" and z["doi"].startswith("10.") and z["evidence"] == "this_framework"
     u = evidence.stable(dict(cleaned(MIL), linkages={}, metals={"Mn": 1}, charge={}), "A", [], None); assert u["call"] == "unknown" and judge.stability(u) == ("G", judge.PASS, "stability = unknown")
+
+
+@functools.lru_cache
+def litmof(n):
+    """Cleaning record, structure identity and nitrogen rings of one of the supplied crystals."""
+    d = clean.process((prov.ROOT / (f"dataset/litmof_db_ccdc/FSR/neutral/{n}.cif" if n.isupper() else f"dataset/CSD_MOF_Collection-2/{n}.cif")).read_bytes()); t = d["calc"] or d["cif"]; r = nets.framework(t); return dict(d, rings=main.stability.azoles(pores.load(t))), (r["core"], r["nets"], r["net"])
+
+
+def test_the_acid_rule_for_azolates_reads_the_rings():
+    """Ni3(BTP)2 survives in acid by its own paper, zinc and cobalt with the same linker fall under the rule for azolates, and a framework held by neutral imidazole rings does not."""
+    names = evidence.names(named()); say = lambda n, a: evidence.stable(litmof(n)[0], a, names.get(litmof(n)[1], []), None)
+    x = say("UTEWOG", "A"); assert x["call"] == "supported" and x["doi"] == "10.1039/c1sc00136a" and x["evidence"] == "this_framework" and x["metal_linker_class"] == "nickel_pyrazolate"
+    x = say("UTEXIB", "A"); assert x["call"] == "degrades" and x["metal_linker_class"] == "low_valent_azolate" and x["evidence"] == "metal_linker_class"
+    c = cleaned("2022[Co][sql]2[ASR]1"); assert evidence.rings_matter(c) and evidence.metal_class(c) == "low_valent_azolate"; c = dict(c, rings=main.stability.azoles(pores.load(c["calc"] or c["cif"]))); x = evidence.stable(c, "A", [], None)
+    assert x["metal_linker_class"] == "pyridyl_or_neutral_donor" and x["call"] == "unknown" and judge.stability(x)[1] == judge.PASS and not evidence.rings_matter(cleaned(MIL)) and evidence.stable(dict(c, rings={}), "A", [], None)["call"] == "unknown"          # rings that could not be read reject nothing
+    assert [say(n, "B")["call"] for n in ("POSWUS", "POSXAZ", "POSWOM", "bolzin_P1")] == ["supported", "supported", "degrades", "supported"] and say("UTEWUM", "B")["call"] == "contested"
 
 
 def test_statements_of_papers_apply_to_the_right_metals_and_disagreement_is_contested(monkeypatch):
@@ -363,6 +408,11 @@ def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):
     p = heavy.progress(s); assert p["jobs_done"] == 7 and p["highest_rank_complete"] == 1 and p["next"] == dict(rank=2, mof_id=s.ranking[1]["id"], task="bind levulinic_acid"); s.go(1); assert len(s.log) == 24 == len(set(s.log)) and heavy.progress(s)["next"] is None
 
 
+def test_covalent_frameworks_are_named():
+    a = chains(9.0); a += Atoms("Cu", positions=[a.positions[0] + (1.9, 0, 0)]); r = warn.without_metal(cif(a)); assert r == dict(rank=1) and warn.without_metal(cif(atoms(HKUST))) == dict(rank=0)          # a polymer chain that carries copper, and a framework that copper holds together
+    c = dict(cleaned(HKUST), rank=1); assert "covalent organic framework" in warn.warnings(c, dict(without_metal=r))["covalent"] and "covalent" not in warn.warnings(c, dict(without_metal=dict(rank=0))) and "covalent" not in warn.warnings(c, {})
+
+
 def test_warnings_have_a_source():
     c = cleaned(HKUST); w = warn.warnings(c, {}, "all solvent removed"); assert {"bare_metal", "stripped_water"} <= set(w) and "toxic" not in w and "Q3D" in warn.warnings(dict(c, metals={"Cd": 1}), {})["toxic"] and "radioactive" in warn.warnings(dict(c, metals={"U": 1}), {}) and "never made" in warn.warnings(c, {}, made="hypothetical")["hypothetical"]
 
@@ -402,6 +452,20 @@ def test_fast_insertions_repeat_the_original_ones(name, split, monkeypatch):
     for g in (raspa.spce(), guests.model("HMF")): x, y = a.energy(g, p, r), b.energy(g, p, r); k = np.isfinite(x) & (x < 5000); assert np.isfinite(y[k]).all() and np.allclose(x[k], y[k], atol=0.3) and (y[~np.isfinite(x)] > 5000).all()
     probe = dict(xyz=[[0, 0, 0]], charges=[1.0], lj=[(0.0, 1.0)]); x, y = a.energy(probe, p, r), b.energy(probe, p, r); k = cKDTree(a.atoms[:, :3]).query(p)[0] > 1.5; assert k.sum() > 1000 and np.allclose(x[k], y[k], atol=1.0)          # the electrostatic potential: a charge without a core, wherever an atom of a molecule can be. Closer to a nucleus both are up to 3 K off an exact sum
     x, y = (widom.widom(h, raspa.spce(), 298.0, 50000, 1) for h in (a, b)); assert y["henry_mol_kg_Pa"] == pytest.approx(x["henry_mol_kg_Pa"], rel=1e-3) and y["henry_err"] == pytest.approx(x["henry_err"], rel=5e-3)
+
+
+def test_placements_around_the_strong_sites_give_the_uniform_average(monkeypatch):
+    """Where uniform insertion settles water's affinity, both agree. In the database's NU-1000, whose nodes hold water strongly, it does not at this length. The second way then gives the same value from two seeds, 10^5.36. Eight times as many uniform placements reach 10^5.14 in the original pipeline, with an error of 30%."""
+    monkeypatch.setattr(settle, "SEARCH", 100_000); monkeypatch.setattr(settle, "ROUND", 25_000); monkeypatch.setattr(settle, "EACH", 25_000); w = raspa.spce(); K = "henry_mol_kg_Pa"
+    h = insert.Host(Framework(prov.ROOT / db.cif(MIL))); a, b = widom.widom(h, w, 298.0, 400_000, 1), settle.affinity(h, w, 298.0, 500); assert a["henry_err"] < 0.1 * a[K] and abs(a[K] - b[K]) < 4 * np.hypot(a["henry_err"], b["henry_err"])
+    h = insert.Host(Framework(prov.ROOT / db.cif("2019[Zr][csq]3[ASR]1"))); a, b, c = widom.widom(h, w, 298.0, 200_000, 1), *(settle.affinity(h, w, 298.0, 1500, k) for k in (1, 2))
+    assert a["henry_err"] > 0.3 * a[K] and max(b["henry_err"] / b[K], c["henry_err"] / c[K]) < 0.15 and abs(b[K] - c[K]) < 4 * np.hypot(b["henry_err"], c["henry_err"]) and abs(np.log10(b[K]) - 5.36) < 0.1
+
+
+def test_the_order_takes_the_settled_water_value(screen, monkeypatch):
+    s = screen; stand_in(s, monkeypatch); s.run(s.files, "full"); a, b = sorted(r["id"] for r in s.ranking)[:2]; rough = dict(henry_mol_kg_Pa=1e3, henry_err=900.0, converged=False, dry=-3.0, dry_error=0.4, potential_V=dict(mean=1.0))
+    s.st.put("water", [(a, "test", rough), (b, "test", rough)]); s.st.put("water_sites", [(a, "test", dict(henry_mol_kg_Pa=4e3, henry_err=40.0, converged=True, dry=-3.6, dry_error=0.004))]); R = {r["id"]: r for r in s.rows(s.chosen)}
+    assert R[a]["dry"] == -3.6 and R[a]["props"]["water"]["potential_V"] == dict(mean=1.0) and "strong sites" in R[a]["props"]["water"]["found_by"] and R[b]["dry"] is None and "did not settle" in outputs.explain(s, R[b], {})
 
 
 def net(i): return nets.framework(cif(atoms(i)))

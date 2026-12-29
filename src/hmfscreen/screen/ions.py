@@ -1,0 +1,76 @@
+"""A second look at loose molecules that the cleaning took for neutral ones.
+
+clean.py takes a molecule bound to nothing out of the pores unless its atoms show a charge. It misses ions it does not know and ions that a file draws
+in an unusual way: guanidinium, picrate, an ammonium ion in two orientations at once, perchlorate with split oxygens. Three signs give them away.
+
+- A neutral molecule has an even number of electrons, stable radicals such as nitroxides apart. One with an odd number that lacks no hydrogen is an ion.
+- A neutral molecule binds no more hydrogens than its other atoms have room for. If a file has more, it draws several orientations on top of each other.
+- The framework lacks positive charge, and an amine was taken out of it. The amine may be an ammonium ion written without one hydrogen.
+
+A file with one of these signs is cleaned once more with the rules below. An ion stays. What may be one stays unless the rest of the structure is neutral without it.
+"""
+from __future__ import annotations
+import contextlib, re
+from collections import Counter
+import numpy as np
+from . import clean
+
+NEUTRAL = {"He", "Ne", "Ar", "Kr", "Xe", "N2", "O2", "NO", "N2O", "O2S", "S8", "P4", "F6S"}          # neutral without carbon and hydrogen, atoms in alphabetical order
+ONE_BOND = ("H", "F", "Cl", "Br", "I")
+
+
+def crowded(n) -> bool: return sum(n[e] for e in ONE_BOND) > 2 * (n["C"] + n["Si"]) + n["N"] + n["P"] + n["B"] + 2
+def odd(n, more=0) -> bool: return bool(set(n) - {"C", *ONE_BOND}) and (sum(n[e] for e in ONE_BOND) + more + n["N"] + n["P"] + n["B"]) % 2 == 1
+def bare(n) -> bool: return not n["C"] and not n["H"] and "".join(f"{e}{n[e] if n[e] > 1 else ''}" for e in sorted(n)) not in NEUTRAL
+
+
+def doubtful(c) -> bool:
+    """Does the record of a first cleaning show one of the signs?"""
+    q = c.get("charge") or {}; poor = q.get("verdict") == "unbalanced" and q["metal_charge_required"] > q["reachable"][1]
+    for a in c.get("audit") or ():
+        if a["action"] != "removed" or a.get("reason") != "neutral molecule bound to nothing" or a["what"].startswith("water"): continue
+        f = a["what"].split("(")[-1].rstrip(")")
+        if not re.fullmatch(r"([A-Z][a-z]?\d*)+", f): return True          # named without a formula: an oxygen with more than three hydrogens
+        n = Counter({e: int(k or 1) for e, k in re.findall(r"([A-Z][a-z]?)(\d*)", f)})
+        if crowded(n) or odd(n) or bare(n) or (poor and n["N"]): return True
+    return False
+
+
+def look(f, comp) -> str | None:
+    """What a loose molecule is that the first look found neutral: cation, ion (of unknown sign), unclear, or None if it is neutral after all."""
+    comp = sorted(comp); n = Counter(map(str, f.sym[comp])); h, rest = n["H"], len(comp) - n["H"]
+    if f.metal[comp].any() or any(f.metal[j] for i in comp for j, _ in f.nb[i]): return None
+    if rest == 1 and n["O"]: return "unclear" if h > 3 and h % 4 else None                                   # four or eight hydrogens are water in several orientations, six may be hydronium in two
+    if rest == 1 and n["N"]: return "cation" if h % 4 == 0 and h % 3 else "unclear"                          # ammonium in several orientations, or perhaps ammonia
+    if crowded(n) or bare(n): return "unclear"
+    g = clean.Graph(f.atoms[comp]); new, gone = clean.hydrogens(g); by = lambda i: Counter(g.sym[j] for j, _ in g.nb[i]); at = {e: [i for i in range(g.n) if g.sym[i] == e] for e in "CNO"}
+    if odd(n, len(new)) and not gone and not any(len(g.nb[i]) == 4 and any(g.sym[j] == "O" and len(g.nb[j]) == 1 for j, _ in g.nb[i]) for i in at["C"]):          # the last: an alcohol without its hydrogen
+        if any(by(i) == {"C": 2, "O": 1} and any(g.sym[j] == "O" and len(g.nb[j]) == 1 for j, _ in g.nb[i]) for i in at["N"]): return "unclear"                    # a nitroxide radical is neutral
+        return "cation" if any(sum(g.sym[j] == "N" and len(g.nb[j]) == 3 and not by(j)["O"] for j, _ in g.nb[i]) > 1 for i in at["C"]) else "ion"                   # amidinium and guanidinium: a carbon between nitrogens that all have three neighbours
+    amine = lambda i: g.sym[i] == "N" and len(g.nb[i]) < 4 and not any(i in r for r, _ in g.rings) and all(np.linalg.norm(v) > 1.40 for j, v in g.nb[i] if g.sym[j] != "H")
+    return "unclear" if any(map(amine, range(g.n))) else None
+
+
+@contextlib.contextmanager
+def rules():
+    """The cleaning with the second look inside it."""
+    loose, charge = clean.loose, clean.Graph.fragment_charge
+    def fragment_charge(self, comp):
+        q = charge(self, comp); k = look(self, comp) if q == 0 else None
+        return q if k is None else 1 if k == "cation" else None
+    def again(f, comp):
+        k, name = loose(f, comp)
+        if k == "ion" or not (x := look(f, comp)): return k, name
+        return ("unclear" if x == "unclear" else "ion"), f"{name} (charge unknown)" if x == "ion" else name
+    clean.loose, clean.Graph.fragment_charge = again, fragment_charge
+    try: yield
+    finally: clean.loose, clean.Graph.fragment_charge = loose, charge
+
+
+def process(raw, name="x") -> dict:
+    """clean.process(), and once more where its result shows one of the signs."""
+    first = clean.process(raw, name)
+    if not doubtful(first): return first
+    with rules(): r = clean.process(raw, name)
+    if r["defects"] and not first["defects"]: r["defects"] = {}; r["flags"] = sorted({*r["flags"], "disorder_unresolved"})          # only the molecule that stays now overlaps with itself
+    return r | dict(second_look=True)

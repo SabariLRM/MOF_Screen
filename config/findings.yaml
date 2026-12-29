@@ -164,6 +164,22 @@ corrections:
     was: "Stability unknown, so they passed at pH 7, and very open ones such as MOF-5's larger relatives could have ranked high"
     now: "Rejected as a class. In a comparison in water every zinc framework tested decomposed on extended exposure (10.1021/la103234u, abstract), and MOF-5 and MOF-177 break down in humid air (10.1021/acs.langmuir.5b00833 and 10.1021/la702466d, abstracts)."
     effect: "15 entries of CoRE MOF 2024 and 166 of the 18,496 frameworks that had passed the screen of all supplied files. In acid they had failed before. A framework whose own paper shows that it survives in water keeps its place."
+  - what: Ions taken for neutral molecules by the new screen
+    was: "Some ions were removed from the pores as if they were neutral guests: guanidinium, amidinium and picrate, whose charge the valence rules misread, and ions that a file draws in two overlapping positions"
+    now: "Files in which a removed molecule has an odd number of electrons, too many hydrogens or no neutral form are cleaned a second time with stricter rules. An ion stays, and an unclear molecule stays unless the rest of the formula balances without it."
+    effect: "737 of the 252,665 distinct files got the second look, and 606 of them now keep something in their pores. The mistake was found before the full run had finished, and every verdict was worked out again."
+  - what: Charged frameworks without their ions
+    was: "Passed if the formula did not show the charge, although the CSD MOF Collection names the file as a charged framework"
+    now: "Such a file goes to review if no ion is found in it, because the ions would narrow the pores."
+    effect: "272 structures moved from PASS to REVIEW."
+  - what: Water's affinity for a fifth of the frameworks
+    was: "2,882 of 13,677 passing frameworks had no settled value after 1.6 million placements of a water molecule, and the order counted them as the least water-repellent"
+    now: "A third step places half of the molecules around the strong sites and corrects for that. It settled all 84 such frameworks that were tried first."
+    effect: "Only the order in the new screen's ranking changes, no verdict. The original pipeline keeps its own values. For NU-1000's database crystal it has a Henry coefficient of 1.4e5 mol/kg/Pa with a standard error of 30%, where the settled value is 2.3e5."
+  - what: Neutral nitrogen rings judged as azolates in acid
+    was: "The rule that azolate frameworks break down in acid was applied to every zinc, copper, cobalt or nickel framework held by a five-membered nitrogen ring. Neutral imidazole, triazole and pyrazole linkers fell under it, and frameworks with real azolates escaped it if they also held pyridine"
+    now: "The rings are read from the file. Azolates fail at pH 2.2, alone or beside neutral donors. Neutral rings count like pyridine, for which no test in acid was found. Nickel pyrazolates are unknown, because Ni3(BTP)2 survives two weeks in boiling water from pH 2 to 14 (10.1039/c1sc00136a, abstract)."
+    effect: "At pH 2.2 ten entries of CoRE MOF 2024 are no longer rejected and three are now. Among all supplied files 275 structures pass that had failed, 513 go to review, and 197 fail that had not. At pH 7 this rule changes nothing."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

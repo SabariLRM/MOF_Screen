@@ -10,7 +10,8 @@ priority: [coremof2024, benchmark_cif, CSD-modified, SI, litmof_db_ccdc, CSD_MOF
 
 # How a supplied collection is recognised: by a file it comes with, by words in that file, or by the layout of its folders. The first rule
 # that fits counts. A folder no rule fits is registered under its own name with its provenance marked unresolved. Nothing is left out.
-# parts: what its sub-folders hold, from its own README. charged: files the collection itself says carry a net charge.
+# parts: what its sub-folders hold, from its own README. charged: files the collection itself says carry a net charge. charged_names: what
+# it writes into the names of files whose framework is charged; such a file still holds every ion that the crystal structure has.
 datasets:
   - marker: "ASR_data_SI_*.csv"
     name: CoRE MOF 2024, public release
@@ -41,6 +42,7 @@ datasets:
     licence: CC BY-NC-SA 4.0 (README)
     provenance: README; every file names its CSD refcode
     parts: {"": "uncharged free solvent removed, counterions kept"}
+    charged_names: _charged
   - marker: "COD_*.cif"
     name: single entries of the Crystallography Open Database
     version: COD numbers in the file names
@@ -114,6 +116,7 @@ papers_of_refcodes:
   BAXLAP: {doi: 10.1021/ic300083k, how: "Crystallography Open Database 4328970 has the same cell, metal and formula apart from hydrogens; the abstract prints the same cell"}
   BAZFUF: {doi: 10.1021/ic201376t, how: "Crystallography Open Database 4326298 has the same cell, metal and formula apart from hydrogens"}
   BAZGAM: {doi: 10.1021/ic201376t, how: "its linker, copper and density, 0.126 g/cm3, are those the abstract gives for MOF-399"}
+  BOLZIN: {doi: 10.1002/chem.201402895, how: "zirconium, the pyrene linker with four ethynylbenzoate arms and three linkers to a node are those of NU-1100 in the records of that paper; its cell was not compared"}
   CAVPUM: {doi: 10.1039/c2dt12088g, how: "Crystallography Open Database 7018536 has the same cell, metal and formula apart from hydrogens"}
   HEXVEM: {doi: 10.1021/ja066616r, how: "Crystallography Open Database 4111295 has the same cell, metal and formula apart from hydrogens"}
   HUNCIE: {doi: 10.1021/acs.cgd.5b00675, how: "Crystallography Open Database 4513377 has the same cell, metal and formula apart from hydrogens"}
@@ -121,11 +124,18 @@ papers_of_refcodes:
   NIBHUC: {doi: 10.1021/ja067435s, how: "Crystallography Open Database 4109099 has the same cell, metal and formula apart from hydrogens"}
   NIBJAK: {doi: 10.1021/ja067435s, how: "Crystallography Open Database 4109100 has the same cell, metal and formula apart from hydrogens"}
   OPAWOT: {doi: 10.1021/acscatal.6b00424, how: "Crystallography Open Database 4513872 has the same cell, metal and formula apart from hydrogens"}
+  POSWOM: {doi: 10.1021/jacs.9b06246, how: "its cell is the one printed in the paper for the fluoride form"}
+  POSWUS: {doi: 10.1021/jacs.9b06246, how: "its cell is the one printed in the paper for the chloride form"}
+  POSXAZ: {doi: 10.1021/jacs.9b06246, how: "its cell is the one printed in the paper for the bromide form"}
   QOTLOD: {doi: 10.1021/acs.chemmater.9b02582, how: "Crystallography Open Database 4002938 has the same cell, metal and formula apart from hydrogens"}
   QUSRUU: {doi: 10.1039/d0sc03727c, how: "Crystallography Open Database 1558906 has the same cell, metal and formula apart from hydrogens"}
   QUSSEF: {doi: 10.1039/d0sc03727c, how: "Crystallography Open Database 1558907 has the same cell, metal and formula apart from hydrogens"}
   RAYMOV: {doi: 10.1039/c2cc32347h, how: "Crystallography Open Database 7107839 has the same cell, metal and formula apart from hydrogens"}
   TETZEZ: {doi: 10.1039/c2dt31965a, how: "Crystallography Open Database 7022179 has the same cell, metal and formula apart from hydrogens"}
+  UTEWOG: {doi: 10.1039/c1sc00136a, how: "nickel, linker, proportions and the cubic net are those the abstract gives for compound 1"}
+  UTEWUM: {doi: 10.1039/c1sc00136a, how: "copper, linker, proportions and the cubic net are those the abstract gives for compound 2"}
+  UTEXAT: {doi: 10.1039/c1sc00136a, how: "zinc, linker, proportions and the tetragonal cell are those the abstract gives for compound 3"}
+  UTEXIB: {doi: 10.1039/c1sc00136a, how: "cobalt, linker, proportions and the tetragonal cell are those the abstract gives for compound 4"}
   XAHPUT: {doi: 10.1038/nchem.738, how: "Crystallography Open Database 1508090 has the same cell, metal and formula apart from hydrogens"}
   XEQYEA: {doi: 10.1039/c7qm00414a, how: "Crystallography Open Database 1553697 has the same cell, metal and formula apart from hydrogens"}
 
@@ -222,6 +232,13 @@ references:
   ZIF-67: {path: dataset/litmof_db_ccdc/FSR/neutral/GITTOT.cif, identified_by: "cobalt 2-methylimidazolate with the sodalite net, from its paper 10.1126/science.1152516"}
   Zn2(chdc)2(dabco): {path: dataset/litmof_db_ccdc/FSR/neutral/PACDAC.cif, identified_by: "zinc with 1,4-cyclohexanedicarboxylate and dabco, from its paper 10.1021/acs.inorgchem.0c02125"}
   Zn(bpy) with 2,5-bis(2-nitrobenzyloxy)terephthalate: {path: dataset/litmof_db_ccdc/FSR/neutral/YALTIS.cif, identified_by: "zinc with this linker and 4,4'-bipyridine, from its paper 10.1021/acsami.1c10061"}
+  NU-1100: {path: dataset/CSD_MOF_Collection-2/bolzin_P1.cif, identified_by: "zirconium with the pyrene linker that has four ethynylbenzoate arms, three linkers to a node, as in the records of 10.1002/chem.201402895; its cell was not compared"}
+  Ni3(BTP)2: {path: dataset/litmof_db_ccdc/FSR/neutral/UTEWOG.cif, identified_by: "nickel with 1,3,5-tris(pyrazol-4-yl)benzene, two linkers to three metals, cubic with an expanded sodalite net as described in 10.1039/c1sc00136a"}
+  Cu3(BTP)2: {path: dataset/litmof_db_ccdc/FSR/neutral/UTEWUM.cif, identified_by: "the copper compound of the same linker, proportions and net, as described in 10.1039/c1sc00136a"}
+  Zn3(BTP)2: {path: dataset/litmof_db_ccdc/FSR/neutral/UTEXAT.cif, identified_by: "the zinc compound of the same linker and proportions, tetragonal as described in 10.1039/c1sc00136a"}
+  Ni2Cl2(BTDD): {path: dataset/litmof_db_ccdc/FSR/neutral/POSWUS.cif, identified_by: "cell 38.5282(5) and 8.1888(1) A, the numbers given in 10.1021/jacs.9b06246"}
+  Ni2Br2(BTDD): {path: dataset/litmof_db_ccdc/FSR/neutral/POSXAZ.cif, identified_by: "cell 38.4250(2) and 8.2077(1) A, the numbers given in 10.1021/jacs.9b06246"}
+  Ni2F0.83Cl0.17(BTDD): {path: dataset/litmof_db_ccdc/FSR/neutral/POSWOM.cif, identified_by: "cell 38.6092(5) and 8.0929(1) A, the numbers given in 10.1021/jacs.9b06246; the file shows fluoride only"}
 # Measured frameworks for which no matching open crystal was found, searched on 2026-12-29 in the supplied files (metal, linker, net) and in the Crystallography Open Database.
 no_reference:
   ZIF-93: "no zinc 4-methylimidazole-5-carbaldehyde with this net among the supplied files, none in the Crystallography Open Database by composition or by its paper"

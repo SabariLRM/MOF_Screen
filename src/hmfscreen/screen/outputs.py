@@ -87,7 +87,7 @@ def explain(s, r, b) -> str | None:
         if why := p[k].get("not_assessed"): out.append(f"{name}: {why}")
     for k, name in (("water", "water affinity with PACMAN's charges"), ("water_eqeq", "water affinity with EQeq's charges")):
         if why := p[k].get("not_assessed"): out.append(f"{name}: {why}")
-        elif not p[k].get("converged"): out.append(f"{name}: the insertions did not converge")
+        elif not p[k].get("converged"): out.append(f"{name}: it did not settle, neither by uniform insertion nor by insertion around the strong sites")
     a = p["acid"]
     if "HMF" in a and "fit_ratio" not in a: out.append("fit ratio: " + " and ".join(n for n in ("HMF", "levulinic_acid") if not a[n]["fits"]).replace("_", " ") + f" never fitted in {a['HMF']['attempts']:,} random placements")
     if "potential_V" not in p["water"] and "not_assessed" not in p["water"]: out.append("electrostatic potential: HMF never fitted without a large overlap")
@@ -106,7 +106,7 @@ def listed(s, r) -> dict:
         "measured_HMF_uptake_low_mg_g": m.get("low_mg_g"), "measured_HMF_uptake_high_mg_g": m.get("high_mg_g"), "measured_HMF_uptake_doi": m.get("doi"), "measured_HMF_uptake_conditions": m.get("conditions"), "measured_HMF_uptake_warning": (m.get("not_ranked_because") or m.get("warning")) if m else None,
         "aromatic_faces_mmol_g": st.get("faces_mmol_g"), "HBD_mmol_g": st.get("donors_mmol_g"), "HBA_mmol_g": st.get("acceptors_mmol_g"), "aromatic_faces_with_0.4_A_overlap_mmol_g": so.get("faces_mmol_g"), "HBD_with_0.4_A_overlap_mmol_g": so.get("donors_mmol_g"), "HBA_with_0.4_A_overlap_mmol_g": so.get("acceptors_mmol_g"),
         "HMF_packing_capacity_mg_g": num(p["room"], "packed_mg_g"), "HMF_packing_spread_mg_g": num(p["room"], "spread_mg_g"),
-        "water_henry_PACMAN_mol_kg_Pa": w.get("henry_mol_kg_Pa") if w.get("converged") else None, "hydrophobicity_minus_log10_KH_over_1_mol_kg_Pa": r["dry"], "hydrophobicity_error": w.get("dry_error") if r["dry"] is not None else None,
+        "water_henry_PACMAN_mol_kg_Pa": w.get("henry_mol_kg_Pa") if w.get("converged") else None, "hydrophobicity_minus_log10_KH_over_1_mol_kg_Pa": r["dry"], "hydrophobicity_error": w.get("dry_error") if r["dry"] is not None else None, "water_henry_found_by": w.get("found_by") if r["dry"] is not None else None,
         "water_henry_EQeq_mol_kg_Pa": e.get("henry_mol_kg_Pa") if e.get("converged") else None, "hydrophobicity_EQeq_minus_log10_KH_over_1_mol_kg_Pa": r["dry_eqeq"], "rank_equal_weight_with_EQeq": o.get("rank_eqeq"), "rank_change_with_EQeq": o.get("moves_by"),
         "surface_area_N2_probe_m2_g": num(g, "surface_m2_g"), "pore_volume_N2_probe_cm3_g": num(g, "volume_cm3_g"), "density_g_cm3": num(g, "density_g_cm3"), "largest_cavity_diameter_A": num(g, "largest_cavity_A"), "limiting_pore_diameter_A": num(g, "limiting_A"), "cavity_on_channel_A": num(g, "cavity_on_path_A"),
         "channel_directions": ", ".join(pores.directions(g)) or "none wide enough" if "limiting_A" in g else None, "pore_network": pores.network(g) if "limiting_A" in g else None,

@@ -52,8 +52,10 @@ def again(s, n=3) -> list:
     """Repeat the calculations of a few structures and compare with what is stored."""
     from . import main
     bad = []
-    for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry)):
-        for i in sorted(s.hold if stage == "hold" else s.fits)[:n]:
+    for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry),
+                        ("rings", main.do_rings), ("without_metal", main.do_without_metal), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
+        have = s.st.keys(stage)
+        for i in [i for i in sorted(s.fits) if i in have][:n]:
             a = s.st.get(stage, i)
             if a is None or "not_assessed" in a: continue
             a.pop("seconds", None); b = json.loads(json.dumps(work((s.db, i)), default=float))

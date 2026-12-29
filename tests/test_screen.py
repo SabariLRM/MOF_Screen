@@ -98,6 +98,15 @@ def test_04_ions_written_in_unusual_ways_stay():
     assert not ions.doubtful(cleaned(MIL)) and clean.loose.__module__.endswith("clean")
 
 
+def test_04_an_anion_stays_although_copper_could_do_without_it():
+    """Copper takes one or two charges, so a file can look neutral once its anion is gone."""
+    x = lambda d: tetrahedron(np.array(d, float)); sulfonate = [("S", (0, 0, 0)), ("C", (1.76, 0, 0)), *(("O", tuple(1.45 * v)) for v in x((-1, 0, 0))), *(("H", tuple((1.76, 0, 0) + 1.09 * v)) for v in x((1, 0, 0)))]; n = len(atoms(HKUST))
+    for m in (sulfonate, [("Br", (2.5 * k, 0, 0)) for k in (-1, 0, 1)]):
+        a = cif(plus(HKUST, m)).encode(); assert clean.process(a)["n"] == n; c = ions.process(a); assert c["n"] == n + len(m) and "counterions" in c["flags"] and judge.early(c)[-1][:2] == ("C", judge.PASS)
+    sulfoxide = [("S", (0, 0, 0)), ("O", (1.5, 0, 0)), *(y for v in ((-0.35, 1.3, 1.16), (-0.35, 1.3, -1.16)) for y in (("C", v), *(("H", tuple(np.array(v) + 1.09 * w)) for w in x(v))))]
+    for m in (sulfoxide, [("I", (1.33 * k, 0, 0)) for k in (-1, 1)]): assert ions.process(cif(plus(HKUST, m)).encode())["n"] == n          # a solvent and elemental iodine go, although their charge was not told from the atoms
+
+
 def test_04_files_cleaned_before_the_second_look_get_it(tmp_path):
     (tmp_path / "in").mkdir(); raw = cif(plus(MIL, GUANIDINIUM)).encode(); (tmp_path / "in/a.cif").write_bytes(raw); (tmp_path / "in/b.cif").write_text(cif(atoms(MIL))); new = lambda: main.Screen(tmp_path / "in", tmp_path / "out", 1)
     s = new(); s.files = [dict(path=f"{n}.cif", dataset="in", part="", name=f"{n}.cif", ref=n, doi=None, made="unknown", evidence="", label=None, size=1, mtime=1, sha=discover.sha(tmp_path / f"in/{n}.cif")) for n in "ab"]; x, y = (r["sha"] for r in s.files)
@@ -415,6 +424,7 @@ def test_covalent_frameworks_are_named():
 
 def test_warnings_have_a_source():
     c = cleaned(HKUST); w = warn.warnings(c, {}, "all solvent removed"); assert {"bare_metal", "stripped_water"} <= set(w) and "toxic" not in w and "Q3D" in warn.warnings(dict(c, metals={"Cd": 1}), {})["toxic"] and "radioactive" in warn.warnings(dict(c, metals={"U": 1}), {}) and "never made" in warn.warnings(c, {}, made="hypothetical")["hypothetical"]
+    c = dict(c, audit=[dict(action="kept", what=e, count=1) for e in ("Cu", "Cl")]); assert warn.warnings(c, {})["lone_metal"].startswith("Cu atoms in the pores") and "lone_metal" not in w
 
 
 # ---- further checks on what the numbers rest on

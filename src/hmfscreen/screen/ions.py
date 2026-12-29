@@ -1,11 +1,14 @@
 """A second look at loose molecules that the cleaning took for neutral ones.
 
 clean.py takes a molecule bound to nothing out of the pores unless its atoms show a charge. It misses ions it does not know and ions that a file draws
-in an unusual way: guanidinium, picrate, an ammonium ion in two orientations at once, perchlorate with split oxygens. Three signs give them away.
+in an unusual way: guanidinium, picrate, an ammonium ion in two orientations at once, perchlorate with split oxygens. Where it sees that it cannot tell
+the charge, it takes the molecule out if the rest is neutral without it. Copper or silver can make that true by taking another charge, so tosylate or
+tetraphenylphosphonium may go as well. Four signs give them away.
 
 - A neutral molecule has an even number of electrons, stable radicals such as nitroxides apart. One with an odd number that lacks no hydrogen is an ion.
 - A neutral molecule binds no more hydrogens than its other atoms have room for. If a file has more, it draws several orientations on top of each other.
 - The framework lacks positive charge, and an amine was taken out of it. The amine may be an ammonium ion written without one hydrogen.
+- Three oxygens that carry nothing sit on one sulfur: a sulfonate, which is an anion in any crystal grown from water or a common solvent.
 
 A file with one of these signs is cleaned once more with the rules below. An ion stays. What may be one stays unless the rest of the structure is neutral without it.
 """
@@ -13,6 +16,7 @@ from __future__ import annotations
 import contextlib, re
 from collections import Counter
 import numpy as np
+from ase.data import atomic_numbers
 from . import clean
 
 NEUTRAL = {"He", "Ne", "Ar", "Kr", "Xe", "N2", "O2", "NO", "N2O", "O2S", "S8", "P4", "F6S"}          # neutral without carbon and hydrogen, atoms in alphabetical order
@@ -20,7 +24,8 @@ ONE_BOND = ("H", "F", "Cl", "Br", "I")
 
 
 def crowded(n) -> bool: return sum(n[e] for e in ONE_BOND) > 2 * (n["C"] + n["Si"]) + n["N"] + n["P"] + n["B"] + 2
-def odd(n, more=0) -> bool: return bool(set(n) - {"C", *ONE_BOND}) and (sum(n[e] for e in ONE_BOND) + more + n["N"] + n["P"] + n["B"]) % 2 == 1
+def uneven(n, more=0) -> bool: return (sum(k * atomic_numbers[e] for e, k in n.items()) + more) % 2 == 1                    # an odd number of electrons
+def odd(n, more=0) -> bool: return bool(set(n) - {"C", *ONE_BOND}) and uneven(n, more)
 def bare(n) -> bool: return not n["C"] and not n["H"] and "".join(f"{e}{n[e] if n[e] > 1 else ''}" for e in sorted(n)) not in NEUTRAL
 
 
@@ -28,11 +33,14 @@ def doubtful(c) -> bool:
     """Does the record of a first cleaning show one of the signs?"""
     q = c.get("charge") or {}; poor = q.get("verdict") == "unbalanced" and q["metal_charge_required"] > q["reachable"][1]
     for a in c.get("audit") or ():
-        if a["action"] != "removed" or a.get("reason") != "neutral molecule bound to nothing" or a["what"].startswith("water"): continue
+        told = a.get("reason") == "neutral molecule bound to nothing"
+        if a["action"] != "removed" or not (told or str(a.get("reason")).startswith("its charge cannot be told")) or a["what"].startswith("water"): continue
         f = a["what"].split("(")[-1].rstrip(")")
-        if not re.fullmatch(r"([A-Z][a-z]?\d*)+", f): return True          # named without a formula: an oxygen with more than three hydrogens
+        if not re.fullmatch(r"([A-Z][a-z]?\d*)+", f):
+            if told: return True
+            continue          # named without a formula: an oxygen with more than three hydrogens
         n = Counter({e: int(k or 1) for e, k in re.findall(r"([A-Z][a-z]?)(\d*)", f)})
-        if crowded(n) or odd(n) or bare(n) or (poor and n["N"]): return True
+        if odd(n) or (uneven(n) and not n["C"] and not n["H"]) or (n["S"] and n["O"] >= 3) or told and (crowded(n) or bare(n) or poor and n["N"]): return True
     return False
 
 
@@ -42,6 +50,7 @@ def look(f, comp) -> str | None:
     if f.metal[comp].any() or any(f.metal[j] for i in comp for j, _ in f.nb[i]): return None
     if rest == 1 and n["O"]: return "unclear" if h > 3 and h % 4 else None                                   # four or eight hydrogens are water in several orientations, six may be hydronium in two
     if rest == 1 and n["N"]: return "cation" if h % 4 == 0 and h % 3 else "unclear"                          # ammonium in several orientations, or perhaps ammonia
+    if any(f.sym[i] == "S" and sum(f.sym[j] == "O" and len(f.nb[j]) == 1 for j, _ in f.nb[i]) > 2 for i in comp) or uneven(n) and not n["C"] and not h: return "ion"          # a sulfonate; or bromine, iodine or oxygen atoms that cannot pair up
     if crowded(n) or bare(n): return "unclear"
     g = clean.Graph(f.atoms[comp]); new, gone = clean.hydrogens(g); by = lambda i: Counter(g.sym[j] for j, _ in g.nb[i]); at = {e: [i for i in range(g.n) if g.sym[i] == e] for e in "CNO"}
     if odd(n, len(new)) and not gone and not any(len(g.nb[i]) == 4 and any(g.sym[j] == "O" and len(g.nb[j]) == 1 for j, _ in g.nb[i]) for i in at["C"]):          # the last: an alcohol without its hydrogen

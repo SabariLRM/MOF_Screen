@@ -149,9 +149,10 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   hydrogen or carbon on a nitrogen are neutral donors like pyridine. No study of those in acid was found, so they stay `unknown`. Nickel pyrazolates stay `unknown` as well, because one of
   them survives two weeks in boiling water from pH 2 to 14 (10.1039/c1sc00136a, abstract).
 - A loose molecule is taken out only if it is neutral. The valence rules in `clean.py` misread some ions, such as guanidinium, and ions drawn in two overlapping positions. So a file is
-  cleaned a second time (`ions.py`) if a molecule that was taken out has an odd number of electrons, more hydrogens than its atoms can hold, or no neutral form. An ion then stays, and an
-  unclear molecule stays unless the rest of the formula balances without it. That concerned 737 of the 252,665 distinct files, and 606 of them now keep something in their pores. If what
-  was kept overlaps with itself, the file leaves the atoms' places open and cannot be assessed.
+  cleaned a second time (`ions.py`) if a molecule that was taken out has an odd number of electrons, more hydrogens than its atoms can hold, no neutral form, or a sulfonate group. An ion
+  then stays, even if copper or silver could balance the formula without it by taking another charge. An unclear molecule stays unless the rest of the formula balances without it. That
+  concerned 917 of the 252,665 distinct files, and 700 of them now hold something in their pores. If what was kept overlaps with itself, the file leaves the atoms' places open and cannot
+  be assessed.
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
   (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself. The CSD MOF Collection keeps the ions and

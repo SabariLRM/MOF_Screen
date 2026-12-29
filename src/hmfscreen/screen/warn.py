@@ -1,7 +1,9 @@
 """Warnings on a framework that passed. They inform; none changes a verdict or a rank."""
 from __future__ import annotations
 import re
+from ase.data import atomic_numbers
 from .. import prov
+from ..framework import NONMETAL
 from . import clean, pores
 
 LEWIS = "may bind levulinic or formic acid instead of HMF"
@@ -51,6 +53,7 @@ def warnings(c, props, label=None, sibling=None, made="unknown", second="not loo
     r = prov.cfg("risks"); w = {}; metals = set(c["metals"]); con = props.get("contacts") or {}; amine = con.get("amines") or {}
     if c["open_metals"]: w["bare_metal"] = "bare, Lewis-acidic " + ", ".join(sorted(c["open_metals"])) + f" sites; they {LEWIS} and carry water in use"
     if low := {m: v for m, v in c["carboxylate_oxygens_per_metal"].items() if v < 3.99}: w["open_node"] = "; ".join(f"{m} node with {v:.1f} of 4 carboxylate oxygens per metal" for m, v in low.items()) + f": its other sites {LEWIS}"
+    if t := sorted({a["what"] for a in c["audit"] if a["action"] == "kept" and a.get("what") in atomic_numbers and a["what"] not in NONMETAL}): w["lone_metal"] = f"{', '.join(t)} atoms in the pores touch nothing in this file: loose ions whose water was not located, or atoms whose partners are missing"
     if s := stripped(c, label, sibling): w["stripped_water"] = f"coordinated water or solvent seems to be missing: {s}. Hydrophobicity and rank are unreliable"
     if amine: w["amines"] = "accessible " + ", ".join(f"{k} amine" for k in amine) + " groups may attract levulinic and formic acid"
     if t := [f"{m} ({k})" for k, v in r["toxic"]["classes"].items() for m in sorted(metals & set(v))]: w["toxic"] = f"toxic metal: {', '.join(t)} in ICH Q3D(R2)"

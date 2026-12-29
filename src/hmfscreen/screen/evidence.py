@@ -5,7 +5,7 @@ same bond graph that closes into the same net (nets.py), whatever collection it 
 framework fails only if its metal-linker class is reported to break down at that pH; everything else is unknown.
 """
 from __future__ import annotations
-import functools, re
+import functools, json, re
 from .. import db, framework, identity, prov, stability
 from . import clean, nets
 from .settings import CASES, cfg, key
@@ -72,6 +72,15 @@ def proportions(formula) -> tuple:
 def crystal(ref) -> str:
     """The crystal structure determination a file belongs to: its CSD refcode, or its article's file name without what a collection did to it."""
     return re.sub(r"(_(ASR|FSR|ION|ion|pacman))+$", "", ref or "")
+
+
+COD = prov.ROOT / "data/cod/compared.json"
+
+
+@functools.lru_cache
+def compared() -> dict:
+    """{crystal: what the Crystallography Open Database holds for it}. bin/cod_check.py looks this up for frameworks that rank high; an entry counts as the same crystal if its cell, metals and proportions agree."""
+    return json.loads(COD.read_text())["crystals"] if COD.exists() else {}
 
 
 def one_crystal(files, core) -> dict:

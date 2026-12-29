@@ -9,7 +9,7 @@ from ase import Atoms
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, insert, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, store, warn
+from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, hold, insert, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -119,9 +119,9 @@ def test_11_formula_and_charge():
 
 def test_11_files_without_their_ions(screen):
     c = cleaned(MIL); wide = dict(verdict="pass", limiting_A=8.0, largest_cavity_A=9.0, along_a_A=8.0, along_b_A=0.0, along_c_A=0.0, accuracy="full"); narrow = dict(wide, verdict="fail", limiting_A=2.0, along_a_A=0.0); fits = dict(fits=True, attempts=5)
-    v = judge.verdict(c, wide, fits, lost="its ions were taken out"); assert (v["status"], v["check"], v["ions_missing"]) == (judge.REVIEW, "C", True) and "taken out" in v["reason"]
-    v = judge.verdict(c, wide, fits); assert v["status"] == judge.PASS and not v["ions_missing"] and judge.verdict(c, narrow, lost="x")["status"] == judge.FAIL          # too narrow even without them
-    q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q, "charged", "x")[-1][:2] == ("C", judge.FAIL)
+    v = judge.verdict(c, wide, fits, lost=("ions missing", "its ions were taken out")); assert (v["status"], v["check"], v["missing"]) == (judge.REVIEW, "C", "ions missing") and "taken out" in v["reason"]
+    v = judge.verdict(c, wide, fits); assert v["status"] == judge.PASS and not v["missing"] and judge.verdict(c, narrow, lost=("ions missing", "x"))["status"] == judge.FAIL          # too narrow even without them
+    q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q, "charged", ("ions missing", "x"))[-1][:2] == ("C", judge.FAIL)
     s = screen; s.read(s.files); s.group(s.files); i, j, k = [x for x in s.of if x[0] == "S"][:3]; old = dict(s.of), dict(s.facts); row = lambda x, ref, label=None: [dict(old[0][x][0], ref=ref, label=label, name=ref + ".cif")]
     def case(label, ref="ABCDEF", flags=(), charge="balanced", core="g"):
         s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", label), j: row(j, ref), k: row(k, "GHIJKL")})
@@ -133,6 +133,37 @@ def test_11_files_without_their_ions(screen):
         assert case("charged;x", "OTHERS", charge="node_protons_missing") == {} and set(case("charged;x", charge="node_protons_missing")) == {i}
     finally: s.of.clear(); s.of.update(old[0]); s.facts.update(old[1])
     assert [evidence.crystal(x) for x in ("d0cc03472j2_4_FSR_pacman", "c8ce01015c2_3_ion_pacman", "ABCDEF01", None)] == ["d0cc03472j2_4", "c8ce01015c2_3", "ABCDEF01", ""]
+
+
+def chains(a, n=6): return Atoms(f"C{n}", positions=[(0, 0, 1.54 * k) for k in range(n)], cell=[a, a, 1.54 * n], pbc=True)
+
+
+def test_10_parts_that_do_not_touch_go_to_review():
+    r = 2 * 1.77; near, apart, far = (hold.parts(cif(chains(a))) for a in (3.6, 7.0, 13.0)); assert near["touch"] and abs(near["gap_A"] - (3.6 - r)) < 1e-3 and abs(apart["gap_A"] - (7.0 - r)) < 1e-3 and far == dict(parts=1, touch=False, gap_A=None)
+    a = chains(7.0) + Atoms("C6", positions=[(3.5, 3.5, 1.54 * k) for k in range(6)]); both = hold.parts(cif(a)); assert both["parts"] == 2 and abs(both["gap_A"] - (3.5 * 2 ** 0.5 - r)) < 1e-3
+    f = Graph(chains(7.0)); f.pos = f.pos + np.random.default_rng(0).integers(-2, 3, (6, 3)) @ f.cell; assert abs(hold.gap(f)["gap_A"] - apart["gap_A"]) < 1e-3          # whichever cell the file places the atoms in
+    c = dict(cleaned(MIL), rank=1); wide = dict(verdict="pass", limiting_A=8.0, largest_cavity_A=9.0, along_a_A=8.0, along_b_A=0.0, along_c_A=0.0, accuracy="full"); fits = dict(fits=True, attempts=5); go = lambda h, z=wide: judge.verdict(c, z, fits, hold=h)
+    v = go(apart); assert (v["status"], v["check"], v["apart"]) == (judge.REVIEW, "B", True) and "chains do not touch" in v["reason"] and "3.5 A wider" in v["reason"] and "more than 9 A" in go(far)["reason"]
+    v = go(near); assert (v["status"], v["apart"]) == (judge.PASS, False) and go(dict(not_assessed="stopped"))["status"] == judge.OPEN and go(apart, dict(wide, verdict="fail", limiting_A=2.0, along_a_A=0.0))["status"] == judge.FAIL
+
+
+def test_10_files_that_hold_part_of_their_crystal(screen, monkeypatch, tmp_path):
+    s = screen; s.read(s.files); s.group(s.files); i, j = [x for x in s.of if x[0] == "S"][:2]; old = dict(s.of), dict(s.facts); cod = {}; monkeypatch.setattr(evidence, "compared", lambda: cod)
+    def case(mine, other, ref="ABCDEF", data="beta", **k):
+        s.of.clear(); s.of.update({x: [dict(old[0][x][0], ref=q, dataset=d, part=None, name=q + ".cif", label=None)] for x, q, d in ((i, "ABCDEF_FSR_pacman", "alpha"), (j, ref, data))})
+        for x, n, more in ((i, mine, {}), (j, other, k)): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=[], metals={"Zn": n}, volume=1000.0) | more
+        return s.incomplete()
+    try:
+        kind, why = case(4, 12)[i]; assert kind == "part missing" and "holds 4 metal atoms" in why and "ABCDEF.cif, another file of the same crystal, holds 12" in why and j not in s.incomplete() and s.second(i) is None
+        assert case(12, 12) == {} and s.second(i) == "beta/ABCDEF.cif" and case(4, 12, "GHIJKL") == {} and s.second(i) is None
+        assert case(4, 12, defects=dict(overlaps=dict(n=1, first=["Zn1 Zn2"]))) == {}                                     # a file with atoms on top of each other proves nothing
+        cod["ABCDEF"] = dict(entry="1234567", doi="10.1/x", metals_in_file=4, metals_in_entry=12, share=1 / 3); assert "1234567, 10.1/x" in case(4, 12, "GHIJKL")[i][1] and s.second(i) is None
+        cod["ABCDEF"]["share"] = 1.0; assert case(12, 12, "GHIJKL") == {} and s.second(i) == "Crystallography Open Database 1234567"
+        monkeypatch.setitem(settings.cfg(), "same_makers", [["alpha", "beta"]]); cod.clear(); case(12, 12); assert s.second(i) is None          # two collections of one group do not confirm each other
+    finally: s.of.clear(); s.of.update(old[0]); s.facts.update(old[1])
+    monkeypatch.undo(); f = tmp_path / "c.json"; f.write_text('{"crystals": {"ABCDEF": {"share": 0.5}}}'); evidence.compared.cache_clear(); monkeypatch.setattr(evidence, "COD", f); assert evidence.compared() == {"ABCDEF": {"share": 0.5}}
+    evidence.compared.cache_clear(); monkeypatch.setattr(evidence, "COD", tmp_path / "none.json"); assert evidence.compared() == {}; evidence.compared.cache_clear()
+    w = warn.warnings(cleaned(MIL), {}, second=None); assert "no second source" in w["one_source"] and "one_source" not in warn.warnings(cleaned(MIL), {}, second="beta/x.cif")
 
 
 def test_12_opening_against_hmfs_width(): w = pores.width(); assert abs(w - 4.137) < 0.01 and pores.settle(w, 0, 0) == "pass" and pores.settle(w - 0.01, 0, 0) == "review" and pores.settle(w - 0.1, 0, 0.2) is None
@@ -395,6 +426,12 @@ def test_the_report_lists_frameworks_that_are_made_and_known_to_survive(screen, 
     stand_in(screen, monkeypatch); screen.run(screen.files, "full"); s = screen; R = s.ranking; row = {r["mof_id"]: r for r in report.outputs_rows(s)}; assert report.known(s, R, row) == []          # nothing says who made them
     made = {i: dict(r, synthesis_status="made", structure_doi="10.1/x") for i, r in row.items()}; L = report.known(s, R, made); mil = next(r for r in R if row[r["id"]]["stability_pH_7"] == "supported")
     assert "(1 here)" in L[0] and any(f"| {mil['rank']} | MIL-53(Al) |" in x and "10.1/x" in x and s.stability(mil["id"])["B"]["doi"] in x for x in L) and len(R) > 1
+
+
+def test_the_open_database_names_the_paper_behind_a_refcode(monkeypatch):
+    e = dict(entry="1", doi="10.1/x", cell_differs_by=0.00002, share=1.0); monkeypatch.setattr(evidence, "compared", lambda: dict(QQQQQQ01=e, WWWWWW=dict(e, cell_differs_by=0.0007), EEEEEE=dict(e, doi=None), cm0c1_si_001=e)); discover.entries.cache_clear()
+    try: assert discover.looked_up("qqqqqq02_clean", "QQQQQQ02")[0] == "10.1/x" and "entry 1 has the same cell" in discover.looked_up("qqqqqq", "QQQQQQ")[1] and all(discover.looked_up(x.lower(), x) == (None, None) for x in ("WWWWWW", "EEEEEE", "RRRRRR"))
+    finally: discover.entries.cache_clear()
 
 
 def test_who_reported_a_crystal(tmp_path):

@@ -14,7 +14,7 @@ CASE = dict(A="pH 2.2", B="pH 7")
 
 
 def early(c, label=None, lost=None) -> list:
-    """Checks A to C from the cleaning result: [(check, status, reason)], ending at the first failure. lost: why ions that balance the framework are missing from the file."""
+    """Checks A to C from the cleaning result: [(check, status, reason)], ending at the first failure. lost: (what is missing from the file, why it is thought so)."""
     if "not_assessed" in c: return [("A", OPEN, f"the file could not be processed: {c['not_assessed']}")]
     if "unreadable" in c: return [("A", FAIL, c["unreadable"])]
     if odd := [e for e in c["elements"] if e not in RVDW]: return [("A", FAIL, f"no atomic radius for {', '.join(odd)}")]
@@ -27,7 +27,14 @@ def early(c, label=None, lost=None) -> list:
     if q["verdict"] == "unbalanced":
         need, (lo, hi) = q["metal_charge_required"], q["reachable"]; why = f"the formula does not balance: the other atoms need {need:+d} from the metals, which can give {lo:+d}" + (f" to {hi:+d}" if hi != lo else "") + ". Counterions or hydrogens are missing or surplus"
         return [*out, ("C", REVIEW, why + "; its collection calls it neutral, so the two disagree") if label == "neutral" else ("C", FAIL, why)]
-    return [*out, ("C", REVIEW, f"{lost}. Ions in the pores make them narrower, so this file cannot show that HMF fits") if lost else ("C", PASS, None)]
+    return [*out, ("C", REVIEW, lost[1]) if lost else ("C", PASS, None)]
+
+
+def apart(c, hold) -> tuple:
+    """Check B once more for a structure that HMF fits into: do its chains, layers or cages touch? hold: the result of hold.parts()."""
+    if "not_assessed" in hold: return "B", OPEN, f"whether its separate parts touch could not be worked out: {hold['not_assessed']}"
+    if hold["touch"] and hold["gap_A"] <= limit("parts_touch")["value_A"]: return "B", PASS, None
+    return "B", REVIEW, f"its {('separate molecules', 'chains', 'layers')[c['rank']]} do not touch: in at least one direction the file leaves a gap {'%.1f A wider than' % hold['gap_A'] if hold['touch'] else 'more than 9 A beyond'} van der Waals contact. Nothing in the file holds them there, so the space between them is not shown to be a pore. Solvent, ions or a part of the crystal that kept them apart is missing"
 
 
 ONLY_SMALLER = "though it was shown only for guests smaller than HMF"
@@ -70,13 +77,14 @@ def status(steps) -> tuple:
     return PASS, None, None
 
 
-def verdict(c, z=None, fit=None, stab=None, flex=None, label=None, opens=None, lost=None) -> dict:
-    """Everything about one structure. stab: {case: stability call}."""
+def verdict(c, z=None, fit=None, stab=None, flex=None, label=None, opens=None, lost=None, hold=None) -> dict:
+    """Everything about one structure. stab: {case: stability call}. hold: whether its parts touch, for chains, layers and cages."""
     steps = early(c, label, lost)
     if status(steps)[0] not in (FAIL, OPEN): steps += pore(z, fit, flex, opens)
+    if hold and status(steps)[0] not in (FAIL, OPEN): steps = [apart(c, hold) if s[0] == "B" else s for s in steps]
     done = status(steps); cases = {}
     for k in CASE:
         mine = [*steps, stability(stab[k])] if done[0] not in (FAIL, OPEN) and stab else steps; cases[k] = dict(zip(("status", "check", "reason"), status(mine)), steps=mine)
     a, b = cases["A"], cases["B"]; best = min((a, b), key=lambda x: (PASS, REVIEW, OPEN, FAIL).index(x["status"])); differ = a["status"] != b["status"]
     note = "; ".join(f"{CASE[k]}: {x['status']}" + (f" ({CHECKS[x['check']]})" if x["check"] else "") for k, x in cases.items()) if differ else None
-    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps), ions_missing=bool(lost) and any(s[:2] == ("C", REVIEW) for s in steps))
+    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps), missing=lost[0] if lost and any(s[:2] == ("C", REVIEW) for s in steps) else None, apart=any(s[:2] == ("B", REVIEW) for s in steps))

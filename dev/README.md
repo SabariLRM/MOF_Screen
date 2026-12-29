@@ -10,4 +10,5 @@ Not part of the pipeline. They were kept outside the project while the work belo
 | `after_cp2k.py` | Edits that wait for the CP2K comparison to end, because they touch files its records are hashed against |
 | `filled_pores/` | Trials and checks of the filled-pore simulation (`src/hmfscreen/gcmc.py`) |
 | `dry2.py`, `account.py`, `lint2.py` | Build the report from stand-in values, count every database entry, look for unused names |
+| `uma_cut_test.py`, `uma_cut_test.json` | Whether UMA needs the whole cell for a binding energy, or only the atoms near the molecule. It needs the whole cell |
 | `final.sh` | Runs every stage again from scratch |

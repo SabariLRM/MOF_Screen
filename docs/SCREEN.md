@@ -27,6 +27,7 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
 | which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
 | F | `pores.fit` | D and E passed or in review, or the framework is known to open | `fit` |
+| B again | `hold.py` | chains, layers and cages that got through D to F | `hold`: whether they touch each other |
 | G | `evidence.py`, `config/stability.yaml` | the framework's identity | one call per feed, not stored: it is a table lookup |
 | verdict | `judge.verdict` | all of the above | recomputed each time from stored results |
 | properties | `props.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `eqeq`, `water_eqeq` |
@@ -35,6 +36,8 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | warnings | `warn.py` | cleaning, properties | text beside the ranking |
 | heavy queue | `heavy.py` | the final order | `bind_<molecule>`, `dft_<molecule>` |
 | tables, report | `outputs.py`, `report.py` | everything stored | CSVs, `summary.json`, `REPORT.md`, `closing.md` (the short account printed at the end) |
+
+`bin/cod_check.py` compares the files of the frameworks that rank high with the Crystallography Open Database and keeps the answers in `data/cod/compared.json`, which checks and warnings read.
 
 `gate.py` runs the pilot, its quality gate and the final integrity check; `baseline.py` compares with the original CoRE MOF 2024 screen and
 with the hMOF sample; `protect.py` compares the protected files with the hashes in `config/protected.json`.
@@ -89,6 +92,7 @@ Which stage depends on which:
 
 ```
 file bytes -> clean -> opening -> fit
+                    -> hold
                     -> net
                     -> geometry, contacts, room, acid
                     -> pacman -> water, bind_* -> dft_*
@@ -106,6 +110,7 @@ while one is running; it is not queued. Heavy jobs run one at a time inside the 
 
 UMA may take 0.6 of the graphics memory that macOS recommends as the most. Without a cap PyTorch kept freed memory: a cell of 573 atoms
 that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that needs more than the cap is recorded as not possible.
+Keeping only the atoms near the molecule is no way round this: in a test the energies came out 5 to 35 kJ/mol too strong (`dev/uma_cut_test.py`).
 
 ## What an answer can be
 
@@ -113,7 +118,7 @@ that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that ne
 |---|---|
 | PASS | every check passed in at least one of the two feeds; `status_differs_because` says if the other feed differs |
 | FAIL | a check found a definite reason; the first one is given |
-| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a framework that is published as one that opens but only for smaller guests, a formula that does not balance although its collection calls it neutral, or a file from which ions that balance the framework are missing |
+| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a framework that is published as one that opens but only for smaller guests, a formula that does not balance although its collection calls it neutral, chains, layers or cages that do not touch each other in the file, or a file from which ions or another part of the crystal are missing |
 | COULD NOT ASSESS | a tool failed, ran out of time, or the file leaves the atoms' places open; never counted as a failure |
 
 A calculation that fails for one structure is recorded with its reason and the run goes on. The run stops only for the project itself: HMF
@@ -137,11 +142,17 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
   (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself.
+- Some files hold only part of their crystal in another way: one of three interpenetrating nets, chains without the rings threaded on them, a framework without its clusters. A file goes to review if
+  another sound file of the same crystal, or its entry in the Crystallography Open Database, holds more metal atoms in the same volume (`Screen.incomplete`). The database was asked only for frameworks
+  that rank high. `whole_crystal_confirmed_by` in `ranking.csv` names the second source where there is one, and a warning says where there is none.
+- Chains, layers and cages must touch each other in all three directions, with 1.04 A to spare for hydrogens that a file may lack. Otherwise nothing in the file holds them where they are, and
+  the space between them is not shown to be a pore. Such files go to review. That takes about 1,950 of the 7,101 chain, layer and cage frameworks that would otherwise pass. In 400 random ones the count hardly
+  depends on the limit between 0.6 and 1.0 A. Some layered frameworks do swell to let guests in; that counts as published flexibility, not as something a file can show.
 - Zinc carboxylates with MOF-5's cluster, Zn4O(RCO2)6, are such a class at both pH values: in a comparison in water every zinc framework tested decomposed on extended exposure
   (10.1021/la103234u, abstract). The cluster is recognised by its atoms and bonds. Other low-valent carboxylates, such as copper and zinc paddlewheels, stay `unknown` at pH 7. A framework whose
   own paper shows that it survives is judged by that paper.
 - Whether a framework was made is read from the paper behind its file. Files are matched to papers by the collections' tables, by the article number in
-  the file name, or for some frameworks that rank high by a search in the Crystallography Open Database. Papers that only compute
-  structures and retracted ones (`no_proof_of_synthesis` in `config/screen.yaml`) prove nothing. A supporting file of an experimental paper can still be a model; that is not checked.
+  the file name, or for some frameworks that rank high by the entry of the Crystallography Open Database for the same crystal, found by `bin/cod_check.py` (its cell must be the same
+  number for number) or by hand. Papers that only compute structures and retracted ones (`no_proof_of_synthesis` in `config/screen.yaml`) prove nothing. A supporting file of an experimental paper can still be a model; that is not checked.
 - Structure files without a named paper stay `unknown` as to whether they were made, even if they carry a CSD refcode, unless another crystal of the
   same framework is named by a paper.

@@ -104,6 +104,9 @@ no_proof_of_synthesis:
   10.1007/s10876-019-01615-7: {made: unknown, what: "was retracted"}
   10.1007/s10965-019-2002-3: {made: unknown, what: "was retracted"}
 
+# Collections made by the same people, or that share their file names. Two of them do not confirm each other.
+same_makers: [[coremof2024, CSD-modified, SI], [CSD_MOF_Collection, CSD_MOF_Collection-2]]
+
 # Papers behind files that carry only a CSD refcode, looked up one by one for frameworks that rank high.
 papers_of_refcodes:
   AVAJUE: {doi: 10.1039/c6ce01513a, how: "Crystallography Open Database 7226232 has the same cell, metal and formula apart from hydrogens"}
@@ -131,6 +134,17 @@ thresholds:
     kind: judgement_call
     value_A: 1.0
     justification: A rigid opening up to this much narrower than HMF is sent to review instead of being rejected. Chosen by the project, not a physical constant. Linker motion of this order is documented for single frameworks only.
+  parts_touch:
+    kind: judgement_call
+    value_A: 1.04
+    justification: >-
+      Chains, layers and cages touch if the gap between them, beyond the van der Waals radii of Alvarez 2013 (DOI 10.1039/c3dt50599e), is no wider than two hydrogens that
+      the file may lack: 2 x (1.09 + 1.20 - 1.77) A. In 400 random passing structures of this kind the count changes from 97 to 94 when the limit moves from 0.6 to 1.0 A, so
+      its exact value matters little.
+  same_content:
+    kind: judgement_call
+    share: 0.95
+    justification: Two files of one crystal should hold the same number of metal atoms per volume. 5 % allows for a rounded cell and for a disordered metal that one of them keeps. Files that lack a net, a ring or a cluster fall far below it, mostly at 0.2 to 0.75.
   same_structure:
     kind: judgement_call
     value_A: 0.05

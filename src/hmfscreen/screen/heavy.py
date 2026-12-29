@@ -14,7 +14,7 @@ A framework is finished before the next one is started. Every finished job is st
 job that is missing. A job that fails is recorded with its reason and the queue goes on.
 """
 from __future__ import annotations
-import json, math, os, shutil, subprocess, tempfile, time
+import math, os, shutil, subprocess, tempfile, time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 import numpy as np
@@ -166,6 +166,9 @@ def machine() -> dict:
     return dict(cores=os.cpu_count(), memory_GiB=mem and round(mem, 1), free_disk_GiB=round(shutil.disk_usage(prov.ROOT).free / 2**30, 1), load=[round(x, 1) for x in os.getloadavg()], cp2k=Path(ml.CP2K).exists(), uma=(prov.ROOT / prov.cfg("uma")["weights"]).exists() and ml.PY.exists())
 
 
+def told(m) -> str: return f"{m['cores']} processor cores, {m['memory_GiB'] or 'unknown'} GiB of memory and {m['free_disk_GiB']} GiB of free disk; CP2K {'found' if m['cp2k'] else 'not found'}, UMA {'found' if m['uma'] else 'not found'}; load {m['load'][0]} when the queue began"
+
+
 def run(s, hours, out, extra=None, work=None, pilot=False) -> dict:
     """Work through the queue until it is done or the time is used up. Then, for `extra` hours, only the binding estimates of the ranks that follow. The pilot tries only the first framework's."""
     work = work or job; s.heavy_keys = keys(s); s.heavy_have = {t: s.st.keys("_".join(t)) for t in tasks()}; m = machine(); say(f"heavy queue: {len(s.ranking)} frameworks, {hours:g} h; {m}"); end = time.time() + hours * 3600; Q, why = queue(s), "every job was done"; n = 0
@@ -212,4 +215,4 @@ def listing(s, out) -> None:
         "- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.",
         "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
         f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
-        f"- Machine: {json.dumps(note['machine'])}." if note.get("machine") else "", f"- {no_gcmc()}", f"- {WHY_NOT['levulinate']}", ""]))
+        *([f"- Machine: {told(note['machine'])}."] if note.get("machine") else []), f"- {no_gcmc()}", f"- {WHY_NOT['levulinate']}", ""]))

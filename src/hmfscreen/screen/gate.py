@@ -51,9 +51,9 @@ def originals(s, rows) -> list:
 def again(s, n=3) -> list:
     """Repeat the calculations of a few structures and compare with what is stored."""
     from . import main
-    bad = []; pick = sorted(s.fits)[:n]
-    for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry)):
-        for i in pick:
+    bad = []
+    for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry)):
+        for i in sorted(s.hold if stage == "hold" else s.fits)[:n]:
             a = s.st.get(stage, i)
             if a is None or "not_assessed" in a: continue
             a.pop("seconds", None); b = json.loads(json.dumps(work((s.db, i)), default=float))
@@ -80,7 +80,7 @@ def tests() -> tuple:
 def state(s) -> str:
     """What the pilot's verdict rests on: every stage's key, the checks' own code, the settings, and the files drawn."""
     from . import clean, main, order, outputs as o, props, warn
-    return key(s.key, judge, evidence, order, warn, main, o, props, clean, baseline, cfg(), prov.cfg("stability"), prov.cfg("benchmark"), [r["sha"] for r in main.choose(s.files, cfg()["pilot"]["structures"], cfg()["pilot"]["seed"])[:40]])
+    return key(s.key, judge, evidence, order, warn, main, o, props, clean, baseline, cfg(), evidence.compared(), prov.cfg("stability"), prov.cfg("benchmark"), [r["sha"] for r in main.choose(s.files, cfg()["pilot"]["structures"], cfg()["pilot"]["seed"])[:40]])
 
 
 def validation(s) -> dict | None:
@@ -97,7 +97,7 @@ def pilot(s) -> bool:
     if old and old["passed"] and s.st.keys("gate").get("pilot") == k: say("the pilot passed before and nothing it rests on has changed"); return True
     out = s.out / "pilot"; val = validation(s); rows, drawn = sample(s, cfg()["pilot"]["structures"]); outputs.table(out / "selection.csv", drawn); c = s.run(rows, "pilot"); heavy.run(s, 0, out, cfg()["heavy"]["pilot_hours"], pilot=True); outputs.write(s, rows, out, "pilot")
     ok, said = tests(); lost = [i for i, v in s.verdicts.items() if v["status"] == judge.OPEN and "disorder" not in str(v["reason"]) and "alternative atom" not in str(v["reason"])]; allowed = math.floor(FAILURES * len(s.verdicts)); core = (val or {}).get("core")
-    C = [("software tests", ok, said), ("HMF, the acids and water are the molecules named", bool(s.molecules) and not s.unavailable, ", ".join(f"{n} {'verified' if v['verified'] else 'NOT verified'}" for n, v in s.molecules.items())), ("files, structures and checks add up", not (b := reconcile(s, rows)), "; ".join(b) or f"{len(rows)} files, {len(s.verdicts)} structures"), ("a repeated calculation gives the same result", not (b := again(s)), "; ".join(b) or "seven stages of three structures repeated, all identical"),
+    C = [("software tests", ok, said), ("HMF, the acids and water are the molecules named", bool(s.molecules) and not s.unavailable, ", ".join(f"{n} {'verified' if v['verified'] else 'NOT verified'}" for n, v in s.molecules.items())), ("files, structures and checks add up", not (b := reconcile(s, rows)), "; ".join(b) or f"{len(rows)} files, {len(s.verdicts)} structures"), ("a repeated calculation gives the same result", not (b := again(s)), "; ".join(b) or "eight stages of three structures repeated, all identical"),
          ("no impossible values", not (b := odd(s)), "; ".join(b[:5]) or "geometry, density, packing and water affinity checked"), ("tools worked", len(lost) <= allowed, f"{len(lost)} of {len(s.verdicts)} structures lost to a tool or time limit, {allowed} allowed (a judgement call)"),
          ("source files unchanged", not (b := originals(s, rows)), "; ".join(b[:3]) or f"{len(rows)} files hashed again"), ("protected UMA and CP2K files unchanged", not (b := protect.changed()), "; ".join(b) or "all recorded SHA-256 match"), ("baseline results unchanged", not (b := protect.changed("baseline")), "; ".join(b[:5]) or "all recorded SHA-256 match"),
          ("the store is intact", (q := s.st.db.execute("PRAGMA integrity_check").fetchone()[0]) == "ok", q)]

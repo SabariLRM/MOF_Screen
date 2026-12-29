@@ -40,8 +40,8 @@ def stripped(c, label, sibling) -> str | None:
     return None
 
 
-def warnings(c, props, label=None, sibling=None, made="unknown") -> dict:
-    """{kind: text}. props: the property records of the framework, where they exist."""
+def warnings(c, props, label=None, sibling=None, made="unknown", second="not looked for") -> dict:
+    """{kind: text}. props: the property records of the framework, where they exist. second: what confirms that the file holds the whole crystal."""
     r = prov.cfg("risks"); w = {}; metals = set(c["metals"]); con = props.get("contacts") or {}; amine = con.get("amines") or {}
     if c["open_metals"]: w["bare_metal"] = "bare, Lewis-acidic " + ", ".join(sorted(c["open_metals"])) + f" sites; they {LEWIS} and carry water in use"
     if low := {m: v for m, v in c["carboxylate_oxygens_per_metal"].items() if v < 3.99}: w["open_node"] = "; ".join(f"{m} node with {v:.1f} of 4 carboxylate oxygens per metal" for m, v in low.items()) + f": its other sites {LEWIS}"
@@ -50,6 +50,7 @@ def warnings(c, props, label=None, sibling=None, made="unknown") -> dict:
     if t := [f"{m} ({k})" for k, v in r["toxic"]["classes"].items() for m in sorted(metals & set(v))]: w["toxic"] = f"toxic metal: {', '.join(t)} in ICH Q3D(R2)"
     if t := sorted(metals & set(r["radioactive"]["elements"])): w["radioactive"] = "radioactive: " + ", ".join(t)
     if t := [f"{m} {v:g} mg/kg" for m, v in r["scarce"]["mg_per_kg"].items() if m in metals]: w["scarce"] = "scarce in the Earth's crust: " + ", ".join(t)
+    if second is None: w["one_source"] = "no second source confirms that the file holds the whole crystal; if a net or a cluster is missing from it, the pores are narrower than calculated"
     if made == "hypothetical": w["hypothetical"] = "never made as far as its source says"
     if c["rank"] < 3: w["low_dimensional"] = f"{('separate molecules', 'chains', 'layers')[c['rank']]} held together by weak forces: the pores exist only as long as the packing does"
     if q := CHARGE.get(c["charge"]["verdict"]): w["charge"] = q

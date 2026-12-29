@@ -1,0 +1,793 @@
+{
+ "source": "Crystallography Open Database, https://www.crystallography.net/cod/",
+ "rule": "cell lengths within 1.5%, the same metals, carbon and nitrogen per metal within 3%; share = metal atoms per volume in the supplied file over those in the entry",
+ "crystals": {
+  "QUSRUU": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/QUSRUU.cif",
+   "entry": "1558906",
+   "doi": "10.1039/d0sc03727c",
+   "title": "Engineering micromechanics of soft porous crystals for negative gas adsorption",
+   "metals_in_file": 48,
+   "metals_in_entry": 48,
+   "share": 1.0,
+   "entry_volume_A3": 100804.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "cm0c02277_si_001": {
+   "file": "data/coremof2024/SI/NCR/both/cm0c02277_si_001_ASR_pacman.cif",
+   "entry": "4003639",
+   "doi": "10.1021/acs.chemmater.0c02277",
+   "title": "Aggregation-Induced Emission-Responsive Metal\u2012Organic Frameworks",
+   "metals_in_file": 28,
+   "metals_in_entry": 28,
+   "share": 1.0,
+   "entry_volume_A3": 76287.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ENEVUS": {
+   "file": "dataset/CSD_MOF_Collection-2/enevus_P1.cif",
+   "entry": "7719496",
+   "doi": "10.1039/d5dt01722j",
+   "title": "Rational design and synthesis of a novel ternary metal-organic framework with a (3,5)-connected topology for iodine capture.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 24108.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ERARUM": {
+   "file": "dataset/CSD_MOF_Collection-2/erarum_P1_H.cif",
+   "entry": "4130457",
+   "doi": "10.1021/jacs.6b03689",
+   "title": "Metal-Organic Framework Nodes Support Single-Site Magnesium-Alkyl Catalysts for Hydroboration and Hydroamination Reactions.",
+   "metals_in_file": 24,
+   "metals_in_entry": 24,
+   "share": 1.0,
+   "entry_volume_A3": 57307.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "POBCES": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/POBCES.cif",
+   "entry": "1558906",
+   "doi": "10.1039/d0sc03727c",
+   "title": "Engineering micromechanics of soft porous crystals for negative gas adsorption",
+   "metals_in_file": 48.1,
+   "metals_in_entry": 48,
+   "share": 1.002,
+   "entry_volume_A3": 100804.0,
+   "cell_differs_by": 0.0007,
+   "looked_up": "2026-12-29"
+  },
+  "IPAQOI": {
+   "file": "dataset/CSD_MOF_Collection-2/ipaqoi_P1_H.cif",
+   "entry": "4128032",
+   "doi": "10.1021/jacs.9b02947",
+   "title": "Ligand Rigidification for Enhancing the Stability of Metal-Organic Frameworks.",
+   "metals_in_file": 18,
+   "metals_in_entry": 18,
+   "share": 1.0,
+   "entry_volume_A3": 32749.1,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "XEQYEA": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XEQYEA.cif",
+   "entry": "1553697",
+   "doi": "10.1039/c7qm00414a",
+   "title": "Secondary-amine-functionalized isoreticular metal\u2012organic frameworks for controllable and selective dye capture",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 22199.7,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "TETZEZ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/TETZEZ.cif",
+   "entry": "7022179",
+   "doi": "10.1039/c2dt31965a",
+   "title": "Novel metal(II) coordination polymers based on N,N'-bis-(4-pyridyl)phthalamide as supercapacitor electrode materials in an aqueous electrolyte.",
+   "metals_in_file": 4,
+   "metals_in_entry": 12,
+   "share": 0.333,
+   "entry_volume_A3": 12582.8,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "XEQYAW": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XEQYAW.cif",
+   "entry": "1553696",
+   "doi": "10.1039/c7qm00414a",
+   "title": "Secondary-amine-functionalized isoreticular metal\u2012organic frameworks for controllable and selective dye capture",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 21227.9,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "TIDFIZ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/TIDFIZ.cif",
+   "entry": "7131232",
+   "doi": "10.1039/d2cc06684j",
+   "title": "Dicopper(II) paddle-wheel metal-organic frameworks for high propyne storage under ambient conditions.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 21012.2,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "cg500175k_si_001": {
+   "file": "data/coremof2024/SI/CR/ASR/2014[Cu][tbo]3[ASR]2.cif",
+   "entry": "4510587",
+   "doi": "10.1021/cg500175k",
+   "title": "Two Copper(II) Metal\u2012Organic Frameworks with Nanoporous Channels and Vacant Coordination Sites",
+   "metals_in_file": 48,
+   "metals_in_entry": 48,
+   "share": 1.0,
+   "entry_volume_A3": 48543.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ja9b06711_si_002": {
+   "file": "data/coremof2024/SI/NCR/both/ja9b06711_si_002_ASR_pacman.cif",
+   "entry": "4128910",
+   "doi": "10.1021/jacs.9b06711",
+   "title": "Crystallographic Visualization of Postsynthetic Nickel Clusters into Metal-Organic Framework.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 13878.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "SUBGAA": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUBGAA.cif",
+   "entry": "7126128",
+   "doi": "10.1039/c9cc08860a",
+   "title": "Made-to-order porous electrodes for supercapacitors: MOFs embedded with redox-active centers as a case study.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 17333.2,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "AWUPAL": {
+   "file": "dataset/CSD-modified/cifs/NCR/AWUPAL_ASR_pacman.cif",
+   "entry": "4130649",
+   "doi": "10.1021/jacs.6b05626",
+   "title": "A New Approach to Non-Coordinating Anions: Lewis Acid Enhancement of Porphyrin Metal Centers in a Zwitterionic Metal-Organic Framework.",
+   "metals_in_file": 6,
+   "metals_in_entry": 6,
+   "share": 1.0,
+   "entry_volume_A3": 17636.8,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "KOPJUX": {
+   "file": "dataset/CSD_MOF_Collection-2/kopjux_P1.cif",
+   "entry": "4130157",
+   "doi": "10.1021/jacs.6b00849",
+   "title": "Metal-Organic Frameworks Stabilize Solution-Inaccessible Cobalt Catalysts for Highly Efficient Broad-Scope Organic Transformations.",
+   "metals_in_file": 23.3,
+   "metals_in_entry": 24,
+   "share": 0.972,
+   "entry_volume_A3": 34325.0,
+   "cell_differs_by": 0.0096,
+   "looked_up": "2026-12-29"
+  },
+  "ja8b12530_si_001_1": {
+   "file": "data/coremof2024/SI/NCR/mofchecker/ja8b12530_si_001_1_ASR_pacman.cif",
+   "entry": "4126727",
+   "doi": "10.1021/jacs.7b09973",
+   "title": "Control the Structure of Zr-Tetracarboxylate Frameworks through Steric Tuning.",
+   "metals_in_file": 18,
+   "metals_in_entry": 18,
+   "share": 1.0,
+   "entry_volume_A3": 21437.3,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "JEGXAX": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/JEGXAX.cif",
+   "entry": "4126406",
+   "doi": "10.1021/jacs.7b06197",
+   "title": "Single-Ion Li(+), Na(+), and Mg(2+) Solid Electrolytes Supported by a Mesoporous Anionic Cu-Azolate Metal-Organic Framework.",
+   "metals_in_file": 18,
+   "metals_in_entry": 18,
+   "share": 1.0,
+   "entry_volume_A3": 10170.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ACUSID": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ACUSID.cif",
+   "entry": "4514093",
+   "doi": "10.1021/acsami.6b11797",
+   "title": "Metal-Organic Frameworks Constructed from a New Thiophene-Functionalized Dicarboxylate: Luminescence Sensing and Pesticide Removal.",
+   "metals_in_file": 8,
+   "metals_in_entry": 8,
+   "share": 1.0,
+   "entry_volume_A3": 19602.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ROTNUM01": {
+   "file": "dataset/CSD_MOF_Collection-2/rotnum01_P1_H.cif",
+   "entry": "4128910",
+   "doi": "10.1021/jacs.9b06711",
+   "title": "Crystallographic Visualization of Postsynthetic Nickel Clusters into Metal-Organic Framework.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 13878.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ja8b04277_si_009": {
+   "file": "data/coremof2024/SI/CR/ASR/2018[Zr][nan]3[ASR]3.cif",
+   "entry": "4132492",
+   "doi": "10.1021/jacs.8b04277",
+   "title": "Topology-Guided Stepwise Insertion of Three Secondary Linkers in Zirconium Metal-Organic Frameworks.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 15054.2,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "HINZIQ": {
+   "file": "dataset/litmof_db_ccdc/ION/HINZIQ.cif",
+   "entry": "4003108",
+   "doi": "10.1021/acs.chemmater.8b03885",
+   "title": "Rational Design of Pore Size and Functionality in a Series of Isoreticular Zwitterionic Metal\u2012Organic Frameworks",
+   "metals_in_file": 24,
+   "metals_in_entry": 24,
+   "share": 1.0,
+   "entry_volume_A3": 42671.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ja8b04277_si_004": {
+   "file": "data/coremof2024/SI/CR/ASR/2018[Hf][scu]3[ASR]1.cif",
+   "entry": "4132494",
+   "doi": "10.1021/jacs.8b04277",
+   "title": "Topology-Guided Stepwise Insertion of Three Secondary Linkers in Zirconium Metal-Organic Frameworks.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 14862.3,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "AWUVIZ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/AWUVIZ.cif",
+   "entry": "7226517",
+   "doi": "10.1039/c6gc01686c",
+   "title": "Cleavage of a C\u2012C \u03c3 bond between two phenyl groups under mild conditions during the construction of Zn(ii) organic frameworks",
+   "metals_in_file": 2,
+   "metals_in_entry": 2,
+   "share": 1.0,
+   "entry_volume_A3": 1902.3,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "LAYWOA": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/LAYWOA.cif",
+   "entry": "7043896",
+   "doi": "10.1039/c7dt02231j",
+   "title": "Fine tuning catalytic and sorption properties of metal-organic frameworks via in situ ligand exchange",
+   "metals_in_file": 24,
+   "metals_in_entry": 24,
+   "share": 1.0,
+   "entry_volume_A3": 22970.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "c7cc09484a2": {
+   "file": "data/coremof2024/SI/CR/ASR/2019[GaCu][agw]3[ASR]1.cif",
+   "entry": "7121211",
+   "doi": "10.1039/c7cc09484a",
+   "title": "Assembly of [Cu<sub>2</sub>(COO)<sub>4</sub>] and [M<sub>3</sub>(\u03bc<sub>3</sub>-O)(COO)<sub>6</sub>] (M = Sc, Fe, Ga, and In) building blocks into porous frameworks towards ultra-high C<sub>2</sub>H<su",
+   "metals_in_file": 18,
+   "metals_in_entry": 18,
+   "share": 1.0,
+   "entry_volume_A3": 11971.8,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  }
+ },
+ "no_entry": {
+  "s42256-020-00271-1_6": {
+   "file": "data/coremof2024/SI/NCR/Chen_Manz/s42256-020-00271-1_6_ASR_pacman.cif",
+   "volume_A3": 1377354.0,
+   "looked_up": "2026-12-29"
+  },
+  "s42256-020-00271-1_5": {
+   "file": "data/coremof2024/SI/NCR/Chen_Manz/s42256-020-00271-1_5_ASR_pacman.cif",
+   "volume_A3": 1276552.7,
+   "looked_up": "2026-12-29"
+  },
+  "OKUSOE": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OKUSOE.cif",
+   "volume_A3": 100074.4,
+   "looked_up": "2026-12-29"
+  },
+  "ADATEG": {
+   "file": "dataset/CSD-modified/cifs/CR/ASR/2012[Cu][nts]3[ASR]2.cif",
+   "volume_A3": 80721.6,
+   "looked_up": "2026-12-29"
+  },
+  "OPIREN": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OPIREN.cif",
+   "volume_A3": 6133.2,
+   "looked_up": "2026-12-29"
+  },
+  "ADASAB": {
+   "file": "dataset/CSD-modified/cifs/NCR/ADASAB_ASR_pacman.cif",
+   "volume_A3": 261296.3,
+   "looked_up": "2026-12-29"
+  },
+  "c6ce00407e7": {
+   "file": "data/coremof2024/SI/NCR/both/c6ce00407e7_ASR_pacman.cif",
+   "volume_A3": 86812.4,
+   "looked_up": "2026-12-29"
+  },
+  "TOFWEU": {
+   "file": "dataset/CSD_MOF_Collection-2/tofweu_P1_charged_H.cif",
+   "volume_A3": 94469.2,
+   "looked_up": "2026-12-29"
+  },
+  "EMIZAD": {
+   "file": "dataset/CSD-modified/cifs/CR/ASR/2016[Zr][csq]3[ASR]1.cif",
+   "volume_A3": 27904.8,
+   "looked_up": "2026-12-29"
+  },
+  "ICAROV": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ICAROV.cif",
+   "volume_A3": 20933.3,
+   "looked_up": "2026-12-29"
+  },
+  "CAVPUM": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/CAVPUM.cif",
+   "volume_A3": 63638.3,
+   "looked_up": "2026-12-29"
+  },
+  "c6ce00407e11": {
+   "file": "data/coremof2024/SI/NCR/both/c6ce00407e11_ASR_pacman.cif",
+   "volume_A3": 8119.6,
+   "looked_up": "2026-12-29"
+  },
+  "UGEZAL": {
+   "file": "dataset/CSD_MOF_Collection-2/ugezal_P1_H.cif",
+   "volume_A3": 7336.5,
+   "looked_up": "2026-12-29"
+  },
+  "XAFVAF": {
+   "file": "dataset/CSD-modified/cifs/NCR/XAFVAF_ASR_pacman.cif",
+   "volume_A3": 572887.5,
+   "looked_up": "2026-12-29"
+  },
+  "HUPROD01": {
+   "file": "dataset/CSD_MOF_Collection-2/huprod01_P1_charged.cif",
+   "volume_A3": 5669.3,
+   "looked_up": "2026-12-29"
+  },
+  "TUDPUH": {
+   "file": "dataset/CSD_MOF_Collection-2/tudpuh_P1.cif",
+   "volume_A3": 30007.7,
+   "looked_up": "2026-12-29"
+  },
+  "HUGZOC": {
+   "file": "dataset/CSD_MOF_Collection-2/hugzoc_P1.cif",
+   "volume_A3": 79272.9,
+   "looked_up": "2026-12-29"
+  },
+  "BOLZIN": {
+   "file": "dataset/CSD_MOF_Collection-2/bolzin_P1.cif",
+   "volume_A3": 85335.7,
+   "looked_up": "2026-12-29"
+  },
+  "c7ta09699b2_1": {
+   "file": "data/coremof2024/SI/NCR/occupancy/c7ta09699b2_1_ASR_pacman.cif",
+   "volume_A3": 6527.2,
+   "looked_up": "2026-12-29"
+  },
+  "BABRII": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/BABRII.cif",
+   "volume_A3": 36020.3,
+   "looked_up": "2026-12-29"
+  },
+  "TOVJAR": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/TOVJAR.cif",
+   "volume_A3": 32706.8,
+   "looked_up": "2026-12-29"
+  },
+  "d2qi02362h2": {
+   "file": "data/coremof2024/SI/NCR/both/d2qi02362h2_ASR_pacman.cif",
+   "volume_A3": 59068.0,
+   "looked_up": "2026-12-29"
+  },
+  "KARNAU": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/KARNAU.cif",
+   "volume_A3": 38606.9,
+   "looked_up": "2026-12-29"
+  },
+  "PAQHOI": {
+   "file": "dataset/CSD_MOF_Collection-2/paqhoi_P1.cif",
+   "volume_A3": 50492.5,
+   "looked_up": "2026-12-29"
+  },
+  "SUGSUK": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUGSUK.cif",
+   "volume_A3": 35808.3,
+   "looked_up": "2026-12-29"
+  },
+  "WOSWEK": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/WOSWEK.cif",
+   "volume_A3": 14650.1,
+   "looked_up": "2026-12-29"
+  },
+  "c6ce00407e9": {
+   "file": "data/coremof2024/SI/NCR/both/c6ce00407e9_ASR_pacman.cif",
+   "volume_A3": 3792.4,
+   "looked_up": "2026-12-29"
+  },
+  "DEKSEV": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/DEKSEV.cif",
+   "volume_A3": 8359.4,
+   "looked_up": "2026-12-29"
+  },
+  "XERJOV": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XERJOV.cif",
+   "volume_A3": 12916.9,
+   "looked_up": "2026-12-29"
+  },
+  "d4dt01100g1": {
+   "file": "dataset/SI/NCR/d4dt01100g1_ASR_pacman.cif",
+   "volume_A3": 3686.0,
+   "looked_up": "2026-12-29"
+  },
+  "AKEKIN": {
+   "file": "dataset/CSD_MOF_Collection-2/akekin_P1.cif",
+   "volume_A3": 34246.1,
+   "looked_up": "2026-12-29"
+  },
+  "s42256-020-00271-1_9": {
+   "file": "data/coremof2024/SI/NCR/Chen_Manz/s42256-020-00271-1_9_ASR_pacman.cif",
+   "volume_A3": 2134421.0,
+   "looked_up": "2026-12-29"
+  },
+  "c9sc00513g2": {
+   "file": "data/coremof2024/SI/NCR/occupancy/c9sc00513g2_ASR_pacman.cif",
+   "volume_A3": 100252.6,
+   "looked_up": "2026-12-29"
+  },
+  "ONOCED": {
+   "file": "dataset/CSD_MOF_Collection-2/onoced_P1_charged.cif",
+   "volume_A3": 8486.5,
+   "looked_up": "2026-12-29"
+  },
+  "SUHHAH": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/SUHHAH.cif",
+   "volume_A3": 10847.6,
+   "looked_up": "2026-12-29"
+  },
+  "COTKEF": {
+   "file": "dataset/CSD_MOF_Collection-2/cotkef_P1.cif",
+   "volume_A3": 40318.3,
+   "looked_up": "2026-12-29"
+  },
+  "ja512973b_si_005": {
+   "file": "data/coremof2024/SI/CR/ASR/2015[Zr][ftw]3[ASR]3.cif",
+   "volume_A3": 72564.7,
+   "looked_up": "2026-12-29"
+  },
+  "SUGSEU": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUGSEU.cif",
+   "volume_A3": 35762.1,
+   "looked_up": "2026-12-29"
+  },
+  "SUGSAQ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUGSAQ.cif",
+   "volume_A3": 35879.2,
+   "looked_up": "2026-12-29"
+  },
+  "ja0c06605_si_008": {
+   "file": "data/coremof2024/SI/NCR/mofchecker/ja0c06605_si_008_ASR_pacman.cif",
+   "volume_A3": 129557.4,
+   "looked_up": "2026-12-29"
+  },
+  "QUZPEJ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/QUZPEJ.cif",
+   "volume_A3": 25855.4,
+   "looked_up": "2026-12-29"
+  },
+  "KOGCOC": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/KOGCOC.cif",
+   "volume_A3": 18254.4,
+   "looked_up": "2026-12-29"
+  },
+  "EFUJUO": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/EFUJUO.cif",
+   "volume_A3": 39361.7,
+   "looked_up": "2026-12-29"
+  },
+  "YUKKUO": {
+   "file": "dataset/CSD_MOF_Collection-2/yukkuo_P1.cif",
+   "volume_A3": 61332.4,
+   "looked_up": "2026-12-29"
+  },
+  "DEKSAR": {
+   "file": "dataset/CSD_MOF_Collection-2/deksar_P1_H.cif",
+   "volume_A3": 25062.7,
+   "looked_up": "2026-12-29"
+  },
+  "SUHBAA": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUHBAA.cif",
+   "volume_A3": 36184.3,
+   "looked_up": "2026-12-29"
+  },
+  "SUPQEA": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/SUPQEA.cif",
+   "volume_A3": 3856.2,
+   "looked_up": "2026-12-29"
+  },
+  "XANNIO": {
+   "file": "dataset/CSD_MOF_Collection-2/xannio_P1.cif",
+   "volume_A3": 28181.4,
+   "looked_up": "2026-12-29"
+  },
+  "BIWSEG": {
+   "file": "dataset/CSD-modified/cifs/CR/Ion/2007[Cu][the]3[ION]1.cif",
+   "volume_A3": 24464.8,
+   "looked_up": "2026-12-29"
+  },
+  "am8b19211_si_005": {
+   "file": "data/coremof2024/SI/NCR/both/am8b19211_si_005_ASR_pacman.cif",
+   "volume_A3": 31008.6,
+   "looked_up": "2026-12-29"
+  },
+  "OPIQOW": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OPIQOW.cif",
+   "volume_A3": 6062.2,
+   "looked_up": "2026-12-29"
+  },
+  "REDFOZ": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/REDFOZ.cif",
+   "volume_A3": 21662.5,
+   "looked_up": "2026-12-29"
+  },
+  "c5cc04223b2": {
+   "file": "data/coremof2024/SI/NCR/Chen_Manz/c5cc04223b2_ASR_pacman.cif",
+   "volume_A3": 4439.0,
+   "looked_up": "2026-12-29"
+  },
+  "SIXGAJ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SIXGAJ.cif",
+   "volume_A3": 26099.4,
+   "looked_up": "2026-12-29"
+  },
+  "ZODXUN": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ZODXUN.cif",
+   "volume_A3": 3960.2,
+   "looked_up": "2026-12-29"
+  },
+  "AJUGIY": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/AJUGIY.cif",
+   "volume_A3": 2183.2,
+   "looked_up": "2026-12-29"
+  },
+  "s42256-020-00271-1_8": {
+   "file": "data/coremof2024/SI/NCR/Chen_Manz/s42256-020-00271-1_8_ASR_pacman.cif",
+   "volume_A3": 1651228.5,
+   "looked_up": "2026-12-29"
+  },
+  "c6ta11110f2_2": {
+   "file": "data/coremof2024/SI/NCR/mofchecker/c6ta11110f2_2_ASR_pacman.cif",
+   "volume_A3": 9898.2,
+   "looked_up": "2026-12-29"
+  },
+  "YURNAE": {
+   "file": "dataset/CSD_MOF_Collection-2/yurnae_P1_H.cif",
+   "volume_A3": 10430.3,
+   "looked_up": "2026-12-29"
+  },
+  "QOVKAR": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/QOVKAR.cif",
+   "volume_A3": 10180.3,
+   "looked_up": "2026-12-29"
+  },
+  "KEPBOA": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/KEPBOA.cif",
+   "volume_A3": 24219.8,
+   "looked_up": "2026-12-29"
+  },
+  "IPOFAY": {
+   "file": "dataset/CSD_MOF_Collection-2/ipofay_P1_charged.cif",
+   "volume_A3": 8626.3,
+   "looked_up": "2026-12-29"
+  },
+  "YEMTER": {
+   "file": "dataset/CSD-modified/cifs/CR/ASR/2013[SiCu][pcu]3[ASR]1.cif",
+   "volume_A3": 1480.6,
+   "looked_up": "2026-12-29"
+  },
+  "LAYXIV": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/LAYXIV.cif",
+   "volume_A3": 11509.2,
+   "looked_up": "2026-12-29"
+  },
+  "am9b14439_si_002": {
+   "file": "data/coremof2024/SI/NCR/mofchecker/am9b14439_si_002_ASR_pacman.cif",
+   "volume_A3": 25703.5,
+   "looked_up": "2026-12-29"
+  },
+  "sc8b04783_si_002": {
+   "file": "data/coremof2024/SI/CR/ASR/2018[Ni][fmz]3[ASR]1.cif",
+   "volume_A3": 47796.6,
+   "looked_up": "2026-12-29"
+  },
+  "SUGSOE": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUGSOE.cif",
+   "volume_A3": 35725.4,
+   "looked_up": "2026-12-29"
+  },
+  "TIKLEF": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/TIKLEF.cif",
+   "volume_A3": 4514.7,
+   "looked_up": "2026-12-29"
+  },
+  "ja7b02394_si_003": {
+   "file": "data/coremof2024/SI/NCR/both/ja7b02394_si_003_ASR_pacman.cif",
+   "volume_A3": 22987.6,
+   "looked_up": "2026-12-29"
+  },
+  "ja4c11880_si_009": {
+   "file": "dataset/SI/CR/ja4c11880_si_009_ASR_pacman.cif",
+   "volume_A3": 7267.9,
+   "looked_up": "2026-12-29"
+  },
+  "ONEJOK": {
+   "file": "dataset/CSD_MOF_Collection-2/onejok_P1.cif",
+   "volume_A3": 8378.0,
+   "looked_up": "2026-12-29"
+  },
+  "OSOKUF": {
+   "file": "dataset/CSD-modified/cifs/CR/ASR/2021[Zr][flu]3[ASR]1.cif",
+   "volume_A3": 22324.8,
+   "looked_up": "2026-12-29"
+  },
+  "UTOBAJ": {
+   "file": "dataset/CSD-modified/cifs/NCR/UTOBAJ_ASR_pacman.cif",
+   "volume_A3": 3165.5,
+   "looked_up": "2026-12-29"
+  },
+  "QOVKEV": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/QOVKEV.cif",
+   "volume_A3": 9669.0,
+   "looked_up": "2026-12-29"
+  },
+  "ja110042b_si_003": {
+   "file": "data/coremof2024/SI/NCR/mofchecker/ja110042b_si_003_ASR_pacman.cif",
+   "volume_A3": 75722.9,
+   "looked_up": "2026-12-29"
+  },
+  "GANYON": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/GANYON.cif",
+   "volume_A3": 20818.1,
+   "looked_up": "2026-12-29"
+  },
+  "IQAJET": {
+   "file": "dataset/CSD_MOF_Collection-2/iqajet_P1_charged.cif",
+   "volume_A3": 8476.5,
+   "looked_up": "2026-12-29"
+  },
+  "IQAJAP": {
+   "file": "dataset/CSD_MOF_Collection-2/iqajap_P1_charged.cif",
+   "volume_A3": 8613.9,
+   "looked_up": "2026-12-29"
+  },
+  "QUTQEF": {
+   "file": "dataset/CSD_MOF_Collection-2/qutqef_P1.cif",
+   "volume_A3": 46690.1,
+   "looked_up": "2026-12-29"
+  },
+  "HOHMEX": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/HOHMEX.cif",
+   "volume_A3": 34471.6,
+   "looked_up": "2026-12-29"
+  },
+  "CORPEI": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/CORPEI.cif",
+   "volume_A3": 15685.3,
+   "looked_up": "2026-12-29"
+  },
+  "UXITAA": {
+   "file": "dataset/CSD_MOF_Collection-2/uxitaa_P1_H.cif",
+   "volume_A3": 28888.6,
+   "looked_up": "2026-12-29"
+  },
+  "QOTBAF": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/QOTBAF.cif",
+   "volume_A3": 4024.6,
+   "looked_up": "2026-12-29"
+  },
+  "PODPEH": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/PODPEH.cif",
+   "volume_A3": 15686.7,
+   "looked_up": "2026-12-29"
+  },
+  "FIFGOS": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/FIFGOS.cif",
+   "volume_A3": 15225.2,
+   "looked_up": "2026-12-29"
+  },
+  "BUNKUS": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/BUNKUS.cif",
+   "volume_A3": 69902.2,
+   "looked_up": "2026-12-29"
+  },
+  "IPOFOM": {
+   "file": "dataset/CSD_MOF_Collection-2/ipofom_P1_charged.cif",
+   "volume_A3": 10043.3,
+   "looked_up": "2026-12-29"
+  },
+  "BEPYII": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/BEPYII.cif",
+   "volume_A3": 15336.5,
+   "looked_up": "2026-12-29"
+  },
+  "BOYCEY": {
+   "file": "dataset/CSD-modified/cifs/CR/ASR/2009[Cu][nbo]3[ASR]1.cif",
+   "volume_A3": 15325.0,
+   "looked_up": "2026-12-29"
+  },
+  "ONOCAZ": {
+   "file": "dataset/CSD_MOF_Collection-2/onocaz_P1_charged.cif",
+   "volume_A3": 8431.6,
+   "looked_up": "2026-12-29"
+  },
+  "ja0c06605_si_006": {
+   "file": "data/coremof2024/SI/NCR/both/ja0c06605_si_006_ASR_pacman.cif",
+   "volume_A3": 137409.3,
+   "looked_up": "2026-12-29"
+  },
+  "FAKMAJ": {
+   "file": "dataset/CSD_MOF_Collection-2/fakmaj_P1.cif",
+   "volume_A3": 22431.6,
+   "looked_up": "2026-12-29"
+  },
+  "URUHAU": {
+   "file": "dataset/CSD_MOF_Collection-2/uruhau_P1.cif",
+   "volume_A3": 9461.2,
+   "looked_up": "2026-12-29"
+  },
+  "VASDIG": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/VASDIG.cif",
+   "volume_A3": 15723.5,
+   "looked_up": "2026-12-29"
+  },
+  "HALHEJ": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/HALHEJ.cif",
+   "volume_A3": 7631.7,
+   "looked_up": "2026-12-29"
+  },
+  "GAMHOW": {
+   "file": "dataset/CSD_MOF_Collection-2/gamhow_P1.cif",
+   "volume_A3": 16359.2,
+   "looked_up": "2026-12-29"
+  },
+  "DUSHAC": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/DUSHAC.cif",
+   "volume_A3": 71585.0,
+   "looked_up": "2026-12-29"
+  }
+ }
+}

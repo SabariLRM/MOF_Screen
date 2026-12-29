@@ -27,9 +27,9 @@ def why(old, new, c, z, fit, pld) -> tuple:
     w = pores.width(); m = limit("pore_review_margin")["value_A"]; o, r = old["failed"], old["reason"] or ""; st, k = new["status"], new["check"]; p = z.get("limiting_A") if z else None
     if o is None and st == judge.PASS: return "same", None
     if o is not None and st == judge.FAIL: return "same", None if (o == "s3_stability") == (k == "G") else f"both reject it, the baseline for {OLD.get(o, o)}, this run at {judge.CHECKS[k]}"
-    if new.get("ions_missing") and k == "C":
-        s, a, b = judge.status(x := [t for t in new["steps"] if tuple(t[:2]) != ("C", judge.REVIEW)]); kind, text = why(old, dict(new, status=s, check=a, reason=b, steps=x, ions_missing=False), c, z, fit, pld)
-        return ("ions missing", new["reason"]) if kind == "same" else (kind, f"{text}. Now in review because {new['reason']}")
+    if doubt := {"B": new.get("apart") and "parts apart", "C": new.get("missing")}.get(k):
+        s, a, b = judge.status(x := [t for t in new["steps"] if tuple(t[:2]) != (k, judge.REVIEW)]); kind, text = why(old, dict(new, status=s, check=a, reason=b, steps=x) | {{"B": "apart", "C": "missing"}[k]: None}, c, z, fit, pld)
+        return (doubt, new["reason"]) if kind == "same" else (kind, f"{text}. Now in review because {new['reason']}")
     q = c.get("charge", {}); fl = c.get("flags", [])
     turned = "" if p is None or pld is None or abs(p - pld) > limit("zeo_shortcuts")["scatter_A"] else ". The two differ by less than Zeo++'s value changes when the same crystal is written in another cell"
     if k in ("D", "E") and o is None and p is not None and pld >= w > p: return "pore size", f"the table's opening is {pld:.3f} A, Zeo++ gives {p:.3f} A on the cleaned structure, on the other side of HMF's {w:.3f} A{turned}"
@@ -58,7 +58,7 @@ def differences(s) -> tuple:
         r = by[path]; j = s.rep[r["sha"]]; v, c, z, f = s.verdicts[j], s.st.get("clean", r["sha"]), s.opening.get(j), s.fits.get(j); e = E[i]; pld = float(e["pld_table_A"]) if e["pld_table_A"] is not None else None
         if z and z.get("accuracy") == "full" and pld is not None: pore.append((i, pld, z["limiting_A"]))
         for k, name in (("A", "A_as_received"), ("B", "B_neutralised")):
-            new = dict(v["cases"][k], flex=v["flexibility_override"], opens=v["opens_for_smaller_guests"], ions_missing=v["ions_missing"]); kind, text = why(e[name], new, c, z, f, pld); kinds[k][kind] += 1; good[k] += new["status"] == judge.PASS
+            new = dict(v["cases"][k], flex=v["flexibility_override"], opens=v["opens_for_smaller_guests"], missing=v["missing"], apart=v["apart"]); kind, text = why(e[name], new, c, z, f, pld); kinds[k][kind] += 1; good[k] += new["status"] == judge.PASS
             if kind != "same" or text: rows.append(dict(entry=i, operating_case=judge.CASE[k], baseline="PASS" if e[name]["failed"] is None else f"FAIL: {OLD.get(e[name]['failed'], e[name]['failed'])}", baseline_reason=e[name]["reason"], now=new["status"], now_check=new["check"] and judge.CHECKS[new["check"]], now_reason=new["reason"], kind=kind, explanation=text, opening_in_table_A=pld, opening_now_A=z.get("limiting_A") if z else None, zeo_accuracy=z.get("accuracy") if z else None))
     return rows, kinds, pore, good
 
@@ -69,7 +69,7 @@ def beside(s, out) -> dict:
     if not set(paths().values()) <= {r["path"] for r in s.files}: return {}
     rows, kinds, _, good = differences(s); own = json.loads(f.read_text())["passing"] if (f := out / "core2024.json").exists() else None; outputs.table(out / "core2024_full_run_differences.csv", rows, COLUMNS)
     res = dict(kinds={k: dict(v) for k, v in kinds.items()}, unexplained=sorted({r["entry"] for r in rows if r["kind"] == "unexplained"}), passing=dict(good)); prov.write_json(out / "core2024_full_run.json", res)
-    outputs.text(out / "core2024_full_run.md", "\n".join(["# CoRE MOF 2024 in the full run", "", "**The same entries beside the other collections.** The comparison above judges each entry by its own file. In the full run other collections add what they know about the same crystals, for example that ions were taken out of a file, and files that repeat a structure share one verdict. "
+    outputs.text(out / "core2024_full_run.md", "\n".join(["# CoRE MOF 2024 in the full run", "", "**The same entries beside the other collections.** The comparison above judges each entry by its own file. In the full run other collections add what they know about the same crystals, for example that ions or other parts were taken out of a file, and files that repeat a structure share one verdict. "
         f"Then {good['A']} entries pass at pH 2.2 and {good['B']} at pH 7" + (f", against {own['A']['now']} and {own['B']['now']} on their own" if own else "") + f". By reason, at pH 7: {', '.join(f'{k} {v}' for k, v in kinds['B'].most_common() if k != 'same')}. Every difference from the original verdicts is explained in `validation/core2024_full_run_differences.csv`. Unexplained: {', '.join(res['unexplained']) or 'none'}.", ""])); return res
 
 

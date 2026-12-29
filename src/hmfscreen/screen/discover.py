@@ -5,7 +5,7 @@ in the log. A collection is recognised by the files it comes with. A folder noth
 its own name, with its provenance marked unresolved.
 """
 from __future__ import annotations
-import csv, fnmatch, hashlib, os, re, time
+import csv, fnmatch, functools, hashlib, os, re, time
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -82,11 +82,22 @@ def numbering(known) -> tuple:
     return guess, dict(tested=ok["tested"], right=ok["right"])
 
 
+SAME_CELL = 1e-4          # a supplied file and an entry of the Crystallography Open Database are one deposition only if their cells are the same number for number; relatives with another linker come within 0.1 %
+
+
+@functools.lru_cache
+def entries() -> dict:
+    """{refcode family: the entry of the Crystallography Open Database for one of its crystals}, from bin/cod_check.py."""
+    from .evidence import compared
+    return {k[:6]: e for k, e in sorted(compared().items(), reverse=True) if REFCODE.match(k) and e["doi"] and e["cell_differs_by"] <= SAME_CELL}
+
+
 def looked_up(stem, code) -> tuple:
-    """(DOI, how it is known) from what config/screen.yaml lists: how other publishers name files, and refcodes whose paper was looked up one by one."""
+    """(DOI, how it is known) from what config/screen.yaml lists, how other publishers name files and refcodes whose paper was looked up one by one, and from entries of the Crystallography Open Database."""
     for a, b in cfg().get("article_names") or ():
         if m := re.match(a, stem.lower()): return b.format(*m.groups()), "the file is named after the article, and OpenAlex lists an article under this number"
     if code and (x := (cfg().get("papers_of_refcodes") or {}).get(code[:6])): return x["doi"].lower(), f"refcode {code[:6]} was looked up by hand: {x['how']}"
+    if code and (e := entries().get(code[:6])): return e["doi"], f"the Crystallography Open Database's entry {e['entry']} has the same cell, metals, and carbon and nitrogen per metal"
     return None, None
 
 

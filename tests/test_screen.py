@@ -531,8 +531,8 @@ def test_covalent_frameworks_are_named():
 def test_warnings_are_built_from_the_corrected_facts():
     """The first cleaning's own guesses about charge, bare metals and bound solvent must not reach the tables once a later stage has corrected them."""
     raw = cleaned(HKUST); late = dict({k: v for k, v in raw.items() if k != "audit"}, open_metals={}, coordinated={"dimethylformamide": 2}, charge=dict(verdict="undetermined")); assert raw["open_metals"] and raw["charge"]["verdict"] == "balanced"
-    s = SimpleNamespace(ranking=[dict(id="S1", props=dict(contacts=None))], unranked=[], st=SimpleNamespace(get=lambda stage, key: raw), sha_of={"S1": "h"}, fact=lambda i: late, second=lambda i: "b/x.cif", made=lambda i: ("made", "", None), part=lambda i: None, sibling=lambda i: None, wet=lambda i: (2.8, "b/y.cif"))
-    outputs.warn_all(s); w = s.warned["S1"]; assert "b/y.cif" in w["closed_by_water"] and "bare_metal" not in w and "could not be determined" in w["charge"] and "dimethylformamide" in w["bound_solvent"] and s.surface["S1"][0] == "indeterminate"
+    s = SimpleNamespace(ranking=[dict(id="S1", props=dict(contacts=None))], unranked=[], st=SimpleNamespace(get=lambda stage, key: raw), sha_of={"S1": "h"}, fact=lambda i: late, second=lambda i: "b/x.cif", made=lambda i: ("made", "", None), part=lambda i: None, sibling=lambda i: None, wet=lambda i: (2.8, "b/y.cif"), shut=lambda i: (2.1, "b/z.cif", ["pyridine"]))
+    outputs.warn_all(s); w = s.warned["S1"]; assert "b/y.cif" in w["closed_by_water"] and "b/z.cif" in w["closed_as_made"] and "bare_metal" not in w and "could not be determined" in w["charge"] and "dimethylformamide" in w["bound_solvent"] and s.surface["S1"][0] == "indeterminate"
 
 
 def test_frameworks_that_stay_near_the_top_whatever_is_chosen():
@@ -670,14 +670,14 @@ def test_faster_charges_are_the_packages_own(tmp_path):
 
 def test_the_report_lists_frameworks_that_are_made_and_known_to_survive(screen, monkeypatch):
     stand_in(screen, monkeypatch); screen.run(screen.files, "full"); s = screen; R = s.ranking; row = {r["mof_id"]: r for r in report.outputs_rows(s)}; L = report.known(s, R, row)
-    assert "surviving in acid" in L[0] and "(1 here)" in L[0] and any("| UiO-66 | Zr |" in x and "10.1038/srep16613) | this framework | 2 | PASS |" in x for x in L) and not any("near pH 7 (" in x for x in L)          # UiO-66 was made for an HMF test; nothing says so of the others
+    assert "surviving in acid" in L[0] and "(1 here)" in L[0] and any("| UiO-66, already tested with HMF | Zr |" in x and "10.1038/srep16613) | this framework | 2 | PASS |" in x for x in L) and not any("near pH 7 (" in x for x in L)          # UiO-66 was made for an HMF test; nothing says so of the others
     made = {i: dict(r, synthesis_status="made", structure_doi="10.1/x") for i, r in row.items()}; L = report.known(s, R, made); mil = next(r for r in R if row[r["id"]]["stability_pH_7"] == "supported")
     assert len(R) > 1 and sum("(1 here)" in x for x in L) == 2 and any(f"| {mil['rank']} | MIL-53(Al) |" in x and "10.1/x" in x and s.stability(mil["id"])["B"]["doi"] in x for x in L) and sum("only less known" in x for x in L) == 1
 
 
 def test_the_open_database_names_the_paper_behind_a_refcode(monkeypatch):
     e = dict(entry="1", doi="10.1/x", cell_differs_by=0.00002, share=1.0); monkeypatch.setattr(evidence, "compared", lambda: dict(QQQQQQ01=e, WWWWWW=dict(e, cell_differs_by=0.0007), EEEEEE=dict(e, doi=None), cm0c1_si_001=e)); discover.entries.cache_clear()
-    try: assert discover.looked_up("qqqqqq02_clean", "QQQQQQ02")[0] == "10.1/x" and "entry 1 has the same cell" in discover.looked_up("qqqqqq", "QQQQQQ")[1] and all(discover.looked_up(x.lower(), x) == (None, None) for x in ("WWWWWW", "EEEEEE", "RRRRRR"))
+    try: assert discover.looked_up("qqqqqq01_clean", "QQQQQQ01")[0] == "10.1/x" and "entry 1 has the same cell" in discover.looked_up("qqqqqq01", "QQQQQQ01")[1] and all(discover.looked_up(x.lower(), x) == (None, None) for x in ("QQQQQQ", "QQQQQQ02", "WWWWWW", "EEEEEE", "RRRRRR"))
     finally: discover.entries.cache_clear()
 
 
@@ -766,16 +766,59 @@ def test_a_node_of_mixed_valence_belongs_to_no_class():
     assert [evidence.stable(x(n), "A", [], None)["call"] for n in (6, 8, 9)] == ["degrades", "unknown", "unknown"] and "partly divalent" in evidence.stable(x(8), "A", [], None)["note"]
 
 
+def test_a_pore_that_opens_only_without_its_ligand_is_named():
+    """A cyanide net with pyridine on its metals opens 1.5 A. One collection takes the pyridine off, and then HMF fits."""
+    w = pores.width(); on = dict(a={}, b={"pyridine": 6}, c={"water": 6}, d={"dimethylformamide": 3}); opening = dict(a=dict(limiting_A=5.3), b=dict(limiting_A=1.47), c=dict(limiting_A=w + 1), d=dict(limiting_A=3.0)); fits = dict(a=dict(fits=9), c=dict(fits=4))
+    s = lambda *kin, wet=None: SimpleNamespace(fact=lambda i: dict(coordinated=on[i]), kin={"K": kin}, core=lambda i: "K", opening=opening, fits=fits, place=lambda r: r, of={i: [f"x/{i}.cif"] for i in on}, wet=lambda i: wet); go = lambda s, i="a": main.Screen.shut(s, i)
+    assert go(s("a", "b")) == (1.47, "x/b.cif", ["pyridine"]) and go(s("a", "b", "d")) == (3.0, "x/d.cif", ["dimethylformamide"]) and go(s("a", "b", "c")) is None and go(s("a", "b"), "b") is None and go(s("a", "b", wet=(2.8, "x/e.cif"))) is None and go(s("a")) is None          # with water on its metals, c lets HMF in
+    assert "holds pyridine on its metals and opens 1.47 A, less than the 4.14 A that HMF needs (x/b.cif)" in warn.warnings(cleaned(HKUST), {}, shut=(1.47, "x/b.cif", ["pyridine"]))["closed_as_made"] and "closed_as_made" not in warn.warnings(cleaned(HKUST), {})
+
+
+def test_iron_trimesate_is_one_framework_and_collapses_at_pH_7():
+    """MIL-100(Fe): two crystals, one of them without hydrogens. Stable for weeks at the pH it makes itself, 3.2, and collapsing at pH 7. A test at pH 3.2 decides nothing for a feed of pH 2.2."""
+    x = settings.cfg()["same_framework"][0]; a, b = (clean.process((prov.ROOT / f"dataset/{p}").read_bytes()) for p in ("CSD-modified/cifs/NCR/CIGXIA_ASR_pacman.cif", "SI/NCR/d4ce00735b2_1_ASR_pacman.cif")); m, n = (nets.framework(c["calc"] or c["cif"]) for c in (a, b))
+    assert (x["crystal"], x["same_as"]) == ("CIGXIA", "d4ce00735b2_1") and m["core"] != n["core"] and m["net"] == n["net"] and evidence.proportions(a["formula"]) == evidence.proportions(b["formula"])
+    key = {"p": (m["core"], 1, m["net"]), "q": (n["core"], 1, n["net"])}; files = [("p", "CIGXIA", a), ("q", "d4ce00735b2_1_ASR_pacman", b)]; assert not evidence.one_crystal(files, key.get) and evidence.one_crystal(files, key.get, {x["crystal"]: x["same_as"]})
+    A, B = (evidence.stable(b, k, ["MIL-100(Fe)"], None) for k in "AB"); assert (A["call"], A["evidence"], A["pH_tested"]) == ("unknown", "this_framework", 3.2) and judge.stability(A) == ("G", judge.PASS, "stability = unknown") and B["call"] == "degrades" and judge.stability(B)[1] == judge.FAIL
+    assert "pH 2.2: unknown; the exact MOF was tested only under other conditions (test: pH 3.2; read: abstract)." in evidence.told(dict(A=A, B=B))
+    fe = cleaned("2021[Fe][bpq]3[ASR]1"); assert [evidence.stable(fe, k, ["MIL-53(Fe)"], None)["call"] for k in "AB"] == ["unknown", "degrades"]
+
+
+def test_a_test_beside_the_feed_is_named():
+    """A paper that tested its framework from pH 3 to 11 says nothing about pH 2.2. The sentence for that feed names the test and does not claim that there is none."""
+    c = cleaned(UIO); p = dict(doi="10.1/a", scope="same", pH=[3, 11], A=None, B="supported", note="n."); a = evidence.stable(c, "A", [], [p]); assert a["call"] == "unknown" and a["note"].startswith("No test of this framework that covers pH 2.2 was found; its paper reports one at pH 3 to 11 (10.1/a). Its class,")
+    assert "its paper reports one in water (10.1/a)" in evidence.stable(c, "A", [], [p | dict(pH="water")])["note"] and evidence.stable(c, "B", [], [p])["call"] == "supported" and evidence.stable(c, "B", [], None)["note"].startswith("No test of this framework that covers pH 7 was found. Its class,")
+
+
+def test_the_evidence_sentence_names_the_test():
+    """What a framework was tested in stands beside the call, so that a reader sees whether the test resembles the feed."""
+    q = lambda call, level, pH, access, note="n.": dict(call=call, evidence=level, pH_tested=pH, access=access, note=note); u = q("unknown", "none", None, None)
+    assert evidence.told(dict(A=q("supported", "this_framework", [1, 14], "abstract"), B=q("supported", "same_series", "4 M NaOH", "full_text"))) == "pH 2.2: published evidence that it survives, for the exact MOF (test: pH 1 to 14; read: abstract). pH 7: published evidence that it survives, for the same framework family (test: 4 M NaOH; read: full text). n."
+    assert evidence.told(dict(A=q("degrades", "this_framework", 4.5, None, "a."), B=u)) == "pH 2.2: published breakdown, for the exact MOF (test: pH 4.5). a. pH 7: unknown. n."
+
+
+def test_the_order_with_dried_files_shows_what_a_missing_water_does():
+    """Framework A stands with its water and passes dried too, where it has more room and looks drier. C's other file also holds water, and D's dried file passes at another pH, so neither gives a fair pair."""
+    row = lambda i, room, dry, *others: dict(id=i, core=i[0], names=[], others=list(others), props={}, measured=None, room=room, pi=1.0, hbond=1.0, dry=dry, dry_eqeq=None); full = [row("A wet", 100.0, -3.0, "A dry"), row("B", 200.0, 1.0), row("C wet", 150.0, 0.0, "C wetter"), row("D wet", 120.0, 0.5, "D dry")]
+    asked = []; at = lambda i: dict(cases=dict(A=dict(status="PASS" if i == "D dry" else "FAIL"), B=dict(status="PASS"))); names = [r["id"] for r in full] + ["A dry", "C wetter", "D dry"]
+    s = SimpleNamespace(verdicts={i: at(i) for i in names}, held=lambda i, what=None: float("wet" in i), sibling=lambda i: ("x.cif", True), ranking=order.put([dict(r) for r in full]), properties=lambda ids, more: asked.append((ids, more)), rows=lambda pair: [row("A dry", 300.0, 5.0)] if pair == {"A": ["A dry"]} else None)
+    (a, b), = main.Screen.without_water(s, full); assert asked == [(["A dry"], False)] and (a["id"], a["rank"], b["id"], b["rank"]) == ("A wet", 4, "A dry", 1) and full[0].get("rank") is None and [r["rank"] for r in s.ranking] == [1, 2, 3, 4]
+    s.dried = [(a, b)]; s.warned = {"B": {"stripped_water": "x"}}; x = report.bound_water(s); assert "ranks from 4 to 4, 4 at the median. 1 of them have less room than when dried, and 1 attract water more strongly" in x and "1 of the first 100 frameworks" in x
+    take = lambda name, low, room: dict(names=[name], ranked_by="measured HMF uptake", room=room, measured=dict(low_mg_g=low, high_mg_g=low + 3.0)); M = [take("X", 122.0, 37.4), take("Y", 46.0, 103.0), dict(ranked_by="unweighted tier")]; assert "1 of the 2 frameworks" in (t := report.lower_limit(SimpleNamespace(ranking=M))[0]) and "X (122 to 125 mg/g against 37)" in t and report.lower_limit(SimpleNamespace(ranking=M[1:])) == []
+    s.dried = []; assert "No framework passes both" in report.bound_water(s); assert main.Screen.without_water(SimpleNamespace(verdicts=s.verdicts, held=lambda i, what=None: 0.0), full) == []
+
+
 def test_the_crystal_with_its_water_stands_for_a_framework():
     """Coordinated water belongs to the crystal. One collection gives XOVPUU with the water on its copper and without it. The dry file comes first in the order of the files, and nothing else tells the two apart."""
     d = prov.ROOT / "dataset/litmof_db_ccdc"; f = dict(dry=clean.process((d / "BSR/neutral/XOVPUU.cif").read_bytes()), wet=clean.process((d / "FSR/neutral/XOVPUU.cif").read_bytes())); f["bald"] = dict(f["wet"], coordinated={"oxygen without hydrogens": 8}); f["oily"] = dict(f["wet"], coordinated={"dimethylformamide": 16})
     def go(*ids, more=None):
         s = SimpleNamespace(verdicts={i: dict(status="PASS", differs=None) for i in ids}, of={i: [dict(ref="XOVPUU", path=f"{'abcd'[k]}/{i}.cif")] for k, i in enumerate(ids)}, fact=lambda i: f[i], core=lambda i: "K", compound=lambda r: r, second=lambda i: None, made=lambda i: ("made", "", None), part=lambda i: None, order_of=lambda r: r["path"], fuller=lambda i: more)
         s.held = lambda i, what=None: main.Screen.held(s, i, what); s.sibling = lambda i: main.Screen.sibling(s, i); return s, main.Screen.best(s)["K"]
-    assert f["wet"]["coordinated"] == {"water": 8} and not f["dry"]["coordinated"]; s, b = go("dry", "wet"); assert b == ["wet", "dry"] and s.sibling("dry") == ("b/wet.cif", True) and s.sibling("wet") is None
-    s, b = go("dry", "wet", more="c/more.cif"); assert b == ["wet", "dry"] and s.sibling("wet") == ("c/more.cif", False)          # both have one doubt now, and the water decides
+    assert f["wet"]["coordinated"] == {"water": 8} and not f["dry"]["coordinated"]; s, b = go("dry", "wet"); assert b == ["wet", "dry"] and s.sibling("dry") == ("b/wet.cif", True, None) and s.sibling("wet") is None
+    s, b = go("dry", "wet", more="c/more.cif"); assert b == ["wet", "dry"] and s.sibling("wet") == ("c/more.cif", False, None)          # both have one doubt now, and the water decides
     assert go("dry", "bald", more="c/more.cif")[1] == ["dry", "bald"] and go("dry", "oily")[1] == ["dry", "oily"]          # oxygen without its hydrogens is no complete water, and an organic solvent counts as two doubts
     w = lambda i, sibling, label=None: warn.stripped(f[i], label, sibling); assert "has more ligands on its metals" in w("dry", ("x.cif", True)) and "holds more atoms" in w("dry", ("x.cif", False)) and "removed bound solvent" in w("dry", None, "bound solvent removed") and w("wet", ("x.cif", False)) is None and w("wet", None, "bound solvent removed") is None and w("dry", None) is None
+    s.fuller = lambda i: None; s.verdicts["wet"] = dict(status="REVIEW", check="B"); assert s.sibling("dry") == ("b/wet.cif", True, "REVIEW at check B") and w("dry", s.sibling("dry")).endswith("b/wet.cif has more ligands on its metals (REVIEW at check B)")
     assert warn.stripped(dict(f["dry"], open_metals={}), None, ("x.cif", True)) == "x.cif has more ligands on its metals"          # the geometry alone does not show every bare metal
 
 

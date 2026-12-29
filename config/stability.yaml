@@ -37,8 +37,13 @@ frameworks:
     # Supported until it headed the untested shortlist and its evidence was looked at again.
     A_as_received: {call: contested, evidence_class: this_framework, pH_tested: acidic water, doi: 10.1016/j.ijhydene.2013.07.054, T: up to 100 C, access: search_summary, note: "Called stable and highly resistant to hydrolysis in neutral and acidic water up to 100 C, transformed in base. The pH values could not be found. Sister frameworks disagree: one is stable from pH 2 (10.1039/c7nr06019j), one partly decomposes at pH 1 (10.1039/c8ta04407d)."}
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ijhydene.2013.07.054, access: search_summary, note: Same source.}
+  - coreid: "2021[Fe][bpq]3[ASR]1"
+    name: MIL-53(Fe)
+    # Added 2026-12-30. No acid test was found, so the rule for its class stands for the first scenario.
+    A_as_received: {call: supported, evidence_class: metal_linker_class, doi: 10.1002/adma.201704303, access: abstract, note: "The rule for its class. No test in acid was found. In plain water, which it brings to pH 4.5 itself, boiling under reflux broke it down in part (10.1016/j.micromeso.2015.07.037, abstract)."}
+    B_neutralised: {call: degrades, evidence_class: this_framework, pH_tested: 7, doi: 10.1016/j.micromeso.2015.07.037, T: room temperature, access: abstract, note: "Held at pH 7 with sodium hydroxide its framework collapses to ferrihydrite, a poorly crystalline iron oxide hydroxide. The abstract gives no time."}
 
-# Benchmark frameworks that are not in the database. Where a scenario has no entry, the class rule applies.
+# Benchmark frameworks that are not in the database, and others that only the screen of all collections holds. Where a scenario has no entry, the class rule applies.
 not_in_the_database:
   MIL-53(Al)-TDC:
     class: aluminium_carboxylate
@@ -73,6 +78,24 @@ not_in_the_database:
   ZIF-93:
     class: low_valent_azolate
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1016/j.ces.2014.07.017, access: full_text, note: "Diffraction pattern kept after one uptake and regeneration in water, pH not stated. ZIF-8 lost about 40% in phosphate buffer at pH 6.5."}
+  MIL-100(Fe):
+    class: high_valent_carboxylate
+    A_as_received: {call: unknown, evidence_class: this_framework, pH_tested: 3.2, doi: 10.1016/j.eti.2026.104987, T: up to 30 C, time: 28 days, access: abstract, note: "Stable for 28 days in plain water, which it brings to pH 3.2 itself. The feed is about ten times more acidic, and no test at such a pH was found."}
+    B_neutralised: {call: degrades, evidence_class: this_framework, pH_tested: 7, doi: 10.1016/j.micromeso.2015.07.037, T: room temperature, access: abstract, note: "Held at pH 7 with sodium hydroxide its framework collapses to ferrihydrite, a poorly crystalline iron oxide hydroxide. The abstract gives no time. In plain water it is stable, because it makes that water acidic itself (pH 2.9 to 3.2)."}
+  MIL-101(Cr):
+    class: high_valent_carboxylate
+    A_as_received: {call: supported, evidence_class: this_framework, pH_tested: "acids and bases, pH not given", doi: 10.1016/j.micromeso.2015.11.055, access: search_summary, note: "First of nine frameworks for resistance to acids and bases, ahead of UiO-66, which survives 48 h at pH 2. The title of 10.1039/c4ta04878d calls it acid-resistant."}
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: hot water vapour and bases, doi: 10.1016/j.micromeso.2015.11.055, access: search_summary, note: "Good hydrothermal stability, and first of nine for resistance to bases. pH not given in the summary."}
+  MOF-545(Fe):
+    class: high_valent_carboxylate
+    A_as_received: &pcn222 {call: supported, evidence_class: same_series, pH_tested: pH 3 down to concentrated acid, doi: 10.1039/c4cc01938e, access: abstract, note: "Tested on PCN-222, the same framework, which fluoresces and so has no iron in its porphyrins. Its colour changes reversibly from about pH 3 down to concentrated acid."}
+  PCN-222(Fe):
+    class: high_valent_carboxylate
+    A_as_received: *pcn222
+    B_neutralised: {call: supported, evidence_class: same_series, pH_tested: water, doi: 10.1039/c4cc01938e, access: abstract, note: "PCN-222 is called water-stable. The compound with iron was used as a catalyst in water (10.1002/anie.201204475, abstract)."}
+  MOF-303:
+    class: aluminium_carboxylate
+    B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1038/s41467-024-53572-z, access: abstract, note: "Called water-stable; the abstract names no test. It takes up and gives off water from air (10.1126/science.abj0890, abstract)."}
   NU-1100:
     class: high_valent_carboxylate
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water, doi: 10.1002/chem.201402895, access: abstract, note: "Called water-stable in the title of its paper. The abstract names no test and no pH."}
@@ -307,6 +330,7 @@ screen_papers:
   - {doi: "10.1039/c4ta00963k", scope: same, pH: water, T: boiling, metals: [In], A: null, B: supported, note: "An indium carboxylate with 3 nm channels; its porosity is best after heating in boiling water, from which its survival is inferred. No separate test and no pH are named."}
   - {doi: "10.1039/c5cc02596f", scope: same, pH: [2, 12], A: supported, B: supported, note: "A europium framework used as a sensor for phosphate."}
   - {doi: "10.1039/c5ce01320h", scope: same, pH: water, A: null, B: supported, note: "A zinc framework for gas cleaning; called water-stable."}
+  - {doi: "10.1039/c2cc37453f", scope: same, pH: water, A: null, B: supported, note: "A copper indazole-carboxylate; called hydrolytically robust."}
   - {doi: "10.1039/c5dt00421g", scope: same, pH: "acid, water and base", A: supported, B: degrades, note: "Zirconium tetrakis(carboxyphenyl)silane; stable in acid but unstable in water and in base. No pH."}
   - {doi: "10.1039/c5dt02651b", scope: same, pH: water, A: null, B: supported, note: "A cobalt triazolyl phosphonate; high water stability."}
   - {doi: "10.1039/c5ra23754h", scope: same, pH: water, A: null, B: supported, note: "A mixed-valence copper trimesate; superior water stability claimed."}
@@ -315,6 +339,7 @@ screen_papers:
   - {doi: "10.1039/c7dt03705h", scope: same, pH: "several pH values, not given", A: null, B: supported, note: "An indium framework; removes arsenic from water."}
   - {doi: "10.1039/c7dt04006g", scope: same, pH: water, A: null, B: supported, note: "A copper framework with a fluorinated linker; high water stability."}
   - {doi: "10.1039/c7sc04829g", scope: same, pH: [2, 11], A: supported, B: supported, note: "An iron framework with a tetrathiafulvalene linker."}
+  - {doi: "10.1039/c7dt04867j", scope: same, pH: water, metals: ["Cu"], A: null, B: supported, note: "ZJNU-57, a copper paddlewheel framework; excellent stability in water claimed."}
   - {doi: "10.1039/c8cc02235f", scope: same, pH: acid and base, A: contested, B: supported, note: "ZJU-196, a zinc framework; 'acid-base resistant' without a pH, while its class degrades in acid."}
   - {doi: "10.1039/c8cc09474h", scope: same, pH: hot water, A: null, B: supported, note: "Lanthanide sulfate-pyrazolecarboxylates; called highly stable in hot water."}
   - {doi: "10.1039/c8dt00206a", scope: same, pH: water, metals: ["Cd"], A: null, B: supported, note: "The cationic cadmium framework of the paper; nothing is said of the nickel one."}
@@ -342,6 +367,7 @@ screen_papers:
   - {doi: "10.1039/d0sc03754k", scope: same, pH: "water, a pH range not given", A: contested, B: supported, note: "NJU-Bai61, a mixed-valence copper framework; no range given, and its class degrades in acid."}
   - {doi: "10.1039/d0ta10004h", scope: same, pH: water, A: null, B: supported, note: "A cobalt-uranium framework; high water stability."}
   - {doi: "10.1039/d1dt03249f", scope: same, pH: water, A: null, B: supported, note: "A zinc framework used as a sensor in water; outstanding water stability claimed."}
+  - {doi: "10.1039/d1fd00014d", scope: same, pH: "boiling water, acid and base", T: "100 C in water", metals: ["Zr"], A: supported, B: supported, note: "Five chiral zirconium frameworks; diffraction and nitrogen uptake kept in boiling water, acid and base. No pH values in the abstract. Agrees with their class."}
   - {doi: "10.1039/d1ra04622e", scope: same, pH: water, A: null, B: supported, note: "Layered cobalt frameworks used on electrodes; called water-stable."}
   - {doi: "10.1039/d1sc04070g", scope: same, pH: water, A: null, B: supported, note: "An indium framework used as a fluoride sensor; called water-stable."}
   - {doi: "10.1039/d2cc01506d", scope: same, pH: water, A: null, B: supported, note: "A nickel framework; called water-stable."}
@@ -392,7 +418,8 @@ classes:
         Zirconium, hafnium, titanium, chromium(III) and iron(III). In acid, a nine-framework comparison puts MIL-101(Cr) and
         the UiO-66 family first (10.1016/j.micromeso.2015.11.055, search summary). Near neutral pH, UiO-66 decomposes in
         buffers, and linker topicity rather than node connectivity is reported to govern stability in water
-        (10.1039/d4qi01366b).
+        (10.1039/d4qi01366b). Iron(III) members disagree near neutral pH: MIL-100(Fe) and MIL-53(Fe) collapse at pH 7 and
+        room temperature (10.1016/j.micromeso.2015.07.037, abstract), while PCN-600 and Fe-HAF-1 are reported as stable there.
     aluminium_carboxylate:
       # Split from the class above on 2026-12-28, when the full text of 10.1039/c8ta04407d was supplied.
       A_as_received: contested

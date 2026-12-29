@@ -282,6 +282,11 @@ def common_class(files) -> str | None:
     n = Counter([k for k, good in files if good] or [k for k, _ in files]); return min(n, key=lambda k: (-n[k], WEAK.index(k) if k in WEAK else len(WEAK) + (k == "other"), k)) if n else None
 
 
+def conditions(p) -> str:
+    """What a framework was tested in, in words."""
+    return "pH " + " to ".join(f"{x:g}" for x in p) if isinstance(p, list) else f"pH {p:g}" if isinstance(p, (int, float)) else str(p)
+
+
 def under(e) -> dict:
     """Temperature and exposure time of a test, where what was read gives them."""
     return dict(T=e.get("T"), time=e.get("time"))
@@ -294,11 +299,12 @@ def stable(facts, case, called, paper, doi=None, kind=None) -> dict:
         if (e := known.get(n, {}).get(w)) and (e["call"] == "degrades" or e.get("evidence_class") != "metal_linker_class"): return dict(stability.entry(e), **under(e), material=n, metal_linker_class=k)
     p = agreed(paper or [], case) or said(doi, facts)
     if p and p[case]: return dict(call=p[case], evidence="this_framework" if p["scope"] == "same" else "same_series", pH_tested=p["pH"], doi=p["doi"], access="abstract", note=p["note"], **under(p), material="the framework of that paper", metal_linker_class=k)
-    if k == MIXED: return dict(NONE, note="Its iron or chromium is partly divalent and partly trivalent. The class rules cover nodes of one kind or the other, so none applies." + other, material=None, metal_linker_class=k)
+    near = next(iter(paper or []), None) or said(doi, facts); none = f"No test of this framework that covers {'pH 2.2' if case == 'A' else 'pH 7'} was found" + (f"; its paper reports one {'in' if isinstance(near['pH'], str) else 'at'} {conditions(near['pH'])} ({near['doi']})" if near and near.get("pH") else "") + ". "; lead = none if near else ""
+    if k == MIXED: return dict(NONE, note=lead + "Its iron or chromium is partly divalent and partly trivalent. The class rules cover nodes of one kind or the other, so none applies." + other, material=None, metal_linker_class=k)
     r = stability.by_class(k, s, w); kind = k.replace("_", " ") + "s"
     if r["call"] == "degrades": return dict(r, **under(s["classes"]["rules"][k]), material=kind, metal_linker_class=k) | dict(note=(r["note"] or "").strip() + other)
     # A class that usually survives says nothing about this member of it, so the answer stays unknown.
-    return dict(NONE, note=(r["note"].strip() if r["call"] == "unknown" else f"No test of this framework was found. Its class, {kind}, counts as {r['call']} ({r['doi']}), which is a pointer and no evidence for this one. {r['note'].strip()}") + other, material=None, metal_linker_class=k)
+    return dict(NONE, note=(lead + r["note"].strip() if r["call"] == "unknown" else f"{none}Its class, {kind}, counts as {r['call']} ({r['doi']}), which is a pointer and no evidence for this one. {r['note'].strip()}") + other, material=None, metal_linker_class=k)
 
 
 APPLIES = dict(this_framework="yes, the screened framework itself was tested", same_series="in part, a sister framework was tested", metal_linker_class="no, a rule for the class of metal and linker")
@@ -316,6 +322,8 @@ def findings(rows) -> list:
 
 
 def told(S) -> str:
-    """The stability evidence for both feeds in words, said once where it is the same."""
-    word = dict(degrades="published breakdown", supported="published evidence that it survives", contested="published evidence disagrees", unknown="unknown"); say = lambda k, q: f"{k}: {word[q['call']]}" + (f", for {LEVEL[q['evidence']]}" if q["evidence"] != "none" else "") + "."; a, b = S["A"], S["B"]
+    """The stability evidence for both feeds in words, said once where it is the same. After each call: what the framework was tested in, and how much of the paper was read."""
+    test = lambda p: None if p is None else f"test: {conditions(p)}"; more = lambda q: f" ({'; '.join(x)})" if (x := [x for x in (test(q.get("pH_tested")), q.get("access") and f"read: {q['access'].replace('_', ' ')}") if x]) else ""
+    word = dict(degrades="published breakdown", supported="published evidence that it survives", contested="published evidence disagrees", unknown="unknown"); on = lambda q: "" if q["evidence"] == "none" else f"; {LEVEL[q['evidence']]} was tested only under other conditions{more(q)}" if q["call"] == "unknown" else f", for {LEVEL[q['evidence']]}{more(q)}"
+    say = lambda k, q: f"{k}: {word[q['call']]}{on(q)}."; a, b = S["A"], S["B"]
     return f"{say('pH 2.2', a)} {say('pH 7', b)} {a['note']}" if a["note"] == b["note"] else f"{say('pH 2.2', a)} {a['note']} {say('pH 7', b)} {b['note']}"

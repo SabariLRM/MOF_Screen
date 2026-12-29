@@ -339,7 +339,7 @@ class Screen:
     def merge(self):
         """Let every version of one crystal count as one framework, and note for each framework which file proves that it was made."""
         files = [(i, r, self.fact(i)) for i in self.net for r in self.of[i]]; self.alias = {}; self.alias, self.more = evidence.versions(files, self.core); self.reported = {}
-        self.same, sets = evidence.twins([(i, r["ref"], f) for i, r, f in files if not (r["label"] or "").startswith("metal replaced")], self.core, lambda i: lattice.cell(self.st.cif(i))); two = evidence.one_crystal([(i, r["ref"], f) for i, r, f in files], self.core, self.same, sets)
+        self.same, sets = evidence.twins([(i, r["ref"], f) for i, r, f in files if not (r["label"] or "").startswith("metal replaced")], self.core, lambda i: lattice.cell(self.st.cif(i))); self.same |= {x["crystal"]: x["same_as"] for x in cfg().get("same_framework") or ()}; two = evidence.one_crystal([(i, r["ref"], f) for i, r, f in files], self.core, self.same, sets)
         self.alias = {c: two.get(k, k) for c in {*self.alias, *two} for k in [self.alias.get(c, c)]}
         for x in self.refs.values(): x["core"] = self.alias.get(x["core"], x["core"])
         self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.kin = defaultdict(list)          # framework -> its structures, whatever their verdict
@@ -373,10 +373,10 @@ class Screen:
         g = defaultdict(list)
         for i, v in self.verdicts.items():
             if v["status"] == judge.PASS: g[self.core(i) or i].append(i)
-        self.wettest = {}          # {compound: (ligands per metal atom, file)}, from the file with the most water and solvent on its metals
+        self.wettest = {}          # {compound: (ligands per metal atom, file, structure)}, from the file with the most water and solvent on its metals
         for i in self.of:
             for r in self.of[i]:
-                if r["ref"] and (n := self.held(i)): k = self.compound(r["ref"]); self.wettest[k] = max(self.wettest.get(k, (0, "")), (n, r["path"]))
+                if r["ref"] and (n := self.held(i)): k = self.compound(r["ref"]); self.wettest[k] = max(self.wettest.get(k, (0, "", "")), (n, r["path"], i))
         def doubt(i):
             c = self.fact(i); n = len(c["flags"]) + (c["charge"]["verdict"] != "balanced" or warn.states(c) is not None) + (self.second(i) is None) + bool(warn.stripped(c, self.part(i), self.sibling(i)) or self.fuller(i))
             return self.verdicts[i]["differs"] is not None, n + 2 * bool(set(c["coordinated"]) - warn.AQUA), -self.held(i, ("water",)), self.made(i)[0] != "made", self.order_of(self.of[i][0])          # solvent on the metals counts twice: water takes its place, so such a file shows neither the pores nor the walls in use
@@ -392,6 +392,16 @@ class Screen:
                 out.append((z["limiting_A"], self.place(self.of[j][0])))
         return max(out) if out else None
 
+    def shut(self, i) -> tuple | None:
+        """(opening, file, ligands) of the widest file of the same framework that holds something on its metals, if none of those lets HMF in, this file holds nothing there, and wet() does not say it already."""
+        if self.fact(i)["coordinated"] or self.wet(i): return None
+        out = []
+        for j in self.kin.get(self.core(i), ()):
+            if (h := set(self.fact(j)["coordinated"])) and "limiting_A" in (z := self.opening.get(j) or {}):
+                if z["limiting_A"] >= pores.width() and (self.fits.get(j) or {}).get("fits"): return None
+                out.append((z["limiting_A"], self.place(self.of[j][0]), sorted(h - warn.AQUA)))
+        return max(out) if out and max(out)[2] else None
+
     def part(self, i): return "; ".join(sorted({(r["label"] or "") + ("; all solvent removed, by its file name" if evidence.strips(r) and "solvent removed" not in (r["label"] or "") else "") for r in self.of[i]}))
 
     def held(self, i, what=None) -> float:
@@ -399,8 +409,10 @@ class Screen:
         c = self.fact(i); return round(sum(n for k, n in (c.get("coordinated") or {}).items() if what is None or k in what) / max(1, sum((c.get("metals") or {}).values())), 3)
 
     def sibling(self, i) -> tuple | None:
-        """(file, True) of a file of the same compound with more water or solvent on its metals, or (file, False) of one that holds more of the crystal in another way."""
-        n = self.held(i); x = next((x for r in self.of[i] if r["ref"] and (x := self.wettest.get(self.compound(r["ref"]))) and x[0] > n), None); return (x[1], True) if x else (x, False) if (x := self.fuller(i)) else None
+        """(file, True, its verdict unless it passes) of a file of the same compound with more water or solvent on its metals, or (file, False, None) of one that holds more of the crystal in another way."""
+        n = self.held(i); x = next((x for r in self.of[i] if r["ref"] and (x := self.wettest.get(self.compound(r["ref"]))) and x[0] > n), None)
+        if x: v = self.verdicts[x[2]]; return x[1], True, None if v["status"] == judge.PASS else f"{v['status']} at check {v['check']}"
+        return (x, False, None) if (x := self.fuller(i)) else None
 
     def fuller(self, i) -> str | None:
         """Another file of the same crystal that holds more of the framework, such as a ligand that was taken off the metal in this one."""
@@ -421,12 +433,13 @@ class Screen:
                 if time.time() - shown > 60: shown = time.time(); say(f"  {tool}: {n} of {len(todo)}, {(shown - t0) / n * (len(todo) - n) / 60:.0f} min left")
         say(f"  {tool}: done in {(time.time() - t0) / 60:.1f} min")
 
-    def properties(self, ids):
-        """First what the order rests on, then what only describes a framework."""
+    def properties(self, ids, more=True):
+        """First what the order rests on, then what only describes a framework, unless more is off."""
         s = self.limits["property_s"]; self.compute("contacts", ids, do_contacts, s); self.compute("room", ids, do_room, s)
         for tool, stage in (("pacman", "water"), ("eqeq", "water_eqeq")):
             if "water" in self.unavailable: continue
             self.charges(ids) if tool == "pacman" else self.compute("eqeq", ids, do_eqeq, s); self.compute(stage, ids, do_water, s, (tool,)); self.compute(f"{stage}_sites", [i for i, r in self.st.all(stage, set(ids)) if r.get("converged") is False], do_settle, s, (tool,))
+        if not more: return
         if "levulinic_acid" not in self.unavailable: self.compute("acid", ids, do_acid, s)
         self.compute("geometry", ids, do_geometry, s); self.compute("without_metal", ids, do_without_metal, s); self.compute("on_metals", ids, do_on_metals, s); self.compute("heavy_size", ids, do_heavy_size, s); vars(self).pop("heavy_size", None)
 
@@ -447,7 +460,17 @@ class Screen:
         self.ranking = order.put(full); order.weights(self.ranking); order.other_charges(self.ranking); by = {r["id"]: r for r in self.ranking}
         for a in judge.CASE:
             for r in order.put([dict(r) for r in full if self.verdicts[r["id"]]["cases"][a]["status"] == judge.PASS]): by[r["id"]][f"rank_{a}"], by[r["id"]][f"tier_{a}"] = r["rank"], r["tier"]
-        return self.ranking
+        self.dried = self.without_water(full); return self.ranking
+
+    def without_water(self, full) -> list:
+        """What a missing water does to the order. Some frameworks stand in it with the water on their metals and also pass as a file that lost it. One entry for each: both rows, the second with
+        the rank it would have if the dried files stood for all of them. Where only a dried file exists, nothing shows the difference, so this is the measure for it."""
+        at = lambda i: [c["status"] for c in self.verdicts[i]["cases"].values()]; pair = {}
+        for r in full:
+            if self.held(r["id"], warn.AQUA) and (j := next((j for j in r["others"] if not self.held(j) and at(j) == at(r["id"]) and (self.sibling(j) or (0, 0))[1]), None)): pair[r["core"]] = [j]
+        if not pair: return []
+        self.properties([v[0] for v in pair.values()], more=False); dry = {r["core"]: r for r in self.rows(pair) if None not in (r["room"], r["pi"], r["hbond"])}; wet = {r["core"]: r for r in self.ranking}
+        return [(wet[r["core"]], r) for r in order.put([dict(dry.get(r["core"], r)) for r in full]) if r["core"] in dry]
 
     def abstracts(self):
         """Fetch the abstracts of the papers behind the frameworks that pass, so that the tables can say what they mention about water and acid. No verdict uses them."""

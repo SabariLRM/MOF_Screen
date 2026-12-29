@@ -84,6 +84,9 @@ as one framework if they share the net, the number of nets, and all elements per
 
 - A file from a paper's supplement and the CSD entry made from it carry different names, but their lattices agree number for number, within 1 part in 100,000 (`evidence.twins`). They are treated like one family. The net
   may even differ here, because the article's file can hold both places of a disordered oxygen. Computer models with another metal keep the lattice of their parent and are left out.
+- CIGXIA, a crystal of MIL-100(Fe), has no hydrogens and draws its benzene rings with bonds of 1.45 A. The cleaning takes these for single bonds and adds two hydrogens to a carbon where one belongs. The same
+  happened in 29 other structures. With one hydrogen each no verdict changes: those that check B rejects or sends to review have faults that do not come from these hydrogens, and the openings that were measured again stay on the
+  same side of the limit. The rule was therefore left as it is, and `same_framework` in `config/screen.yaml` joins the two crystals of MIL-100(Fe).
 - One badly drawn file must not join two frameworks. SABVUN01 gives the benzene rings of MIL-53(Al) the hydrogens of the cyclohexane rings of CAU-13(Al), and for a while the two counted as one. Two versions therefore stay
   apart if other crystals show each of them alone, in a sound and complete file, and only one family shows both.
 - About 290 ranked crystals have no bond graph, because only long bonds hold them together. They are one framework if the name of the compound and the elements apart from hydrogen agree (`evidence.unnamed`).
@@ -91,7 +94,8 @@ as one framework if they share the net, the number of nets, and all elements per
 The structures of one framework are screened one by one. The ranking has **one row per framework**, held by the passing structure with the fewest doubts
 about its file; the others are counted beside it and point to it in `structures.csv`. An organic solvent on the metals counts as two doubts, because water takes its place in use and the file shows
 neither the pores nor the walls that HMF would meet. Several collections take the bound water off the metals. Such a file counts as doubtful if another file of the compound has more ligands on its metals, and
-if two files are equally good, the one with more water on its metals stands for the framework. Where only a dried file exists, the ranking says so (`stripped_water`). If one crystal of a framework fails and another passes, for example a closed and an
+if two files are equally good, the one with more water on its metals stands for the framework. Where only a dried file can stand, the ranking says so (`stripped_water`). How much that matters is measured on the frameworks that pass in both forms: `Screen.without_water`
+puts the dried file in the place of the complete one and orders everything again. The places are in `validation/water_on_the_metals.csv`, and the report sums them up. If one crystal of a framework fails and another passes, for example a closed and an
 open form, `failed.csv` names the one that passes. Otherwise a much-studied framework would fill the first pages.
 
 ## Evidence about a framework
@@ -210,7 +214,8 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   (`balance.places`). The original rule asked for the full distance at tabulated bond lengths and missed most five-coordinate aluminium, chromium and iron. The warnings about bare metals and
   missing coordinated water rest on this.
 - A dried crystal can be open where the wet one is not. MOF-14 opens 5.4 A with bare copper and 2.8 A with water on it. If no crystal of a framework that has water on its metals lets HMF in, the file with bare
-  metals still passes, and the ranking carries the warning `closed_by_water` with the opening of the wet crystal. It is no reason to reject: HMF might take the place of the water.
+  metals still passes, and the ranking carries the warning `closed_by_water` with the opening of the wet crystal. It is no reason to reject: HMF might take the place of the water. The same is said of larger ligands,
+  such as pyridine or dimethylformamide, under `closed_as_made` (`Screen.shut`): there it is open whether the framework survives their loss at all.
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review (`Screen.without_ions`). Any of six signs is enough:
   1. The formula lacks more positive charge than its oxygens and nitrogens could hold as hydrogens (`loose.py`). An oxygen forms at most four bonds. One in the middle of four metals, as in MOF-5, takes no hydrogen, one

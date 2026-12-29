@@ -135,7 +135,7 @@ def warn_all(s) -> None:
     s.warned, s.surface, s.confirmed = {}, {}, {}
     for r in [*s.ranking, *s.unranked]:
         i = r["id"]; c = s.st.get("clean", s.sha_of[i]) | s.fact(i); k = r["props"]["contacts"] or {}; am = k.get("amines") or {}
-        s.confirmed[i] = s.second(i); made = s.made(i)[0]; s.warned[i] = warn.warnings(c, r["props"], s.part(i), s.sibling(i), made, s.confirmed[i] if made != "hypothetical" else "computer model", s.wet(i)); s.surface[i] = warn.surface_charge(c, k.get("acid_groups"), am)
+        s.confirmed[i] = s.second(i); made = s.made(i)[0]; s.warned[i] = warn.warnings(c, r["props"], s.part(i), s.sibling(i), made, s.confirmed[i] if made != "hypothetical" else "computer model", s.wet(i), s.shut(i)); s.surface[i] = warn.surface_charge(c, k.get("acid_groups"), am)
 
 
 def export(s, i, folder) -> None:
@@ -148,6 +148,9 @@ def export(s, i, folder) -> None:
 
 
 # ---- everything
+WATER = {"room": "HMF_packing_capacity_mg_g", "pi": "aromatic_faces_mmol_g", "hbond": "donors_and_acceptors_mmol_g", "dry": "hydrophobicity_log10"}          # what the order rests on
+
+
 def write(s, rows, out, where) -> dict:
     """All tables of one run, for the whole set and for each collection, and the report. Returns the counts."""
     from . import report
@@ -172,6 +175,7 @@ def write(s, rows, out, where) -> dict:
         summary.append(dict(dataset=k, name=d["display_name"], directory=d["directory"], database_version=d["database_version"], licence=d["licence"], provenance=d["provenance"], provenance_evidence=d["evidence"], cifs_found=d["cifs"], cifs_in_this_run=n[k], cifs_unreadable=bad[k], unique_structures=len(ids), also_in_another_dataset=len(ids & in_all)) | {f"structures_{x.lower().replace(' ', '_')}": q["overall"][x] for x in STATUS} | {f"files_{x.lower().replace(' ', '_')}": files[x] for x in STATUS}
                        | {f"pH_{w}_{x.lower().replace(' ', '_')}": q[c][x] for c, w in (("A", "2.2"), ("B", "7")) for x in STATUS} | dict(made=made["made"], hypothetical=made["hypothetical"], synthesis_unknown=made["unknown"], ranked=sum(j in where_ranked for j in ids)))
         if n[k]: collection(s, out / "datasets" / k, k, ids, summary[-1], ranked, failed, review, opened)
+    if where == "full": table(out / "validation/water_on_the_metals.csv", [dict(rank=a["rank"], rank_if_dried=b["rank"], name=" or ".join(a["names"]) or None, mof_id=a["id"], file=s.place(s.of[a["id"]][0]), dried_mof_id=b["id"], dried_file=s.place(s.of[b["id"]][0])) | {f"{k}{x}": r[v] for v, k in WATER.items() for x, r in (("", a), ("_dried", b))} for a, b in sorted(s.dried, key=lambda p: p[1]["rank"])], ["rank", "rank_if_dried"] if not s.dried else None)
     table(out / "dataset_summary.csv", summary); heavy.listing(s, out); s.stage_keys = {k: s.st.keys(k) for k in s.key}
     for r in s.ranking[:cfg()["export_first"]]: export(s, r["id"], out / "structures")
     c = dict(where=where, files=len(rows), distinct_contents=len({r["sha"] for r in rows}), structures=len(V), in_more_than_one_dataset=sum(len({r["dataset"] for r in s.of[i]}) > 1 for i in V), duplicate_files=len(rows) - len(V), status=counts(s), gates={k: gates(s, k) for k in judge.CASE}, unknown_stability=len(unknown), made=Counter(s.made(i)[0] for i in V),

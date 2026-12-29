@@ -109,6 +109,11 @@ no_proof_of_synthesis:
 # Collections made by the same people, or that share their file names. Two of them do not confirm each other.
 same_makers: [[coremof2024, CSD-modified, SI], [CSD_MOF_Collection, CSD_MOF_Collection-2]]
 
+# Two crystals of one framework that their files do not show to be one. CIGXIA holds no hydrogens and draws its benzene rings with bonds of 1.45 A, so the cleaning takes them for single bonds and adds two hydrogens
+# to a carbon instead of one. Its elements and its net are those of the other crystal, and only frameworks that agree in both are joined.
+same_framework:
+  - {crystal: CIGXIA, same_as: d4ce00735b2_1, why: "both are MIL-100(Fe): 10.1039/b704325b reports CIGXIA under this name"}
+
 # Names that the papers of crystal structures give their frameworks, for the tables only. Entered where the title or abstract leaves no doubt which framework a file shows. Where it names several, they are
 # told apart by metals, by elements (has, lacks), by carbon atoms per metal atom, or by the number of nets.
 names_in_papers:
@@ -122,11 +127,14 @@ names_in_papers:
   - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Tm)", metals: [Tm]}
   - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Y)", metals: [Y]}
   - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Yb)", metals: [Yb]}
+  - {doi: 10.1021/cm902899t, name: "Ni(bpb)", metals: [Ni]}
+  - {doi: 10.1021/cm902899t, name: "Zn(bpb)", metals: [Zn]}
   - {doi: 10.1021/ic201376t, name: "MOF-143", lacks: [N], carbon_per_metal: 18}
   - {doi: 10.1021/ic201376t, name: "MOF-388", has: [N]}
   - {doi: 10.1021/ic201376t, name: "MOF-399", lacks: [N], carbon_per_metal: 30}
   - {doi: 10.1021/ic502730y, name: "MIL-47 (vanadium(III) form)", metals: [V]}
   - {doi: 10.1021/ic901073w, name: "PCN-20"}
+  - {doi: 10.1021/ja308801n, name: "COZ-1", metals: [Cu]}
   - {doi: 10.1021/ja507269n, name: "PCN-600(Co)", metals: [Co, Fe]}
   - {doi: 10.1021/ja507269n, name: "PCN-600(Cu)", metals: [Cu, Fe]}
   - {doi: 10.1021/ja507269n, name: "PCN-600(Fe)", metals: [Fe]}
@@ -142,6 +150,7 @@ names_in_papers:
   - {doi: 10.1021/jacs.6b01663, name: "BUT-12", carbon_per_metal: 13.33}
   - {doi: 10.1021/jacs.6b01663, name: "BUT-13", carbon_per_metal: 18.67}
   - {doi: 10.1021/jacs.7b05702, name: "PCP-31 or PCP-32"}
+  - {doi: 10.1021/jacs.8b05271, name: "MOF-1004 or MOF-1005"}
   - {doi: 10.1021/jacs.8b11230, name: "MOF-818", metals: [Cu, Zr]}
   - {doi: 10.1021/jacs.8b11230, name: "MOF-919(Sc)", metals: [Cu, Sc]}
   - {doi: 10.1021/jacs.8b13710, name: "NU-1500-Cr", metals: [Cr]}
@@ -154,6 +163,7 @@ names_in_papers:
   - {doi: 10.1039/c4ra16350h, name: "modified Cu-BTT"}
   - {doi: 10.1039/c4ta00963k, name: "437-MOF"}
   - {doi: 10.1039/c7ce01818e, name: "UOF-1"}
+  - {doi: 10.1039/c7dt04867j, name: "ZJNU-57", metals: [Cu]}
   - {doi: 10.1039/c8sc01533c, name: "Hf-CAU-30", metals: [Hf, Ni]}
   - {doi: 10.1039/c8sc01533c, name: "Zr-CAU-30", metals: [Ni, Zr]}
   - {doi: 10.1039/c8sc05218b, name: "MIL-100(Ti)"}
@@ -203,6 +213,7 @@ ions_in_papers:
   - {doi: 10.1039/c5dt02337h, formula: [C21H12O7PU], ions: "dimethylammonium ions"}
   - {doi: 10.1039/c5dt03091a, formula: [C57H46N3O20Yb4], ions: "nitrate ions"}
   - {doi: 10.1039/c5ta04551g, formula: [C88H60Cd2O24Pr], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1039/c5cc02639c, formula: [C17H12InN2O5], ions: "anions, which its abstract does not name,"}
   - {doi: 10.1039/c6ce02351g, formula: [C43H31Cu3N9O9], ions: "nitrate ions"}
   - {doi: 10.1039/c7cc07853f, formula: [C75H12Co2In3N12O36], ions: "dimethylammonium ions"}
   - {doi: 10.1039/c7ce00236j, formula: [C13H5N3O5Zn], ions: "dimethylammonium ions"}
@@ -353,6 +364,11 @@ references:
   Ni2Cl2(BTDD): {path: dataset/litmof_db_ccdc/FSR/neutral/POSWUS.cif, identified_by: "cell 38.5282(5) and 8.1888(1) A, the numbers given in 10.1021/jacs.9b06246"}
   Ni2Br2(BTDD): {path: dataset/litmof_db_ccdc/FSR/neutral/POSXAZ.cif, identified_by: "cell 38.4250(2) and 8.2077(1) A, the numbers given in 10.1021/jacs.9b06246"}
   Ni2F0.83Cl0.17(BTDD): {path: dataset/litmof_db_ccdc/FSR/neutral/POSWOM.cif, identified_by: "cell 38.6092(5) and 8.0929(1) A, the numbers given in 10.1021/jacs.9b06246; the file shows fluoride only"}
+  MIL-100(Fe): {path: dataset/SI/NCR/d4ce00735b2_1_FSR_pacman.cif, identified_by: "iron(III) trimesate with Fe3O nodes, two trimesates to a node, and the net of CIGXIA, the crystal of 10.1039/b704325b, which reports MIL-100(Fe)"}
+  MIL-101(Cr): {path: "dataset/CSD-modified/cifs/CR/ASR/2005[Cr][mtn]3[ASR]1.cif", identified_by: "the structure of 10.1126/science.1116275, which reports MIL-101; named so in its collection's table"}
+  MOF-545(Fe): {path: "dataset/CSD-modified/cifs/CR/ASR/2012[FeZr][csq]3[ASR]2.cif", identified_by: "the structure of 10.1021/ic300825s with iron in its porphyrins; named MOF-545 in its collection's table"}
+  PCN-222(Fe): {path: dataset/litmof_db_ccdc/FSR/neutral/BEDYEQ.cif, identified_by: "zirconium with an iron porphyrin tetracarboxylate, the structure of 10.1002/anie.201204475, which reports PCN-222"}
+  MOF-303: {path: "dataset/CSD-modified/cifs/CR/ASR/2021[Al][nan]3[ASR]10.cif", identified_by: "aluminium pyrazole-3,5-dicarboxylate, one of the structures of 10.1126/science.abj0890; named MOF-303 in its collection's table"}
 # Measured frameworks for which no matching open crystal was found, searched on 2026-12-29 in the supplied files (metal, linker, net) and in the Crystallography Open Database.
 no_reference:
   ZIF-93: "no zinc 4-methylimidazole-5-carbaldehyde with this net among the supplied files, none in the Crystallography Open Database by composition or by its paper"

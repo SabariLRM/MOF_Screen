@@ -1,5 +1,13 @@
 # Written by hand: what was found wrong, why each rejected benchmark positive was rejected, and what was decided when.
 corrections:
+  - what: Two hydrogens instead of one on some benzene rings
+    was: "Where a file has no hydrogens, the cleaning adds those on carbon from the geometry. It takes a carbon with bonds longer than 1.44 A for a saturated one and gives it two. In a few files benzene rings are drawn that long"
+    now: "The rule is unchanged, because its error decides nothing. The 30 structures concerned were checked again with one hydrogen each, and the only framework that it doubled, MIL-100(Fe), is joined by hand"
+    effect: "No verdict changes. MIL-100(Fe) no longer stands in the ranking twice, at ranks 189 and 435"
+  - what: Iron(III) carboxylates near pH 7
+    was: "MIL-100(Fe) and MIL-53(Fe) passed at pH 7 with unknown stability, because their class usually survives there"
+    now: "Held at pH 7 and room temperature both collapse to an iron oxide hydroxide (10.1016/j.micromeso.2015.07.037, abstract). MIL-100(Fe) lasts for weeks only in the acid that it makes itself, pH 3.2 (10.1016/j.eti.2026.104987, abstract)"
+    effect: "Both fail at pH 7 and stay in the ranking for pH 2.2 with unknown stability"
   - what: Dried crystals that stood for a framework although the complete one passes too
     was: "Several collections supply a crystal twice, with the water on its metals and without it. The complete file was marked as doubtful as well, as soon as any other file of the crystal held water, and then the order of the collections decided. It put the dried file first"
     now: "A file is doubtful for this reason only if another one has more ligands on its metals. If two files are equally good, the one with more water on its metals stands for the framework"

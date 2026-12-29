@@ -163,17 +163,17 @@ def wider(D) -> str:
     """What the screen of all supplied files did, and where its own report is."""
     d = prov.ROOT / "results/screen/all"; c = json.loads((d / "summary.json").read_text()); s = c["status"]; so(c["where"] == "full" and c["frameworks_ranked"] > 0, "the screen of all supplied files is complete")
     with open(d / "ranking.csv", encoding="utf-8") as f: R = list(csv.DictReader(f))
-    top = [r for r in R if r["ranked_by"] == "measured HMF uptake"]; acid = [r for r in R if r not in top and r["synthesis_status"] == "made" and r["stability_pH_2.2"] == "supported"]; paper = lambda r, k: link(r[k].split(";")[0].strip()) if r[k] else "none"; called = lambda r: r["name"] or r["source_identifier"] or r["original_filename"].rsplit(".", 1)[0]
-    row = lambda r: [r["rank"], r["name"], f"{float(r['measured_HMF_uptake_low_mg_g']):.0f} to {float(r['measured_HMF_uptake_high_mg_g']):.0f}", r["status_pH_2.2"], r["status_pH_7"], r["original_filename"]]
+    top = [r for r in R if r["ranked_by"] == "measured HMF uptake"]; acid = [r for r in R if not r["measured_HMF_uptake_doi"] and r["synthesis_status"] == "made" and r["stability_pH_2.2"] == "supported"]; paper = lambda r, k: link(r[k].split(";")[0].strip()) if r[k] else "none"; made_in = lambda r: link(d[0].rstrip(".")) if (d := [r["structure_doi"]] if r["structure_doi"] else re.findall(r"10\.\d{4,9}/[^\s;:,]+", r["synthesis_evidence"])) else "none"; called = lambda r: r["name"] or r["source_identifier"] or r["original_filename"].rsplit(".", 1)[0]
+    row = lambda r: [r["rank"], r["name"], " to ".join(dict.fromkeys(f"{float(r[k]):.0f}" for k in ("measured_HMF_uptake_low_mg_g", "measured_HMF_uptake_high_mg_g"))), r["status_pH_2.2"], r["status_pH_7"], r["original_filename"]]
     return f"""## The screen of all supplied crystal files
 
 Everything above rests on the released part of CoRE MOF 2024. A second screen, `bin/run.py screen`, took in every crystal file supplied with this project: {n0(c['files'])} files in {len(c['datasets'])} collections, which hold {n0(c['structures'])} different structures. {n0(s['overall']['PASS'])} pass at pH 2.2 or at pH 7, {n0(s['overall']['FAIL'])} fail, {n0(s['overall']['REVIEW'])} need a closer look and {n0(s['overall']['COULD NOT ASSESS'])} could not be judged. The passing ones are {n0(c['frameworks_ranked'])} different frameworks. They stand in a recommended order for testing, which is not a prediction of uptake: the measured ones come first, by their uptake, and the rest by structure alone.
 
 {md(['Place', 'Measured framework', 'Uptake at the feed, mg/g', 'pH 2.2', 'pH 7', 'Crystal used'], [row(r) for r in top])}
 
-Among the others, {n0(len(acid))} are reported as made and as surviving acid like the feed's. The first of them in that order are the most practical ones to try next:
+Of the frameworks for which no test with HMF was found, {n0(len(acid))} are reported as made and as surviving acid like the feed's. The first of them in that order are the most practical ones to try next:
 
-{md(['Place', 'Framework', 'Metals', 'Pore opening, Å', 'Room for HMF, mg/g', 'Made in', 'Survives acid', 'Tested on'], [[r['rank'], called(r), r['metals'], f"{float(r['limiting_pore_diameter_A']):.1f}", f"{float(r['HMF_packing_capacity_mg_g']):.0f}", paper(r, 'structure_doi'), paper(r, 'stability_doi'), 'this framework' if r['stability_tested_on_pH_2.2'] == 'the exact MOF' else 'a sibling'] for r in acid[:10]])}
+{md(['Place', 'Framework', 'Metals', 'Pore opening, Å', 'Room for HMF, mg/g', 'Made in', 'Survives acid', 'Tested on'], [[r['rank'], called(r), r['metals'], f"{float(r['limiting_pore_diameter_A']):.1f}", f"{float(r['HMF_packing_capacity_mg_g']):.0f}", made_in(r), paper(r, 'stability_doi'), 'this framework' if r['stability_tested_on_pH_2.2'] == 'the exact MOF' else 'a sibling'] for r in acid[:10]])}
 
 A sibling is another framework of the same series, such as one with another metal or a longer linker.
 

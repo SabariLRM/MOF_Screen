@@ -87,9 +87,9 @@ SAME_CELL = 1e-4          # a supplied file and an entry of the Crystallography 
 
 @functools.lru_cache
 def entries() -> dict:
-    """{refcode family: the entry of the Crystallography Open Database for one of its crystals}, from bin/cod_check.py."""
+    """{refcode: the entry of the Crystallography Open Database for this crystal}, from bin/cod_check.py. Another number of the same family can be another framework from another paper."""
     from .evidence import compared
-    return {k[:6]: e for k, e in sorted(compared().items(), reverse=True) if REFCODE.match(k) and e["doi"] and e["cell_differs_by"] <= SAME_CELL}
+    return {k: e for k, e in compared().items() if REFCODE.match(k) and e["doi"] and e["cell_differs_by"] <= SAME_CELL}
 
 
 def looked_up(stem, code) -> tuple:
@@ -97,7 +97,7 @@ def looked_up(stem, code) -> tuple:
     for a, b in cfg().get("article_names") or ():
         if m := re.match(a, stem.lower()): return b.format(*m.groups()), "the file is named after the article, and OpenAlex lists an article under this number"
     if code and (x := (cfg().get("papers_of_refcodes") or {}).get(code[:6])): return x["doi"].lower(), f"refcode {code[:6]} was looked up by hand: {x['how']}"
-    if code and (e := entries().get(code[:6])): return e["doi"], f"the Crystallography Open Database's entry {e['entry']} has the same cell, metals, and carbon and nitrogen per metal"
+    if code and (e := entries().get(code)): return e["doi"], f"the Crystallography Open Database's entry {e['entry']} has the same cell, metals, and carbon and nitrogen per metal"
     return None, None
 
 

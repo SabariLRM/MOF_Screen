@@ -1,7 +1,6 @@
 """The words of report/REPORT.md. The records come from report.py; so() there refuses a sentence they do not support."""
 from __future__ import annotations
 import csv, json, math, re
-from itertools import islice
 from . import channels, gates, identity, literature, prov, rank, tested
 from .all import ORDER
 from .report import A, ACCESS, B, EVIDENCE, GATE, SOLUTE, evidence, link, md, so, span
@@ -163,7 +162,8 @@ A framework is excluded at the first check it fails, and every one is listed wit
 def wider(D) -> str:
     """What the screen of all supplied files did, and where its own report is."""
     d = prov.ROOT / "results/screen/all"; c = json.loads((d / "summary.json").read_text()); s = c["status"]; so(c["where"] == "full" and c["frameworks_ranked"] > 0, "the screen of all supplied files is complete")
-    with open(d / "ranking.csv", encoding="utf-8") as f: top = [r for r in islice(csv.DictReader(f), 50) if r["ranked_by"] == "measured HMF uptake"]
+    with open(d / "ranking.csv", encoding="utf-8") as f: R = list(csv.DictReader(f))
+    top = [r for r in R if r["ranked_by"] == "measured HMF uptake"]; acid = [r for r in R if r not in top and r["synthesis_status"] == "made" and r["stability_pH_2.2"] == "supported"]; paper = lambda r, k: link(r[k].split(";")[0].strip()) if r[k] else "none"; called = lambda r: r["name"] or r["source_identifier"] or r["original_filename"].rsplit(".", 1)[0]
     row = lambda r: [r["rank"], r["name"], f"{float(r['measured_HMF_uptake_low_mg_g']):.0f} to {float(r['measured_HMF_uptake_high_mg_g']):.0f}", r["status_pH_2.2"], r["status_pH_7"], r["original_filename"]]
     return f"""## The screen of all supplied crystal files
 
@@ -171,7 +171,11 @@ Everything above rests on the released part of CoRE MOF 2024. A second screen, `
 
 {md(['Place', 'Measured framework', 'Uptake at the feed, mg/g', 'pH 2.2', 'pH 7', 'Crystal used'], [row(r) for r in top])}
 
-Two rules differ from the screen above, as its brief asks: an opening up to 1 Å too narrow is sent to review and not rejected, and a charge that cannot be settled is no reason to fail. Every difference between the two for the CoRE entries is explained one by one. The order, the exclusions with their reasons and the limits of that screen are in [its own report](../results/screen/all/REPORT.md)."""
+Among the others, {n0(len(acid))} are reported as made and as surviving acid like the feed's. The first of them in that order are the most practical ones to try next:
+
+{md(['Place', 'Framework', 'Metals', 'Pore opening, Å', 'Room for HMF, mg/g', 'Made in', 'Survives acid'], [[r['rank'], called(r), r['metals'], f"{float(r['limiting_pore_diameter_A']):.1f}", f"{float(r['HMF_packing_capacity_mg_g']):.0f}", paper(r, 'structure_doi'), paper(r, 'stability_doi')] for r in acid[:10]])}
+
+Its rules differ from those above in a few points, as its brief asks or because a mistake had come to light. An opening up to 1 Å too narrow goes to review instead of being rejected, and a charge that cannot be settled is no reason to fail. Files that lack their ions, or that draw hydrogens in impossible places around a sound framework, go to review too. The charge of a few kinds of linkers, such as porphyrins, is counted anew. Every difference between the two for the CoRE entries is explained one by one. The order, the exclusions with their reasons and the limits of that screen are in [its own report](../results/screen/all/REPORT.md)."""
 
 
 # ---------------------------------------------------------------- selectivity, kinetics, regeneration

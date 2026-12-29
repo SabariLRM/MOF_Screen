@@ -1129,6 +1129,126 @@
    "entry_volume_A3": 9351.0,
    "cell_differs_by": 0.0,
    "looked_up": "2026-12-29"
+  },
+  "YESYON": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/YESYON.cif",
+   "entry": "4126891",
+   "doi": "10.1021/jacs.7b10897",
+   "title": "Tuning the Swing Effect by Chemical Functionalization of Zeolitic Imidazolate Frameworks.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 4859.4,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "TEYKUG": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/TEYKUG.cif",
+   "entry": "1552894",
+   "doi": "10.1039/c8sc00971f",
+   "title": "An experimental and computational study of CO<sub>2</sub> adsorption in the sodalite-type M-BTT (M = Cr, Mn, Fe, Cu) metal-organic frameworks featuring open metal sites.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 0.998,
+   "entry_volume_A3": 6506.63,
+   "cell_differs_by": 0.0007,
+   "looked_up": "2026-12-29"
+  },
+  "ECOKAJ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ECOKAJ.cif",
+   "entry": "4340224",
+   "doi": "10.1021/ic051900p",
+   "title": "(10,3)-a Noninterpenetrated network built from a Piedfort ligand pair.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 25665.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "DAJXIY": {
+   "file": "dataset/CSD-modified/cifs/NCR/DAJXIY_ASR_pacman.cif",
+   "entry": "4131026",
+   "doi": "10.1021/jacs.6b08724",
+   "title": "Deciphering the Spatial Arrangement of Metals and Correlation to Reactivity in Multivariate Metal-Organic Frameworks.",
+   "metals_in_file": 9,
+   "metals_in_entry": 9,
+   "share": 1.0,
+   "entry_volume_A3": 14787.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "LEVFAW": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/LEVFAW.cif",
+   "entry": "7120967",
+   "doi": "10.1039/c7cc08844b",
+   "title": "A metal-metalloporphyrin framework based on an octatopic porphyrin ligand for chemical fixation of CO<sub>2</sub> with aziridines.",
+   "metals_in_file": 20,
+   "metals_in_entry": 20,
+   "share": 1.0,
+   "entry_volume_A3": 30525.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "HUDMOK": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/HUDMOK.cif",
+   "entry": "1518745",
+   "doi": "10.1039/c4sc03985h",
+   "title": "Tuning fluorocarbon adsorption in new isoreticular porous coordination frameworks for heat transformation applications",
+   "metals_in_file": 8,
+   "metals_in_entry": 8,
+   "share": 1.0,
+   "entry_volume_A3": 4573.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "PIBNUK": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/PIBNUK.cif",
+   "entry": "4308025",
+   "doi": "10.1021/ic0624773",
+   "title": "Construction of Robust Open Metal-Organic Frameworks with Chiral Channels and Permanent Porosity",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 16858.9,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "FORKOO": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/FORKOO.cif",
+   "entry": "7032957",
+   "doi": "10.1039/c4dt03124e",
+   "title": "Lone pair-\u03c0 interaction-induced generation of non-interpenetrated and photochromic cuboid 3-D naphthalene diimide coordination networks.",
+   "metals_in_file": 1,
+   "metals_in_entry": 1,
+   "share": 1.0,
+   "entry_volume_A3": 2884.5,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "NUBPIL": {
+   "file": "dataset/CSD-modified/cifs/NCR/NUBPIL_ASR_pacman.cif",
+   "entry": "7033330",
+   "doi": "10.1039/c4dt03371j",
+   "title": "A porous metal-organic framework containing multiple active Cu(2+) sites for highly efficient cross dehydrogenative coupling reaction.",
+   "metals_in_file": 8,
+   "metals_in_entry": 8,
+   "share": 1.0,
+   "entry_volume_A3": 6407.5,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "KIPKIF": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/KIPKIF.cif",
+   "entry": "4507980",
+   "doi": "10.1021/cg400587j",
+   "title": "A Highly Chemical and Thermal Stable Porous Metal\u2012Organic Framework with Unusual 5-ConnectedzfyTopology",
+   "metals_in_file": 32,
+   "metals_in_entry": 32,
+   "share": 1.0,
+   "entry_volume_A3": 16277.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
   }
  },
  "no_entry": {
@@ -2275,6 +2395,131 @@
   "HAJJEL": {
    "file": "dataset/litmof_db_ccdc/FSR/neutral/HAJJEL.cif",
    "volume_A3": 41337.4,
+   "looked_up": "2026-12-29"
+  },
+  "ZOVHUQ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ZOVHUQ.cif",
+   "volume_A3": 5296.6,
+   "looked_up": "2026-12-29"
+  },
+  "FAKLIO": {
+   "file": "dataset/CSD-modified/cifs/NCR/FAKLIO_ASR_pacman.cif",
+   "volume_A3": 1592.3,
+   "looked_up": "2026-12-29"
+  },
+  "HUPSAQ": {
+   "file": "dataset/CSD_MOF_Collection-2/hupsaq_P1_charged_H.cif",
+   "volume_A3": 5398.6,
+   "looked_up": "2026-12-29"
+  },
+  "JIBLEO": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/JIBLEO.cif",
+   "volume_A3": 13610.1,
+   "looked_up": "2026-12-29"
+  },
+  "SECSUR": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/SECSUR.cif",
+   "volume_A3": 18683.8,
+   "looked_up": "2026-12-29"
+  },
+  "BETGOY": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/BETGOY.cif",
+   "volume_A3": 6333.2,
+   "looked_up": "2026-12-29"
+  },
+  "PIFYOW": {
+   "file": "dataset/CSD_MOF_Collection-2/pifyow_P1_H.cif",
+   "volume_A3": 13416.4,
+   "looked_up": "2026-12-29"
+  },
+  "URUWEL": {
+   "file": "dataset/CSD-modified/cifs/NCR/URUWEL_ASR_pacman.cif",
+   "volume_A3": 6311.8,
+   "looked_up": "2026-12-29"
+  },
+  "IGOGOD": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/IGOGOD.cif",
+   "volume_A3": 25139.3,
+   "looked_up": "2026-12-29"
+  },
+  "RETDAZ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/RETDAZ.cif",
+   "volume_A3": 5096.4,
+   "looked_up": "2026-12-29"
+  },
+  "LILLIF": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/LILLIF.cif",
+   "volume_A3": 27071.0,
+   "looked_up": "2026-12-29"
+  },
+  "BADXUC": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/BADXUC.cif",
+   "volume_A3": 9636.0,
+   "looked_up": "2026-12-29"
+  },
+  "VETMIS": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/VETMIS.cif",
+   "volume_A3": 33152.2,
+   "looked_up": "2026-12-29"
+  },
+  "XAFFUH": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XAFFUH.cif",
+   "volume_A3": 31790.8,
+   "looked_up": "2026-12-29"
+  },
+  "EBIZUN": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/EBIZUN.cif",
+   "volume_A3": 9119.3,
+   "looked_up": "2026-12-29"
+  },
+  "KATHOG": {
+   "file": "dataset/litmof_db_ccdc/FSR/charged/KATHOG.cif",
+   "volume_A3": 86189.3,
+   "looked_up": "2026-12-29"
+  },
+  "KIYTOD": {
+   "file": "dataset/CSD-modified/cifs/NCR/KIYTOD_ASR_pacman.cif",
+   "volume_A3": 22056.2,
+   "looked_up": "2026-12-29"
+  },
+  "EKEYAW": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/EKEYAW.cif",
+   "volume_A3": 4336.5,
+   "looked_up": "2026-12-29"
+  },
+  "DOTCIC": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/DOTCIC.cif",
+   "volume_A3": 11523.4,
+   "looked_up": "2026-12-29"
+  },
+  "TILFEC": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/TILFEC.cif",
+   "volume_A3": 4198.0,
+   "looked_up": "2026-12-29"
+  },
+  "ZOGROF": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ZOGROF.cif",
+   "volume_A3": 3763.9,
+   "looked_up": "2026-12-29"
+  },
+  "JUTCUW": {
+   "file": "dataset/CSD-modified/cifs/NCR/JUTCUW_ASR_pacman.cif",
+   "volume_A3": 1009.3,
+   "looked_up": "2026-12-29"
+  },
+  "EXEXAH": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/EXEXAH.cif",
+   "volume_A3": 2480.2,
+   "looked_up": "2026-12-29"
+  },
+  "BIBDEY": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/BIBDEY.cif",
+   "volume_A3": 4622.7,
+   "looked_up": "2026-12-29"
+  },
+  "ZOFZIF": {
+   "file": "dataset/CSD-modified/cifs/NCR/ZOFZIF_ASR_pacman.cif",
+   "volume_A3": 9516.3,
    "looked_up": "2026-12-29"
   }
  }

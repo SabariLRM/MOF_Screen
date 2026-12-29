@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import ase, gemmi, numpy as np
 from .. import channels, framework, guests, henry, identity, packing, prov, raspa, sampling, stability, widom
-from . import balance, clean, discover, eqeq, evidence, feed, heavy, hold, insert, ions, judge, lattice, nets, order, papers, pores, props, settle, skeleton, store, warn
+from . import balance, clean, discover, ends, eqeq, evidence, feed, heavy, hold, insert, ions, judge, lattice, nets, order, papers, pores, props, settle, skeleton, store, warn
 from .settings import cfg, key, limit, say
 
 CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid", "n_calc", "volume")
@@ -26,13 +26,13 @@ def keys() -> dict:
     """What every stored result depends on besides the structure itself."""
     hmf = prov.sha256(prov.ROOT / "results/target.json"); z = prov.sha256(pores.ZEO); g = prov.sha256(prov.ROOT / "results/guests.json"); over = [channels.TH[k] for k in ("contact_overlap", "contact_overlap_soft", "probe_radius")]
     k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__)); k["ions"] = key(ions, balance, k["clean"])          # clean: files whose first cleaning stands; ions: files that got a second look
-    k["skeleton"] = key(skeleton, clean, framework, limit("shortest_bond")); k["balance"] = key(balance, clean, framework); k["bare"] = key(balance.places, balance.FLAT, clean, framework); k["bare_oxygens"] = key("one oxygen atom that only metals hold", clean, framework)
+    k["skeleton"] = key(skeleton, clean, framework, limit("shortest_bond")); k["balance"] = key(balance, clean, framework); k["ends"] = key(ends, ions.straight, balance, clean, framework, nets, identity.signature); k["bare"] = key(balance.places, balance.FLAT, clean, framework); k["bare_oxygens"] = key("one oxygen atom that only metals hold", clean, framework)
     k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.careful, pores.hide, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
     k["fit"] = key(pores.fit, pores.place, pores.search, pores.SRC, limit("placement"), hmf, over)
     k["net"] = key(nets, clean, framework, identity.signature); k["rings"] = key(stability.azoles, clean, framework); k["hold"] = key(hold, clean, framework, ase.__version__)
     k["geometry"] = key(props.geometry, pores.careful, pores.hide, pores.zeo, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
     k["contacts"] = key(props.contacts, warn.acid_groups, channels, framework, hmf, channels.TH)
-    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["on_metals"] = key(warn.on_metals, warn.GASES, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.limits()["widest_image_A"])
+    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["on_metals"] = key(warn.on_metals, warn.GASES, warn.ENERGETIC, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.limits()["widest_image_A"])
     k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
     k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(eqeq, eqeq.SRC, *eqeq.TABLES)
     w = key(props.water, props.lj, props.UFF, insert, insert.SRC, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
@@ -60,6 +60,7 @@ def do_clean(path) -> dict:
 
 def do_skeleton(job): return skeleton.check(store.reader(job[0]).cif(job[1]))
 def do_balance(job): return balance.structure(store.reader(job[0]).cif(job[1]))
+def do_ends(job): return ends.look(store.reader(job[0]).cif(job[1]))
 def do_bare_oxygens(job): f = pores.load(store.reader(job[0]).cif(job[1])); return dict(bare_oxygens=sum(len(c) == 1 and f.sym[next(iter(c))] == "O" for c in f.fragments))
 def do_bare(job): f = pores.load(store.reader(job[0]).cif(job[1])); return dict(metals=dict(Counter(str(f.sym[m]) for m in balance.places(f))), of=int(f.metal.sum()))
 def do_opening(job): return pores.opening(store.reader(job[0]).cif(job[1]))
@@ -90,7 +91,7 @@ def do_charge(job): tool, db, cids, seconds = job; st = store.reader(db); return
 class Screen:
     def __init__(self, folder, out=None, workers=None):
         self.root = Path(folder).resolve(); name = "all" if self.root == prov.ROOT else f"{self.root.name}-{hashlib.sha256(str(self.root).encode()).hexdigest()[:6]}"
-        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set(); self.net, self.paper, self.alias, self.reported, self.kin, self.crystal, self.hold = {}, {}, {}, {}, {}, {}, {}
+        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set(); self.net, self.paper, self.alias, self.reported, self.kin, self.crystal, self.hold, self.free, self.more = {}, {}, {}, {}, {}, {}, {}, {}, {}
 
     # ---- 1. inventory
     def inventory(self) -> dict:
@@ -191,6 +192,14 @@ class Screen:
         for i, r in self.st.all("bare_oxygens", set(ids)):
             if have[i] == self.key["bare_oxygens"] and "bare_oxygens" in r: c = self.fact(i); self.facts[self.sha_of[i]] = c | dict(charge=c["charge"] | per_cell(r, c["cells"]))
 
+    def ends(self):
+        """Name solvent and gas molecules on metals that the cleaning did not know. The charge is balanced again with them, and the framework is identified without them."""
+        ids = [i for i in self.of if (q := self.fact(i).get("charge")) and q["verdict"] == "undetermined" and "unusual_state" not in q and self.fact(i).get("metals")]; self.compute("ends", ids, do_ends, self.limits["clean_s"]); have = self.st.keys("ends")
+        for i, r in self.st.all("ends", set(ids)):
+            if have[i] != self.key["ends"] or "charge" not in r: continue
+            c = self.fact(i); n = c["cells"]; q = per_cell(r["charge"], n); self.facts[self.sha_of[i]] = c = c | dict(charge=c["charge"] | q if q["verdict"] == "undetermined" else q, coordinated=c["coordinated"] | {k: v * n for k, v in r["on_metals"].items()})
+            if "net" in r: self.free[i] = r["net"]; c |= dict(core=r["net"]["core"], nets=r["net"]["nets"])
+
     def incomplete(self) -> dict:
         """{structure: (what is missing, why it is thought so)} for structures whose every file lacks something that fills the pores: ions that balance the framework, or metal-bearing
         parts that another sound file of the same crystal, or the entry of the Crystallography Open Database for it, still holds."""
@@ -233,8 +242,8 @@ class Screen:
 
     def without_ions(self) -> dict:
         """{structure: why} for files that lack ions which balance their framework. The collection says that the file carries a net charge, or another file of the same crystal and framework
-        holds ions that this one does not; neither counts if hydrogens missing from the file explain the charge or a collection calls the file neutral. Or the collection keeps the ions
-        and calls the framework charged, from the CSD's own chemical diagram, but there are none."""
+        holds ions that this one does not; neither counts if hydrogens missing from the file explain the charge or a collection calls the file neutral. Or a collection that keeps the ions
+        calls the framework of this crystal charged, from the CSD's own chemical diagram, but there are none in the file, and it calls the same framework uncharged in no other crystal."""
         keeps = lambda i: bool({"counterions", "metal_complex_kept"} & set(self.fact(i).get("flags", ()))); full, out = defaultdict(dict), {}; key = lambda i, r: (evidence.crystal(r["ref"]), evidence.loose(self.fact(i)))
         for i in self.of:
             if keeps(i) and evidence.loose(self.fact(i)):
@@ -245,14 +254,25 @@ class Screen:
             other = min((r for x in self.of[i] for j, r in full.get(key(i, x), {}).items() if j != i), key=self.order_of, default=None)
             if label == "charged" and (other or c["charge"]["verdict"] not in ("node_protons_missing", "protons_missing")): out[i] = "its collection says that this file carries a net charge, " + (f"and {self.place(other)} holds the ions that balance it" if other else "so ions that balance the framework are missing from it")
             elif label is None and other: out[i] = f"{self.place(other)}, another file of the same crystal, holds ions that this one lacks"
+        says, own = defaultdict(dict), lambda i, r: (evidence.crystal(r["ref"]), evidence.loose(self.fact(i)) or i)          # {(crystal, bond graph): {is the framework called charged: file}}
         for i in self.of:
-            if "charge" in self.fact(i) and i not in out and not keeps(i) and "unclear_molecule_kept" not in self.fact(i)["flags"] and (r := next((r for r in sorted(self.of[i], key=self.order_of) if (r["label"] or "").startswith("framework charged")), None)):
-                out[i] = f"{self.place(r)} is named as a charged framework by a collection that keeps the ions, but no ion was found in it" + (". Another collection calls it neutral, so the two disagree" if self.label(i) == "neutral" else "")
+            for r in sorted(self.of[i], key=self.order_of):
+                if (r["label"] or "").startswith("framework "): says[own(i, r)].setdefault(r["label"].startswith("framework charged"), (i, r))
+        for i in self.of:
+            if "charge" not in self.fact(i) or i in out or keeps(i) or "unclear_molecule_kept" in self.fact(i)["flags"]: continue
+            said = [x for r in sorted(self.of[i], key=self.order_of) if (x := says.get(own(i, r)))]
+            if said and all(True in x for x in said):          # a framework that another crystal shows uncharged can do without ions
+                j, r = min((x[True] for x in said), key=lambda x: x[0] != i)
+                out[i] = self.place(r) + (" is" if j == i else ", another file of the same crystal, is") + " named as a charged framework by a collection that keeps the ions, but " + ("no ion was found in it" if j == i else "this file holds no ion") + (". Another collection calls it neutral, so the two disagree" if self.label(i) == "neutral" else "")
         return out
 
     def core(self, i):
         """What identifies the framework of a structure: the surroundings of its atoms, the number of nets, and how they close. None where that was not worked out."""
-        r = self.net.get(i) or {}; k = (r["core"], r["nets"], r["net"]) if r.get("core") else None; return self.alias.get(k, k)
+        k = self.version(i); return self.alias.get(k, k)
+
+    def version(self, i):
+        """The same for this one structure, before versions of one crystal are taken together."""
+        r = self.net.get(i) or {}; return (r["core"], evidence.count(self.fact(i), r["nets"]), r["net"]) if r.get("core") else None
 
     def is_a(self, i, name) -> bool:
         """Is it this named framework? A structure that failed before its net was worked out is compared by the surroundings of its atoms alone."""
@@ -265,11 +285,11 @@ class Screen:
 
     def check(self):
         """Checks A to G for every distinct structure, each only for those that got that far."""
-        ids = [i for i in self.of]; self.skeletons(); self.balances(); self.lost = self.incomplete(); self.early = {i: judge.early(self.fact(i), self.label(i), self.lost.get(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
+        ids = [i for i in self.of]; self.skeletons(); self.balances(); self.ends(); self.lost = self.incomplete(); self.early = {i: judge.early(self.fact(i), self.label(i), self.lost.get(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
         self.compute("opening", go, do_opening, self.limits["zeo_s"]); ok = self.key["opening"]; have = self.st.keys("opening"); self.opening = {i: r for i, r in self.st.all("opening", set(go)) if have[i] == ok}
         opens = {i for i in self.of for r in self.of[i] if evidence.opens(r, self.fact(i))}; own = opens | {i for i in self.of for r in self.of[i] if evidence.own(r["doi"], self.fact(i))}; bends = evidence.elements_of_flexible(self.refs); wide = {i for i in go if self.opening[i].get("verdict") in ("pass", "review")}; kin = {evidence.loose(self.fact(i)) for i in wide | opens} - {None}
         named = [i for i in go if i in wide or i in own or evidence.loose(self.fact(i)) in kin or any(e <= set(self.fact(i)["elements"]) for e in bends)]          # the only structures for which it matters which framework they are
-        self.compute("net", named, do_net, self.limits["property_s"]); have = self.st.keys("net"); self.net = {i: r for i, r in self.st.all("net", set(named)) if have[i] == self.key["net"]}; self.merge(); self.paper = evidence.by_paper([(i, r["doi"], self.fact(i)) for i in self.of for r in self.of[i] if r["doi"]], self.core)
+        self.compute("net", [i for i in named if i not in self.free], do_net, self.limits["property_s"]); have = self.st.keys("net"); self.net = {i: r for i, r in self.st.all("net", set(named) - set(self.free)) if have[i] == self.key["net"]} | {i: self.free[i] for i in named if i in self.free}; self.merge(); self.paper = evidence.by_paper([(i, r["doi"], self.fact(i)) for i in self.of for r in self.of[i] if r["doi"]], self.core)
         self.opens = evidence.opening_frameworks([(i, r, self.fact(i)) for i in self.of for r in self.of[i]], self.core)
         fits = [i for i in go if (z := self.opening[i]).get("verdict") in ("pass", "review") or ("verdict" in z and (self.core(i) in self.flex or self.core(i) in self.opens))]
         self.compute("fit", fits, do_fit, self.limits["property_s"]); have = self.st.keys("fit"); self.fits = {i: r for i, r in self.st.all("fit", set(fits)) if have[i] == self.key["fit"]}
@@ -287,7 +307,8 @@ class Screen:
 
     def merge(self):
         """Let every version of one crystal count as one framework, and note for each framework which file proves that it was made."""
-        self.alias = {}; self.alias = evidence.one_crystal([(i, r["ref"], self.fact(i)) for i in self.net for r in self.of[i]], self.core); self.reported = {}
+        self.alias = {}; self.alias, self.more = evidence.versions([(i, r, self.fact(i)) for i in self.net for r in self.of[i]], self.core); two = evidence.one_crystal([(i, r["ref"], self.fact(i)) for i in self.net for r in self.of[i]], self.core); self.reported = {}
+        self.alias = {c: two.get(k, k) for c in {*self.alias, *two} for k in [self.alias.get(c, c)]}
         for x in self.refs.values(): x["core"] = self.alias.get(x["core"], x["core"])
         self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs); self.kin = defaultdict(list)          # framework -> its structures, whatever their verdict
         for i in self.net:
@@ -322,11 +343,17 @@ class Screen:
         for i in self.of:
             for r in self.of[i]:
                 if r["ref"] and self.fact(i).get("coordinated"): kin[r["ref"][:6]].append(r["path"])
-        self.sibling = lambda i: next((p for r in self.of[i] if r["ref"] for p in kin.get(r["ref"][:6], ())), None)
-        doubt = lambda i: (self.verdicts[i]["differs"] is not None, len(self.fact(i)["flags"]) + (self.fact(i)["charge"]["verdict"] != "balanced") + (self.second(i) is None) + bool(warn.stripped(self.fact(i), self.part(i), self.sibling(i))), self.made(i)[0] != "made", self.order_of(self.of[i][0]))
+        self.sibling = lambda i: next((p for r in self.of[i] if r["ref"] for p in kin.get(r["ref"][:6], ()) if all(p != x["path"] for x in self.of[i])), None) or self.fuller(i)
+        def doubt(i):
+            c = self.fact(i); n = len(c["flags"]) + (c["charge"]["verdict"] != "balanced" or warn.states(c) is not None) + (self.second(i) is None) + bool(warn.stripped(c, self.part(i), self.sibling(i)) or self.fuller(i))
+            return self.verdicts[i]["differs"] is not None, n + 2 * bool(set(c["coordinated"]) - warn.AQUA), self.made(i)[0] != "made", self.order_of(self.of[i][0])          # solvent on the metals counts twice: water takes its place, so such a file shows neither the pores nor the walls in use
         return {k: sorted(v, key=doubt) for k, v in g.items()}
 
-    def part(self, i): return "; ".join(sorted({r["label"] or "" for r in self.of[i]}))
+    def part(self, i): return "; ".join(sorted({(r["label"] or "") + ("; all solvent removed, by its file name" if evidence.strips(r) and "solvent removed" not in (r["label"] or "") else "") for r in self.of[i]}))
+
+    def fuller(self, i) -> str | None:
+        """Another file of the same crystal that holds more of the framework, such as a ligand that was taken off the metal in this one."""
+        c = self.version(i); hit = [self.more.get((evidence.crystal(q["ref"]), c)) for q in self.of[i]]; return hit[0]["path"] if hit and all(hit) else None
 
     def charges(self, ids, atoms=4000, most=24):
         """PACMAN's charges, the largest structures first. Starting the program takes longer than a small structure does, so small ones go in batches."""

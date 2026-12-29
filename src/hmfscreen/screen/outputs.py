@@ -120,7 +120,7 @@ def listed(s, r) -> dict:
 
 
 def mentions(s, ids) -> str | None:
-    """What the abstracts of a framework's own papers mention about water, acid and pH: a pattern search that nobody has read, and no evidence."""
+    """What the abstracts of a framework's own papers mention about water, acid, pH and changes of shape, which a rigid calculation misses: a pattern search that nobody has read, and no evidence."""
     D = dict.fromkeys(r["doi"] for i in ids for r in s.of[i] if r["doi"]); return "; ".join(f"{d}: {s.mentions[d]}" for d in D if d in s.mentions) or None
 
 

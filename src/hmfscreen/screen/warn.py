@@ -5,15 +5,32 @@ from collections import Counter
 import numpy as np
 from ase.data import atomic_numbers
 from ase.geometry import find_mic
+from pymatgen.core import Element
 from .. import prov
 from ..framework import NONMETAL
-from . import clean, pores
+from . import clean, ends, pores
+from .balance import LOW
 
 LEWIS = "may bind levulinic or formic acid instead of HMF"
+AQUA = {"water", "hydroxide", "oxygen without hydrogens"}
 QUALITY = dict(hydrogens_added_on_carbon="hydrogens missing on carbon were added for the calculations", hydrogens_missing_on_oxygen_or_nitrogen="hydrogens seem to be missing on oxygen or nitrogen", disorder="the crystal is disordered; the most occupied alternative was used",
                counterions="counterions kept in the pores", unclear_molecule_kept="a molecule that may be an ion or a solvent was kept", metal_complex_kept="a separate metal complex was kept in the pores", held_by_long_bonds="the framework is held together only by long metal contacts",
                water_without_hydrogens_removed="oxygen atoms bound to nothing were removed as water", neutral_guest_not_a_common_solvent_removed="a neutral molecule that is not a common solvent was removed")
 CHARGE = dict(undetermined="its charge balance could not be determined", node_protons_missing="the file lacks hydrogens on its metal node", protons_missing="the formula balances only if hydrogens are missing", node_hydroxide_unclear="the formula balances only if part of the water or hydroxide on its metal node has fewer hydrogens than in the file, or if hydroxide was removed with the solvent")
+
+
+def states(c) -> str | None:
+    """Which metal charges a formula asks for that are hardly ever met. More than the common ones means that something positive is missing from the file. Less than +3 on the metals listed in config/risks.yaml
+    means that something negative is missing, or that the metal gives electrons away."""
+    q, m, red = c["charge"], c["metals"], prov.cfg("risks")["reducing"]
+    if q["verdict"] != "balanced" or q.get("metal_charge_required") is None: return None
+    need, seen = q["metal_charge_required"], {e: [int(o) for o in Element(e).icsd_oxidation_states or Element(e).oxidation_states if o > 0] for e in m}; top = {e: max(Element(e).common_oxidation_states) for e in m}
+    if need > sum(n * top[e] for e, n in m.items()):
+        return "its formula balances only with " + " or ".join(f"{e} above +{top[e]}" for e in sorted(m) if max(seen[e]) > top[e]) + ", which is rare: a proton or a loose cation is probably missing from the file"
+    if need < sum(n * (3 if e in red["volts"] else 1 if e in LOW else min(seen[e])) for e, n in m.items()):
+        r = sorted(e for e in m if e in red["volts"]); v = ", ".join(f"{red['volts'][e]:g} V for {e}" for e in r)
+        return f"its formula balances only with {' or '.join(r)} below +3: either an anion such as hydroxide is missing from the file, or the metal gives its electron to air and, in acid, to the water (standard potentials of the free ions {v}, {red['doi']})"
+    return None
 
 
 def surface_charge(c, acid, amine) -> tuple:
@@ -24,7 +41,7 @@ def surface_charge(c, acid, amine) -> tuple:
     if acid: return "negative", "it carries free carboxylic or sulfonic acid groups, which give up their proton well below pH 7"
     if amine.get("primary") or amine.get("secondary"): return "indeterminate", "it carries amine groups; those on aromatic rings stay neutral at pH 7, those on alkyl chains take up a proton"
     if any(c["carboxylate_oxygens_per_metal"].values()): return "negative", "protons on zirconium and hafnium nodes come off below pH 7: titrated pKa 3.5 to 3.6 for the bridging hydroxide and 6.2 to 6.8 for bound water in UiO-66 and MOF-808 (10.1039/C5TA07687K, accepted manuscript); no zeta potential was looked up"
-    if c["charge"]["verdict"] == "balanced" and not c["open_metals"]: return "approximately neutral", "the formula is neutral and no group that gains or loses a proton near pH 7 was recognised; real particles carry some charge from defects and edges"
+    if c["charge"]["verdict"] == "balanced" and not c["open_metals"] and not states(c): return "approximately neutral", "the formula is neutral and no group that gains or loses a proton near pH 7 was recognised; real particles carry some charge from defects and edges"
     return "indeterminate", "no group or ion settles it, and no measured value was looked up"
 
 
@@ -43,19 +60,21 @@ def without_metal(text) -> dict:
 
 
 GASES = {"CO": "carbon monoxide", "N2": "nitrogen", "NO": "nitric oxide", "CO2": "carbon dioxide", "O2S": "sulfur dioxide", "H2S": "hydrogen sulfide"}
+ENERGETIC = {"ClO4": "perchlorate", "N3": "azide", **{f"C9H{n}N12": "benzenetristetrazolate" for n in range(3, 7)}}          # and silver acetylide; sources in config/risks.yaml
 
 
 def on_metals(text) -> dict:
-    """Gas molecules that one metal atom holds, as in a crystal measured under a gas, and hydrogen atoms whose nearest neighbour is a metal: {gas: {name: {metal: n}}, hydride: {metal: n}}."""
-    f = pores.load(text); gas, hydride = {}, Counter()
+    """Small groups that call for a warning: {gas: {name: {metal: n}}} gas molecules that one metal atom holds, as in a crystal measured under a gas; {hydride: {metal: n}} hydrogen atoms whose
+    nearest neighbour is a metal; {energetic: {name: n}} groups known from explosives."""
+    f = pores.load(text); gas, hydride, energetic = {}, Counter(), Counter()
     for c in f.fragments:
-        if len(c) > 3: continue
-        m = {j for a in c for j, _ in f.nb[a] if f.metal[j]}; name = GASES.get(clean.formula([str(f.sym[a]) for a in c])); a = next(iter(c))
-        if name and len(m) == 1: gas.setdefault(name, Counter())[str(f.sym[m.pop()])] += 1
+        m = {j for a in c for j, _ in f.nb[a] if f.metal[j]}; what = clean.formula([str(f.sym[a]) for a in c]); a = next(iter(c))
+        if name := ENERGETIC.get(what) or ("silver acetylide" if what == "C2" and {str(f.sym[j]) for j in m} == {"Ag"} else None): energetic[name] += 1
+        if what in GASES and len(m) == 1: gas.setdefault(GASES[what], Counter())[str(f.sym[m.pop()])] += 1
         elif len(c) == 1 and f.sym[a] == "H":
             _, r = find_mic(f.pos - f.pos[a], f.cell); r[a] = np.inf; j = int(r.argmin())
             if f.metal[j]: hydride[str(f.sym[j])] += 1
-    return dict(gas={k: dict(v) for k, v in gas.items()}, hydride=dict(hydride))
+    return dict(gas={k: dict(v) for k, v in gas.items()}, hydride=dict(hydride), energetic=dict(energetic))
 
 
 def stripped(c, label, sibling) -> str | None:
@@ -85,7 +104,8 @@ def warnings(c, props, label=None, sibling=None, made="unknown", second="not loo
     on = props.get("on_metals") or {}
     if g := on.get("gas"): w["gas_loaded"] = " and ".join(f"{k} sits on its {', '.join(sorted(m))} atoms" for k, m in g.items()) + " in this file. If the crystal was measured under that gas, these sites are bare or hold water in use"
     if h := on.get("hydride"): w["hydride"] = f"hydrogen atoms that only {', '.join(sorted(h))} holds, as in a metal hydride, which water can turn into a hydroxide"
-    if q := CHARGE.get(c["charge"]["verdict"]): w["charge"] = q
+    if e := on.get("energetic"): w["energetic"] = "; ".join(r["energetic"]["groups"][k] for k in sorted(e))
+    if q := CHARGE.get(c["charge"]["verdict"]) or states(c): w["charge"] = q
     if x := [v for k, v in QUALITY.items() if k in c["flags"]]: w["structure"] = "; ".join(x)
-    if x := [n for n in c["coordinated"] if n not in ("water", "hydroxide", "oxygen without hydrogens")]: w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water would replace"
+    if x := sorted(set(c["coordinated"]) - AQUA - set(ends.GAS.values())): w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water would replace"
     return w

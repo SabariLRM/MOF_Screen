@@ -219,6 +219,7 @@ screen_papers:
   - {doi: "10.1021/acs.cgd.8b01566", scope: same, pH: [2, 11], A: supported, B: supported, note: "Two gadolinium tetrafluoroterephthalates; also boiling water."}
   - {doi: "10.1021/acs.cgd.9b01553", scope: same, pH: water, A: null, B: supported, note: "A uranyl framework with a triazine hexacarboxylate; water stability claimed."}
   - {doi: "10.1021/acs.chemmater.0c01267", scope: same, pH: water, A: null, B: supported, note: "A zirconium framework with copper(I) clusters; called water-stable."}
+  - {doi: "10.1021/acs.chemmater.0c01944", scope: same, pH: water, T: room temperature, time: 4 to 5 days, metals: [Ru], A: null, B: supported, note: "Ru-HKUST-1. Made in water with acetic acid at 160 C, then left in water that was changed every day, 4 to 5 times; it stayed crystalline and kept its full surface area. Full text read. No test at a stated pH."}
   - {doi: "10.1021/acs.chemmater.3c02233", scope: same, pH: [1, 11], metals: ["La", "Y"], A: supported, B: supported, note: "The trivalent phosphonate frameworks keep structure and porosity; the divalent analogue does not."}
   - {doi: "10.1021/acs.chemmater.8b03060", scope: same, pH: boiling water, T: "100 C", time: "72 h", A: null, B: supported, note: "A cadmium framework with a many-toothed linker; crystallinity fully kept."}
   - {doi: "10.1021/acs.iecr.9b05067", scope: same, pH: water, A: null, B: supported, note: "A terbium hydroxyterephthalate; took up catechol from water."}

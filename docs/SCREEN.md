@@ -26,6 +26,7 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | shared papers | `lattice.py` | cleaning | the paper of another file that shows the same crystal, for structures without one |
 | sound framework | `skeleton.py` | check B found something that cannot be | whether the framework is sound without its hydrogens and loose ions: `skeleton` |
 | charge balance | `balance.py` | cleaning | the formula's balance, counted again with corrected linker charges: `balance` |
+| bound solvent | `ends.py` | the charge of some molecule could not be told | solvent and gas molecules on metals that the cleaning did not know, the balance and the framework's identity with them known: `ends` |
 | A to C | `judge.early` | cleaning | elements, overlaps and bonds, formula and charge |
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
 | which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
@@ -61,17 +62,27 @@ One of the files stands for the structure, and the others take its verdict. Two 
 opening, so close to a limit a duplicate would sometimes have been judged otherwise. The final check measures 300 of them on their own and `integrity.md` says how many.
 
 Several structures can be determinations of the **same framework**: the bond graph agrees once unbound species, terminal ligands and hydrogens are
-left out, and the metals and linkers close into the same net. The bond graph alone is not enough. Polymorphs such as NU-1000 and NU-901 have the same
+left out, and the metals and linkers close into the same net. For a three-dimensional framework the number of interpenetrating nets must agree, too. How many layers or chains a cell holds does not count. The bond graph alone is not enough. Polymorphs such as NU-1000 and NU-901 have the same
 surroundings around every atom, and the first pass over the supplied files took them for one framework. `nets.py` counts the metals and linkers that lie 1, 2, 3 ... 20
 bonds away from each metal, with their kinds and the number of shortest paths to them. In the CoRE entries of the original pipeline it separates all 41 pairs that share a bond
 graph but not a topology name, and none of the 653 pairs that share both. Two nets that agree in all 20 shells would still be taken for one, and so would layered
 frameworks that differ only in how the layers are stacked.
 
+A solvent molecule on a metal is a terminal ligand and does not belong to the framework. The cleaning recognises such molecules by their charge, and the original pipeline's rule cannot give one
+where an oxygen touches a metal and only one other atom, because an alkoxide looks like that as well as a ketone. Dimethylformamide is such a molecule, and so are dimethylacetamide, dimethyl sulfoxide and
+acetone. A crystal with dimethylformamide on its metals therefore counted as another framework than the same crystal without it. `ends.py` names these molecules, and carbon monoxide, nitrogen and other gases, by
+their formulas (7,692 structures), balances the charge again and identifies the framework without them.
+
+Two files of one crystal can still differ in a ligand that a collection took off the metal, such as picoline, in what was made of disorder, or in hydrogens. They count as one framework too, and the fullest version stands
+for it (`evidence.versions`). There is one exception. If the bare version is also the only version of some other crystal, in a file from which nothing bound was taken, it is a framework in its own right. An example is the
+parent of a series that differs in the amine on its metals. Together the two rules merge about 1,050 frameworks into others.
+
 A file that lacks hydrogens would look like a framework of its own. Entries of one CSD refcode family are determinations of one compound, so they count
 as one framework if they share the net, the number of nets, and all elements per metal atom apart from hydrogen and oxygen.
 
 The structures of one framework are screened one by one. The ranking has **one row per framework**, held by the passing structure with the fewest doubts
-about its file; the others are counted beside it and point to it in `structures.csv`. If one crystal of a framework fails and another passes, for example a closed and an
+about its file; the others are counted beside it and point to it in `structures.csv`. An organic solvent on the metals counts as two doubts, because water takes its place in use and the file shows
+neither the pores nor the walls that HMF would meet. If one crystal of a framework fails and another passes, for example a closed and an
 open form, `failed.csv` names the one that passes. Otherwise a much-studied framework would fill the first pages.
 
 ## Evidence about a framework
@@ -96,7 +107,7 @@ named by the hash of their cleaned atoms, so a changed CIF becomes a new structu
 Which stage depends on which:
 
 ```
-file bytes -> clean -> skeleton, balance
+file bytes -> clean -> skeleton, balance, ends
                     -> opening -> fit
                     -> hold
                     -> net
@@ -161,7 +172,7 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   cleaned a second time (`ions.py`) if a molecule that was taken out has an odd number of electrons, more hydrogens than its atoms can hold, no neutral form, or a sulfonate group. An ion
   then stays, even if copper or silver could balance the formula without it by taking another charge. An unclear molecule stays unless the rest of the formula balances without it. That
   concerned 917 of the 252,665 distinct files, and 700 of them now hold something in their pores. If what was kept overlaps with itself, the file leaves the atoms' places open and cannot
-  be assessed.
+  be assessed. The opposite mistake was carbon dioxide in the pores, which the first cleaning counted as a carboxylate and kept as an anion. If its three atoms lie on a line it is taken out like any other gas.
 - Check B judges what a file shows, and refinement programs place most hydrogens by calculation. Where it finds something that cannot be, its rules are applied again to the framework alone, without
   hydrogens and loose ions (`skeleton.py`). If the framework is sound, the file goes to review and its formula is not trusted; the other checks go on, and any of them can still reject it. That is a judgement
   call. Of 11,908 structures that failed check B, 2,253 are now in review, 31 pass everything, and 4,193 fail a later check instead.
@@ -179,8 +190,12 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
   (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself. The CSD MOF Collection keeps the ions and
-  writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, even if another collection calls the framework neutral. A computer model that
-  was made from such a file by replacing a metal goes to review with it.
+  writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, and so does every other file of that crystal and framework without ions, even if another collection calls it
+  neutral. The exception is a framework that the CSD MOF Collection calls uncharged in another crystal, as it does with HKUST-1. A computer model that was made from such a file by replacing a metal goes to review
+  with it.
+- A formula can balance only because a metal takes a charge that it hardly ever has, such as nickel(III) or copper(III). Then a proton or a loose cation is probably missing from the file, and the row carries a
+  warning (131 frameworks). In the other direction, vanadium, chromium, europium, ytterbium and samarium below +3 get a warning too (33 frameworks): either an anion is missing, or the metal gives its electron
+  to air. The standard potentials are in `config/risks.yaml` (10.1063/1.555839).
 - Some files hold only part of their crystal in another way: one of three interpenetrating nets, chains without the rings threaded on them, a framework without its clusters. A file goes to review if
   another sound file of the same crystal, or its entry in the Crystallography Open Database, holds more metal atoms in the same volume (`Screen.incomplete`). The database was asked only for frameworks
   that rank high. `whole_crystal_confirmed_by` in `ranking.csv` names the second source where there is one, and a warning says where there is none.
@@ -195,5 +210,10 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   number for number) or by hand. A file that is still without a paper gets that of another supplied file if both show the same crystal (`lattice.py`): the lattice must agree within 1 part in
   100,000 whatever setting each file is written in, the metals must be the same, and so must the framework or the carbon and nitrogen per metal, unless the lattice is not cubic. In this
   project 2,276 structures get a paper this way; with every cell made 0.1 % larger, so that only chance is left, 6 would. Papers that only compute structures and retracted ones (`no_proof_of_synthesis` in `config/screen.yaml`) prove nothing. A supporting file of an experimental paper can still be a model; that is not checked.
+- The CSD MOF Collection lists files whose hydrogens it could not place reliably. Of 199 passing structures known only from such files, 191 carry the screen's own mark for missing hydrogens, for water without hydrogens or for
+  disorder.
+- Perchlorate, azide, silver acetylide and frameworks of benzenetristetrazolate raise a safety warning with its source (`energetic`), because such compounds have detonated. It says nothing about the frameworks that
+  carry none; the warning covers only these four groups.
+- `own_paper_mentions` points to abstracts that speak of water, acid or a change of the framework's shape. Nobody has read those papers for the screen, and no verdict uses the column.
 - Structure files without a named paper stay `unknown` as to whether they were made, even if they carry a CSD refcode, unless another crystal of the
   same framework is named by a paper.

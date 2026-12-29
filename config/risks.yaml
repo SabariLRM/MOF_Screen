@@ -17,3 +17,24 @@ scarce:
   below_mg_per_kg: 1.0
   note: The line at 1 mg/kg is a judgement call. No prices were looked up.
   mg_per_kg: {Ag: 0.075, Au: 0.004, Bi: 0.0085, Cd: 0.15, Hg: 0.085, In: 0.25, Ir: 0.001, Os: 0.0015, Pd: 0.015, Pt: 0.005, Re: 0.0007, Rh: 0.001, Ru: 0.001, Te: 0.001, Tl: 0.85, Lu: 0.8, Tm: 0.52}
+energetic:
+  source: >-
+    Perchlorates, W. R. Robinson, Perchlorate salts of metal ion complexes: potential explosives, J. Chem. Educ. 1985, 62, 1001 (10.1021/ed062p1001). Azides and acetylides, a review of
+    metal-containing explosives (10.3390/molecules29235588). The linker, the paper on the M-BTT series (10.1039/c8sc00971f).
+  note: >-
+    A reason for care in the laboratory, not a finding that a framework explodes; none was tested here. Tetrazoles and nitrates occur in explosives too, but no source was found that calls
+    every framework with them dangerous, so on their own they raise no warning.
+  groups:
+    perchlorate: "handle with care: it holds perchlorate together with organic matter, and such salts count as explosives even where a sample seems insensitive (10.1021/ed062p1001)"
+    azide: "handle with care: it holds azide, the group of many primary explosives (10.3390/molecules29235588)"
+    silver acetylide: "handle with care: it holds acetylide on silver, and silver acetylide is an explosive (10.3390/molecules29235588)"
+    benzenetristetrazolate: "handle with care: dried frameworks of this linker, benzenetristetrazolate, can detonate when air reaches them, says the paper on the M-BTT series (10.1039/c8sc00971f)"
+reducing:
+  source: >-
+    S. G. Bratsch, Standard Electrode Potentials and Temperature Coefficients in Water at 298.15 K, J. Phys. Chem. Ref. Data 1989, 18, 1, Table 1: potentials of the +3/+2 couples at pH 0. NIST's copy was read
+  doi: 10.1063/1.555839
+  url: https://srd.nist.gov/jpcrdreprint/1.555839.pdf
+  note: >-
+    Metals whose +2 ion has a standard potential below that of hydrogen, so that it can give its electron to protons, and all the more to oxygen from the air. These are free ions in water;
+    the ligands of a framework shift the potential. Whether a framework survives this was not looked for.
+  volts: {V: -0.255, Cr: -0.42, Eu: -0.35, Yb: -1.05, Sm: -1.55}

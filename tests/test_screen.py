@@ -6,10 +6,11 @@ from types import SimpleNamespace
 import numpy as np
 import pytest
 from ase import Atoms
+from ase.data import atomic_numbers
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import balance, baseline, clean, discover, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, lattice, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
+from hmfscreen.screen import balance, baseline, clean, discover, ends, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, lattice, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -216,8 +217,8 @@ def test_11_files_without_their_ions(screen):
     v = judge.verdict(c, wide, fits); assert v["status"] == judge.PASS and not v["missing"] and judge.verdict(c, narrow, lost=("ions missing", "x"))["status"] == judge.FAIL          # too narrow even without them
     q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q, "charged", ("ions missing", "x"))[-1][:2] == ("C", judge.FAIL)
     s = screen; s.read(s.files); s.group(s.files); i, j, k = [x for x in s.of if x[0] == "S"][:3]; old = dict(s.of), dict(s.facts); row = lambda x, ref, label=None: [dict(old[0][x][0], ref=ref, label=label, name=ref + ".cif")]
-    def case(label, ref="ABCDEF", flags=(), charge="balanced", core="g"):
-        s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", label), j: row(j, ref), k: row(k, "GHIJKL")})
+    def case(label, ref="ABCDEF", flags=(), charge="balanced", core="g", named=None, more=()):
+        s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", label) + [x for q in more for x in row(i, *q)], j: row(j, ref, named), k: row(k, "GHIJKL")})
         for x, f, g, h in ((i, flags, charge, "g"), (j, ("counterions",), "balanced", core), (k, (), "balanced", "g")): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=list(f), core=h, nets=1, charge=dict(verdict=g))
         return s.without_ions()
     try:
@@ -226,6 +227,8 @@ def test_11_files_without_their_ions(screen):
         assert case("charged;x", "OTHERS", charge="node_protons_missing") == {} and set(case("charged;x", charge="node_protons_missing")) == {i}
         assert set(case("charged;x", "OTHERS", charge="node_hydroxide_unclear")) == {i}          # too much positive charge and a collection that says so: an anion is missing, not a proton too many
         assert "no ion was found" in case("framework charged;x", "OTHERS")[i] and case("framework charged;x", "OTHERS", flags=("counterions",)) == {}          # a collection that keeps the ions
+        assert "this file holds no ion. Another collection calls it neutral" in case("neutral;x", named="framework charged;x")[i] and case("neutral;x", "OTHERS", named="framework charged;x") == {} and case("neutral;x", core="h", named="framework charged;x") == {}          # what it says of one file holds for the others of that crystal
+        assert set(case(None, flags=("counterions",), named="framework charged;x")) == set() and case("framework charged;x", "OTHERS") and case("framework charged;x", "OTHERS", more=[("QRSTUV", "framework uncharged;x")]) == {}          # another crystal shows the same framework without a charge
         s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", "charged;x"), j: row(j, "ABCDEF", "metal replaced by computer")})          # a computer model of the same crystal lacks the same ions
         for x, m in ((i, {"Zn": 4}), (j, {"Zn": 2, "Cd": 2})): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=[], core="g", nets=1, n=99, elements=sorted({"C", "O", *m}), metals=m, volume=900.0, charge=dict(verdict="balanced"))
         out = s.incomplete(); assert set(out) == {i, j} and out[j][0] == "ions missing" and "computer model made from" in out[j][1]
@@ -419,6 +422,12 @@ def test_28_protected_work_is_unchanged(): assert protect.changed() == []
 def test_29_nested_folders(folder): f = discover.find(folder); assert {r["path"] for r in f["files"]} == {"alpha/mil.cif", "alpha/uio.cif.gz", "deep/er/beta/same.cif", "deep/er/beta/broken.cif", "deep/er/beta/zif.cif"}
 
 
+def test_a_collection_can_say_in_the_file_name_that_a_framework_is_charged(tmp_path):
+    (tmp_path / "00_README.txt").write_text("Non-disordered MOF subset of the Cambridge Structural Database v601")
+    for n in ("abcdef_P1_charged.cif", "abcdeg_P1.cif"): (tmp_path / n).write_text(cif(atoms(MIL)))
+    assert {r["name"]: r["label"].split(";")[0] for r in discover.find(tmp_path)["files"]} == {"abcdef_P1_charged.cif": "framework charged", "abcdeg_P1.cif": "framework uncharged"}
+
+
 def test_30_registry_and_manifest(screen, folder):
     m = list(csv.DictReader(open(screen.out / "dataset_manifest.csv"))); g = json.loads((screen.out / "dataset_registry.json").read_text()); assert len(m) == 5 and all(len(r["sha256"]) == 64 and int(r["bytes"]) > 0 and r["stable_id"] for r in m) and {d["id"] for d in g["datasets"]} == {"alpha", "beta"} and g["log"]["left_out"]
     (folder / "alpha/mil.cif").write_text("changed"); (folder / "alpha/new.cif").write_text("x"); (folder / "deep/er/beta/zif.cif").unlink(); d = discover.changes(screen.st.files(), discover.find(folder)["files"]); assert d == dict(added=["alpha/new.cif"], removed=["deep/er/beta/zif.cif"], changed=["alpha/mil.cif"])
@@ -499,7 +508,15 @@ def test_gas_and_hydrides_on_metals_are_named():
     """HAYZEP was measured with carbon monoxide on its iron, TUDPUH carries hydrogen atoms on zinc, HKUST-1 neither."""
     read = lambda n: clean.process((prov.ROOT / f"dataset/CSD_MOF_Collection-2/{n}_P1.cif").read_bytes()); on = lambda d: warn.on_metals(d["calc"] or d["cif"])
     a, b = read("hayzep"), read("tudpuh"); x, y = on(a), on(b); assert list(x["gas"]) == ["carbon monoxide"] and set(x["gas"]["carbon monoxide"]) == {"Fe"} and not x["hydride"] and set(y["hydride"]) == {"Zn"} and not y["gas"]
-    assert "carbon monoxide sits on its Fe atoms" in warn.warnings(a, dict(on_metals=x))["gas_loaded"] and "only Zn holds" in warn.warnings(b, dict(on_metals=y))["hydride"] and on(cleaned(HKUST)) == dict(gas={}, hydride={})
+    assert "carbon monoxide sits on its Fe atoms" in warn.warnings(a, dict(on_metals=x))["gas_loaded"] and "only Zn holds" in warn.warnings(b, dict(on_metals=y))["hydride"] and on(cleaned(HKUST)) == dict(gas={}, hydride={}, energetic={})
+
+
+def test_groups_known_from_explosives_are_named_with_a_source():
+    """TEYKUG belongs to the M-BTT series, WAHDIT holds perchlorate, RITGUY silver acetylide."""
+    for n, group, doi in (("TEYKUG", "benzenetristetrazolate", "10.1039/c8sc00971f"), ("WAHDIT", "perchlorate", "10.1021/ed062p1001"), ("RITGUY", "silver acetylide", "10.3390/molecules29235588")):
+        c = clean.process(next((prov.ROOT / "dataset/litmof_db_ccdc/FSR").glob(f"*/{n}.cif")).read_bytes()); on = warn.on_metals(c["calc"] or c["cif"])
+        assert list(on["energetic"]) == [group] and doi in warn.warnings(c, dict(on_metals=on))["energetic"], n
+    assert set(prov.cfg("risks")["energetic"]["groups"]) == {*warn.ENERGETIC.values(), "silver acetylide"}
 
 
 def test_a_lattice_is_recognised_in_any_setting():
@@ -640,6 +657,58 @@ def test_versions_of_one_crystal_are_one_framework():
     assert evidence.one_crystal([("x", "ABCDEF", f("C2Zn")), ("y", "ABCDEG", f("C2Zn"))], C.get) == {} and evidence.proportions("C60H30O13Zn4") == evidence.proportions("C15Zn") == (("C", 15.0), ("Zn", 1.0))
 
 
+def test_a_ligand_that_a_collection_took_off_does_not_make_another_framework():
+    row = lambda ref, name, label="": dict(ref=ref, name=name, label=label, path=name); C = dict(bare="K", whole="D", parent="P", amine="A", other="E"); f = lambda s: dict(formula=s); go = lambda *F: evidence.versions([(i, r, f(s)) for i, r, s in F], C.get)
+    cut, kept = ("bare", row("ABCDEF", "x_ASR_pacman.cif"), "C24H13Ni3O13"), ("whole", row("ABCDEF", "x_FSR_pacman.cif"), "C42H25N6Ni3O13")
+    up, more = go(cut, kept); assert up == {"K": "D"} and more == {("ABCDEF", "K"): kept[1]}
+    series = [("parent", row("GHIJKL", "b.cif", "neutral;bound solvent removed"), "C8H2O6Zn2"), ("amine", row("GHIJKL", "c.cif", "neutral;free solvent removed"), "C18H26N4O6Zn2")]
+    up, more = go(*series, ("parent", row("MNOPQR", "d.cif", "neutral;free solvent removed"), "C8H2O6Zn2")); assert up == {} and set(more) == {("GHIJKL", "P")}          # the parent was made without an amine as well
+    assert go(*series, ("parent", row("MNOPQR", "d.cif", "neutral;bound solvent removed"), "C8H2O6Zn2"))[0] == {"P": "A"}          # that crystal may have lost its ligand, too
+    up, _ = go(cut, kept, ("bare", row("STUVWX", "y_ASR_pacman.cif"), "C24H13Ni3O13"), ("other", row("STUVWX", "y_FSR_pacman.cif"), "C39H28N3Ni3O13")); assert up == {"K": "D"}          # two ligands on one core stay two frameworks
+    assert go(cut, ("whole", row("ABCDEF", "z.cif", "metal replaced by computer"), "C42H25N6Ni3O13")) == ({}, {}) and evidence.size(f("C24H13Ni3O13")) == 40 / 3
+    assert [evidence.strips(row("", n, l)) for n, l in (("2019[Cu][nan]3[ASR]1.cif", ""), ("x_ASR_pacman.cif", None), ("x_FSR_pacman.cif", None), ("x.cif", "neutral;bound solvent removed"), ("x.cif", "neutral;free solvent removed"), ("BASRIT.cif", ""))] == [True, True, False, True, False, False]
+
+
+def test_layers_stacked_in_another_way_are_the_same_framework():
+    """A crystal whose smallest cell holds two layers, and the same one after its water was taken out, when one layer is enough."""
+    a, b = (clean.process((prov.ROOT / f"dataset/litmof_db_ccdc/{d}/neutral/FAKKIO.cif").read_bytes()) for d in ("FSR", "BSR")); x, y = (nets.framework(c["calc"] or c["cif"]) for c in (a, b)); assert a["rank"] == b["rank"] == 2 and (x["nets"], y["nets"]) == (2, 1)
+    assert evidence.loose(a) == evidence.loose(b) and (x["core"], x["net"]) == (y["core"], y["net"]) and [evidence.count(dict(rank=r), 2) for r in (0, 1, 2, 3)] == [1, 1, 1, 2]
+
+
+def test_carbon_dioxide_in_the_pores_is_no_anion():
+    """The first cleaning counts it as a carboxylate. A formate that lacks its hydrogen is bent and stays."""
+    flat, bent = [("C", (0, 0, 0)), ("O", (1.16, 0, 0)), ("O", (-1.16, 0, 0))], [("C", (0, 0, 0)), ("O", (1.05, 0.65, 0)), ("O", (-1.05, 0.65, 0))]
+    first = proc(plus(MIL, flat)); assert "counterions" in first["flags"] and ions.doubtful(first) and not ions.doubtful(cleaned(MIL))
+    a, b = (ions.process(cif(plus(MIL, m)).encode()) for m in (flat, bent)); assert a["n"] == len(atoms(MIL)) and a["charge"]["verdict"] == "balanced" and "counterions" not in a["flags"] and b["n"] == a["n"] + 3 and "counterions" in b["flags"]
+    f = pores.load(cif(atoms(UIO))); assert not any(ions.straight(f, c) for c in f.fragments)
+
+
+def test_bound_solvent_and_gas_do_not_make_another_framework(screen):
+    """A crystal as it was measured, and the same one from which the collection took the bound molecules."""
+    at = lambda folder, ref: clean.process((prov.ROOT / f"dataset/litmof_db_ccdc/{folder}/neutral/{ref}.cif").read_bytes()); text = lambda c: c["calc"] or c["cif"]; who = lambda r: (r["core"], r["nets"], r["net"])
+    for ref, what in (("MORTUJ", "dimethylformamide"), ("SUHHAH", "nitrogen")):
+        a, b = at("FSR", ref), at("BSR", ref); r, bare = ends.look(text(a)), nets.framework(text(b)); assert set(r["on_metals"]) == {what} and who(r["net"]) == who(bare) != who(nets.framework(text(a)))
+        assert a["charge"]["verdict"] == "undetermined" and r["charge"]["verdict"] == b["charge"]["verdict"] == "balanced" and ends.look(text(b)) == {}
+    assert ends.look(cif(atoms(HKUST))) == {} and balance.linker is ends.LINKER and clean.terminal is ends.TERMINAL          # the old rules are back
+    z = lambda s: sum(atomic_numbers[e] * int(n or 1) for e, n in re.findall(r"([A-Z][a-z]?)(\d*)", s)); assert all(z(s) % 2 == 0 for s in ends.NEUTRAL)          # neutral molecules pair their electrons
+    turn = lambda p, d, t: tuple(np.add(p, around(t, d))); c, o, n = (0.0, 0.0, 0.0), around(0, 1.24), around(120, 1.33); ring = [around(60 * k, 1.39) for k in range(6)]
+    f = Graph(Atoms("COZnNCC", positions=[c, o, turn(o, 2.0, 40), n, turn(n, 1.46, 60), turn(n, 1.46, 180)], cell=[15] * 3, pbc=True)); g = Graph(Atoms("NC5OZn", positions=[*ring, around(0, 2.72), turn(around(0, 2.72), 2.0, 60)], cell=[15] * 3, pbc=True))
+    assert [ends.named(f, x) for x in f.fragments] == ["dimethylformamide"] and [ends.linker(f, x) for x in f.fragments] == [None] and [ends.named(g, x) for x in g.fragments] == [None]          # without its hydrogens it still has a name but no sure charge; pyridine N-oxide is a ligand
+    s = screen; s.read(s.files); s.group(s.files); i = next(i for i in s.of if i[0] == "S"); old, h = s.facts[s.sha_of[i]], main.do_ends
+    try:
+        s.facts[s.sha_of[i]] = old | dict(charge=dict(verdict="undetermined", undetermined_fragments=2), coordinated={"water": 1}, cells=4, core="old"); s.st.put("ends", [(i, s.key["ends"], dict(on_metals={"dimethylformamide": 1}, charge=dict(verdict="balanced", metal_charge_required=2, reachable=[1, 3], bare_oxygens=0), net=dict(core="new", nets=2, net="n")))])
+        s.ends(); c = s.fact(i); assert c["coordinated"] == {"water": 1, "dimethylformamide": 4} and c["charge"] == dict(verdict="balanced", metal_charge_required=8, reachable=[4, 12], bare_oxygens=0) and evidence.loose(c) == ("new", 2) and s.free[i]["net"] == "n"
+        s.ends(); assert s.free[i]["net"] == "n" and s.fact(i) == c          # a second round, as after the pilot, changes nothing
+    finally: s.facts[s.sha_of[i]] = old; s.free.clear()
+
+
+def test_metal_charges_that_are_hardly_ever_met_are_named():
+    say = lambda need, verdict="balanced", **m: warn.states(dict(metals=m, charge=dict(verdict=verdict, metal_charge_required=need)))
+    assert say(12, Ni=6) is None and "Ni above +2" in say(16, Ni=6) and "proton or a loose cation" in say(3, Cu=1) and say(8, Fe=3) is None and say(2, Zr=1, verdict="undetermined") is None
+    assert "V below +3" in say(36, V=18) and "-0.255 V for V, 10.1063/1.555839" in say(36, V=18) and say(54, V=18) is None and say(72, V=18) is None and "Cr below +3" in say(8, Cr=3) and say(4, Cr=1, Cu=1) is None and "Cr below" in say(3, Cr=1, Cu=1) and say(2, Ru=1) is None
+    c = cleaned(HKUST); assert "charge" not in warn.warnings(c, {}) and "Cu above +2" in warn.warnings(dict(c, charge=dict(c["charge"], metal_charge_required=3 * sum(c["metals"].values()))), {})["charge"]
+
+
 def test_another_crystal_of_the_framework_can_prove_that_it_was_made(screen):
     s = screen; s.read(s.files); s.group(s.files); s.evidence(); i, j = [k for k in s.of if k[0] == "S"][:2]; old = dict(s.of), s.net, s.refs
     try:
@@ -746,7 +815,9 @@ def test_chemistry_is_told_from_adsorption():
     ("Methyl groups shield the clusters from degradation by water, even in boiling water.", ["stable in boiling water"], ["unstable"]),
     ("Highly stable in water, HCl aqueous solution (pH = 1), and NaOH aqueous solution (pH = 10).", ["stable in water", "acid mentioned", "pH 1", "pH 10"], ["pH 1 to"]),
     ("Both demonstrate excellent tolerance toward water, acid and base.", ["stable in water", "acid mentioned"], ["unstable"]),
-    ("It takes up 20 wt% of CO2 at 273 K.", [], ["stable", "pH"])])
+    ("It takes up 20 wt% of CO2 at 273 K.", [], ["stable", "pH"]),
+    ("Engineering micromechanics of soft porous crystals for negative gas adsorption.", ["changes of its shape mentioned"], ["stable"]),
+    ("A copper framework built from a flexible ligand.", [], ["shape"])])
 def test_what_an_abstract_mentions(text, found, absent):
     h = papers.hints(text) or ""; assert all(f in h.split("; ") for f in found) and not any(a in x and x not in found for x in h.split("; ") for a in absent), h
 

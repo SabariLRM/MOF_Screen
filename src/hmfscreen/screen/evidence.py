@@ -7,16 +7,21 @@ framework fails only if its metal-linker class is reported to break down at that
 from __future__ import annotations
 import functools, json, re
 from .. import db, framework, identity, prov, stability
-from . import clean, nets
+from . import clean, ends, nets
 from .settings import CASES, cfg, key
 
 NONE = dict(call="unknown", evidence="none", pH_tested=None, doi=None, access=None, note="No published evidence was found for this framework or its metal-linker class.")
 LEVEL = dict(this_framework="the exact MOF", same_series="the same framework family", metal_linker_class="a related metal-linker class", none="none")
 
 
+def count(facts, nets) -> int:
+    """Interpenetrating nets belong to a three-dimensional framework. How many layers, chains or cages a cell holds only says how they are stacked."""
+    return nets if facts["rank"] == 3 else 1
+
+
 def loose(facts) -> tuple | None:
     """The bond graph without unbound species and terminal ligands, and the number of interpenetrating nets. Polymorphs share it; nets.py tells them apart."""
-    return (facts["core"], facts["nets"]) if facts.get("core") else None
+    return (facts["core"], count(facts, facts["nets"])) if facts.get("core") else None
 
 
 def place() -> dict:
@@ -27,11 +32,14 @@ def place() -> dict:
 
 def references(st) -> dict:
     """Name -> what identifies the framework, read once from the reference CIFs and kept in the store."""
-    k = key(clean, framework, identity, nets); out = {}
+    k = key(clean, framework, identity, nets, ends); out = {}
     for name, path in place().items():
         p = prov.ROOT / path; i = f"{path}@{prov.sha256(p)[:16]}"; r = st.get("reference", i) if st.keys("reference").get(i) == k else None
-        if r is None: r = clean.process(p.read_bytes()); a, b = r.pop("cif"), r.pop("calc"); r["net"] = nets.framework(b or a); st.put("reference", [(i, k, r)])
-        n = r["net"]; out[name] = dict(core=(n["core"], n["nets"], n["net"]), loose=loose(r), elements=set(r["elements"]) - {"H"})
+        if r is None:
+            r = clean.process(p.read_bytes()); a, b = r.pop("cif"), r.pop("calc"); n = ends.look(b or a).get("net")
+            if n: r |= dict(core=n["core"], nets=n["nets"])
+            r["net"] = n or nets.framework(b or a); st.put("reference", [(i, k, r)])
+        n = r["net"]; out[name] = dict(core=(n["core"], count(r, n["nets"]), n["net"]), loose=loose(r), elements=set(r["elements"]) - {"H"})
     return out
 
 
@@ -72,6 +80,40 @@ def proportions(formula) -> tuple:
 def crystal(ref) -> str:
     """The crystal structure determination a file belongs to: its CSD refcode, or its article's file name without what a collection did to it."""
     return re.sub(r"(_(ASR|FSR|ION|ion|pacman))+$", "", ref or "")
+
+
+STRIPS = re.compile(r"[_\[]ASR(?![a-z])")          # "all solvent removed", in the file names of the CoRE MOF databases
+
+
+def strips(r) -> bool:
+    """Does the collection take bound solvent, and with it other ligands on one metal, out of this file?"""
+    return bool(STRIPS.search(r["name"])) or any(x in (r["label"] or "") for x in ("all solvent removed", ";bound solvent"))
+
+
+def size(facts) -> float:
+    """Atoms other than hydrogen per metal atom."""
+    n = {e: int(k or 1) for e, k in re.findall(r"([A-Z][a-z]?)(\d*)", facts["formula"] or "")}; return sum(k for e, k in n.items() if e != "H") / (sum(k for e, k in n.items() if e not in framework.NONMETAL) or 1)
+
+
+def versions(files, core) -> tuple:
+    """({core: the core that stands for it}, {(crystal, core): a file of that crystal which holds more}). Two files of one crystal can differ in a ligand that a collection took off the metal, in what was
+    made of disorder, or in hydrogens, but it is one framework. The fullest version stands for it. A version that is a framework in its own right stays one: the only version of some crystal, in a file from
+    which nothing bound was taken. An example is the parent of a series that differs in the amine on its metals. files: (structure, source file, facts)."""
+    S, kept, up, more = {}, set(), {}, {}
+    def top(c):
+        while c in up: c = up[c]
+        return c
+    for i, r, f in files:
+        if (r["label"] or "").startswith("metal replaced") or not (x := crystal(r["ref"])) or not (c := core(i)): continue
+        v = S.setdefault(x, {}); s = round(size(f), 3); v[c] = min(v.get(c, (s, r)), (s, r), key=lambda t: t[0])
+        if not strips(r): kept.add((x, c))
+    alone = {c for x, v in S.items() if len(v) == 1 for c in v if (x, c) in kept}
+    for x, v in sorted(S.items()):
+        head = max(v, key=lambda c: (v[c][0], str(c)))
+        for c in sorted(v, key=str):
+            if c != head and c not in alone and c not in up and top(head) != c: up[c] = head
+            if v[c][0] < v[head][0]: more[x, c] = v[head][1]
+    return {c: top(c) for c in up}, more
 
 
 COD = prov.ROOT / "data/cod/compared.json"

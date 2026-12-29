@@ -1,4 +1,4 @@
-"""What the abstract of a framework's own paper says about water, acid and pH.
+"""What the abstract of a framework's own paper says about water, acid, pH and changes of its shape.
 
 This is a pointer for the reader and never a verdict: a pattern search cannot tell a tested framework from a mentioned one.
 Only statements that someone has read stand in config/stability.yaml, and only those reach check G. The abstracts come from
@@ -17,7 +17,9 @@ STABLE = r"(?:stab\w+|toleran\w+|robust\w*|resist\w+|intact|surviv\w+)"
 SAYS = (("unstable in water", r"(?:unstable|not stable|instability|decompos\w*|degrad\w*|collaps\w*|dissol\w*|hydroly[sz]\w*|poor(?:ly)? (?:water )?stab\w*)[^.;]{0,60}\b(?:water|aqueous|moisture|humid\w*|hydrolysis)\b|(?:water|moisture)[ -](?:sensitive|unstable)"),
         ("stable in boiling water", r"boiling water|hot water"), ("stable in water", rf"(?:water|hydrolytic\w*|moisture|aqueous)[ -]{STABLE}|{STABLE} (?:\w+ ){{0,3}}(?:in|toward\w*|against|to) (?:\w+ ){{0,2}}(?:water|moisture|aqueous)"),
         ("acid mentioned", rf"\bacid[ -]{STABLE}|{STABLE} (?:\w+,? ){{0,4}}(?:in|to|toward\w*|against) (?:\w+,? ){{0,3}}(?:acid\w*|HCl)\b|acid[- ](?:and|or)[- ](?:base|alkali\w*)[- ]{STABLE}|acidic and basic|strong acids?|\bHCl (?:aqueous )?solution"),
-        ("chemically stable, without a medium", r"chemical(?:ly)? (?:stab\w+|robust\w*)"))
+        ("chemically stable, without a medium", r"chemical(?:ly)? (?:stab\w+|robust\w*)"),
+        ("changes of its shape mentioned", r"\bbreathing\b|\bgate[- ]?(?:open|clos)\w*|stimuli[- ]responsive|soft porous|negative gas adsorption|reversible contraction|framework flexibility|(?:structural|phase|structure) (?:transformation|transition|change|contraction)s?\b"
+         r"|flexible (?:[\w()-]+ ){0,3}(?:frameworks?|MOFs?|PCPs?|structures?|polymers?)\b|flexibility of (?:[\w()-]+ ){0,4}(?:frameworks?|MOFs?|PCPs?)\b"))
 SPARED = re.compile(r"(?:shield|protect|prevent|avoid|suppress|resist|against|without|\bno\b|\bnot\b)[^.;]{0,60}$", re.I)          # "shields the clusters from degradation by water" is no instability
 
 

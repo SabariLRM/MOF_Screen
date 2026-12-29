@@ -3,12 +3,13 @@
 clean.py takes a molecule bound to nothing out of the pores unless its atoms show a charge. It misses ions it does not know and ions that a file draws
 in an unusual way: guanidinium, picrate, an ammonium ion in two orientations at once, perchlorate with split oxygens. Where it sees that it cannot tell
 the charge, it takes the molecule out if the rest is neutral without it. Copper or silver can make that true by taking another charge, so tosylate or
-tetraphenylphosphonium may go as well. Four signs give them away.
+tetraphenylphosphonium may go as well. Four signs give them away, and a fifth the opposite mistake.
 
 - A neutral molecule has an even number of electrons, stable radicals such as nitroxides apart. One with an odd number that lacks no hydrogen is an ion.
 - A neutral molecule binds no more hydrogens than its other atoms have room for. If a file has more, it draws several orientations on top of each other.
 - The framework lacks positive charge, and an amine was taken out of it. The amine may be an ammonium ion written without one hydrogen.
 - Three oxygens that carry nothing sit on one sulfur: a sulfonate, which is an anion in any crystal grown from water or a common solvent.
+- Carbon with two oxygens counted as a carboxylate, and one that is bound to nothing stayed as an anion. If the three atoms lie on a line it is carbon dioxide.
 
 A file with one of these signs is cleaned once more with the rules below. An ion stays. What may be one stays unless the rest of the structure is neutral without it.
 Whether it is neutral is then told by balance.py, which counts porphyrins and some other linkers right that the first cleaning miscounts. For that reason every file
@@ -31,12 +32,18 @@ def odd(n, more=0) -> bool: return bool(set(n) - {"C", *ONE_BOND}) and uneven(n,
 def bare(n) -> bool: return not n["C"] and not n["H"] and "".join(f"{e}{n[e] if n[e] > 1 else ''}" for e in sorted(n)) not in NEUTRAL
 
 
+def straight(f, comp) -> bool:
+    """Carbon dioxide, and not a formate without its hydrogen: carbon and two oxygens on a line."""
+    if sorted(map(str, f.sym[list(comp)])) != ["C", "O", "O"]: return False
+    v = [w for i in comp if f.sym[i] == "C" for j, w in f.nb[i] if j in comp]; return len(v) == 2 and v[0] @ v[1] < np.cos(np.radians(150)) * np.linalg.norm(v[0]) * np.linalg.norm(v[1])
+
+
 def doubtful(c) -> bool:
     """Does the record of a first cleaning show one of the signs?"""
     q = c.get("charge") or {}; poor = q.get("verdict") == "unbalanced" and q["metal_charge_required"] > q["reachable"][1]
     for a in c.get("audit") or ():
         told = a.get("reason") == "neutral molecule bound to nothing"
-        if str(a.get("reason")).startswith("its charge cannot be told"): return True
+        if str(a.get("reason")).startswith("its charge cannot be told") or a["action"] == "kept" and a["what"] == "CO2 (-1)": return True
         if a["action"] != "removed" or not told or a["what"].startswith("water"): continue
         f = a["what"].split("(")[-1].rstrip(")")
         if not re.fullmatch(r"([A-Z][a-z]?\d*)+", f): return True          # named without a formula: an oxygen with more than three hydrogens
@@ -66,6 +73,7 @@ def rules():
     """The cleaning with the second look inside it."""
     loose, charge, total = clean.loose, clean.Graph.fragment_charge, clean.Graph.balance
     def fragment_charge(self, comp):
+        if straight(self, comp): return 0
         q = charge(self, comp)
         if any(self.metal[j] for i in comp for j, _ in self.nb[i]): return balance.linker(self, comp)
         k = look(self, comp) if q == 0 else None; return q if k is None else 1 if k == "cation" else None

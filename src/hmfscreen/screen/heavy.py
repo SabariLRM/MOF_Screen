@@ -149,6 +149,21 @@ def job(s, i, task, guest) -> dict:
     return dict(r, seconds=round(time.time() - t, 1), finished=time.strftime("%Y-%m-%d %H:%M"))
 
 
+def size(text) -> dict:
+    """Atoms in the cell that keeps a molecule away from its own images."""
+    f = pores.load(text); return dict(atoms=len(box(f, np.zeros(f.n))[0]))
+
+
+def hopeless(s, i, task="bind") -> str | None:
+    """Why a job that has not run cannot be done on this computer, as far as the framework's size and metals tell."""
+    if not hasattr(s, "heavy_size"): s.heavy_size = {k: r["atoms"] for k, r in s.st.all("heavy_size") if "atoms" in r}
+    n, L = s.heavy_size.get(i), limits()
+    if n is None: return None
+    if n > L["uma_atoms"]: return f"{n:,} atoms in the cell that keeps a molecule away from its images, more than the {L['uma_atoms']:,} this computer's memory takes"
+    if task == "dft" and n >= L["dft_atoms"]: return f"{n:,} framework atoms, more than the {L['dft_atoms']} that CP2K handles here in reasonable time"
+    odd = sorted(set(s.fact(i)["metals"]) - dft.CLOSED_SHELL) if task == "dft" else []; return f"{', '.join(odd)}: a metal whose spin state or basis set would have to be settled first" if odd else None
+
+
 def found(s, i) -> dict:
     """{molecule: binding estimate} of a framework, whatever is stored under the present settings."""
     if not hasattr(s, "heavy_keys"): s.heavy_keys = keys(s); s.heavy_have = {t: s.st.keys("_".join(t)) for t in tasks()}
@@ -205,14 +220,15 @@ def listing(s, out) -> None:
     from . import outputs
     found(s, ""); rows = []
     for r, task, g in queue(s):
-        i, t = r["id"], (task, g); have = s.heavy_have[t].get(i) == s.heavy_keys[t]; x = s.st.get("_".join(t), i) if have else {}; v = s.verdicts[i]; case = [judge.CASE[k] for k in judge.CASE if v["cases"][k]["status"] == judge.PASS]
+        i, t = r["id"], (task, g); have = s.heavy_have[t].get(i) == s.heavy_keys[t]; x = s.st.get("_".join(t), i) if have else {}; no = None if have else hopeless(s, i, task); v = s.verdicts[i]; case = [judge.CASE[k] for k in judge.CASE if v["cases"][k]["status"] == judge.PASS]
         if g == "levulinic_acid": case = [c for c in case if c == "pH 2.2"] or ["neither: neutral acid, for comparison only"]
-        rows.append(dict(rank=r["rank"], mof_id=i, name=", ".join(r["names"]) or None, operating_case=" and ".join(case), task={"bind": "UMA binding estimate", "dft": "DFT check"}[task], molecule=g, status="queued" if not have else x.get("kind", "failed") if "not_assessed" in x else "completed", result_kJ_mol_UNVALIDATED=x.get("energy_kJ_mol"), checkpoint=f"store.sqlite, stage {task}_{g}" if have else None, reason=x.get("not_assessed"), seconds=x.get("seconds"), finished=x.get("finished")))
+        rows.append(dict(rank=r["rank"], mof_id=i, name=", ".join(r["names"]) or None, operating_case=" and ".join(case), task={"bind": "UMA binding estimate", "dft": "DFT check"}[task], molecule=g, status="not applicable" if no else "queued" if not have else x.get("kind", "failed") if "not_assessed" in x else "completed", result_kJ_mol_UNVALIDATED=x.get("energy_kJ_mol"), checkpoint=f"store.sqlite, stage {task}_{g}" if have else None, reason=no or x.get("not_assessed"), seconds=x.get("seconds"), finished=x.get("finished")))
         if t == ("bind", "levulinic_acid") and v["cases"]["B"]["status"] == judge.PASS: rows.append(dict(rows[-1], operating_case="pH 7", molecule="levulinate", status="not applicable", result_kJ_mol_UNVALIDATED=None, checkpoint=None, reason=WHY_NOT["levulinate"], seconds=None, finished=None))
-    outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows); ions = sum(x["molecule"] == "levulinate" for x in rows)
+    outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); R = sorted(s.ranking, key=lambda r: r["rank"]); big = [(k, sum(hopeless(s, r["id"]) is not None for r in R[:k])) for k in dict.fromkeys((10, 25, 100, len(R))) if k <= len(R)] if R else []; note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows); ions = sum(x["molecule"] == "levulinate" for x in rows)
     outputs.text(out / "heavy_computation.md", "\n".join(["# Heavy calculations", "", f"Every energy here is an {LABEL}. It stands beside the ranking and never changes it.", "",
         "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap, but it failed both measured isotherms, so it does not predict uptake.",
         "- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.",
         "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
+        *([f"- Too large for a binding estimate on this computer (more than {limits()['uma_atoms']:,} atoms): " + ", ".join(f"{b:,} of {'the first ' if k < len(R) else 'all '}{k:,}" for k, b in big) + " ranked frameworks."] if any(b for _, b in big) else []),
         f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
         *([f"- Machine: {told(note['machine'])}."] if note.get("machine") else []), f"- {no_gcmc()}", f"- {WHY_NOT['levulinate']}", ""]))

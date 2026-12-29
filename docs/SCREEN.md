@@ -23,6 +23,8 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | molecules and feeds | `feed.py` | PubChem 3D records, `config/operating.yaml` | InChIKey check, conformers, `operating_pH_2.2.yaml`, `operating_pH_7.yaml` |
 | cleaning | `clean.py`, `ions.py` | a file's bytes | facts and audit trail (`clean`, by file hash), cleaned structure (`structure`, by structure hash) |
 | duplicates | `main.Screen.group` | cleaning | which files are the same crystal |
+| sound framework | `skeleton.py` | check B found something that cannot be | whether the framework is sound without its hydrogens and loose ions: `skeleton` |
+| charge balance | `balance.py` | cleaning | the formula's balance, counted again with corrected linker charges: `balance` |
 | A to C | `judge.early` | cleaning | elements, overlaps and bonds, formula and charge |
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
 | which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
@@ -31,7 +33,8 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | B again | `hold.py` | chains, layers and cages that got through D to F | `hold`: whether they touch each other |
 | G | `evidence.py`, `config/stability.yaml` | the framework's identity | one call per feed, not stored: it is a table lookup |
 | verdict | `judge.verdict` | all of the above | recomputed each time from stored results |
-| properties | `props.py`, `settle.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `water_sites`, `eqeq`, `water_eqeq`, `water_eqeq_sites`, `without_metal` |
+| bare metals | `balance.places` | a passing structure | metals with room for one more ligand, for the warnings: `bare` |
+| properties | `props.py`, `settle.py`, `eqeq.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `water_sites`, `eqeq`, `water_eqeq`, `water_eqeq_sites`, `without_metal` |
 | order | `order.py` | properties, `config/benchmark.yaml` | rank, tier, score and the robustness figures |
 | abstracts | `papers.py` | DOIs of the passing frameworks | `data/abstracts/`; what they mention about water and acid, for a reader to follow up. No verdict uses it |
 | warnings | `warn.py` | cleaning, properties | text beside the ranking |
@@ -92,7 +95,8 @@ named by the hash of their cleaned atoms, so a changed CIF becomes a new structu
 Which stage depends on which:
 
 ```
-file bytes -> clean -> opening -> fit
+file bytes -> clean -> skeleton, balance
+                    -> opening -> fit
                     -> hold
                     -> net
                     -> geometry, contacts, room, acid
@@ -120,7 +124,7 @@ Keeping only the atoms near the molecule is no way round this: in a test the ene
 |---|---|
 | PASS | every check passed in at least one of the two feeds; `status_differs_because` says if the other feed differs |
 | FAIL | a check found a definite reason; the first one is given |
-| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a framework that is published as one that opens but only for smaller guests, a formula that does not balance although its collection calls it neutral, chains, layers or cages that do not touch each other in the file, or a file from which ions or another part of the crystal are missing |
+| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a sound framework whose hydrogens or loose ions are drawn in impossible places, a framework that is published as one that opens but only for smaller guests, a formula that does not balance although its collection calls it neutral, chains, layers or cages that do not touch each other in the file, or a file from which ions or another part of the crystal are missing |
 | COULD NOT ASSESS | a tool failed, ran out of time, or the file leaves the atoms' places open; never counted as a failure |
 
 A calculation that fails for one structure is recorded with its reason and the run goes on. The run stops only for the project itself: HMF
@@ -142,6 +146,10 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   rule they counted as the least water-repellent. The screen adds a third step (`settle.py`): the same average with half of the placements drawn around the strong sites, each with its known
   odds, as the original pipeline does for HMF. It settled all 84 such frameworks that were tried. On 84 others that uniform insertion had settled, 75 agree within 0.2 in log10 (median difference 0.03).
   In the other nine uniform insertion rested on fewer than 40 effective placements and read up to 0.8 too low, more than its error bar says. `water_henry_found_by` says which way was used.
+- The second set of charges, EQeq (10.1021/jz3008485), comes from `eqeq.py` and not from the package pyeqeq 0.0.10 that the original pipeline runs. The equations and the table of ionisation energies are the same, and with the
+  package's sums the two agree to the last printed digit. But the package's sums, 5 x 5 x 5 cells with a splitting of 50 A, are not converged: moving the origin of the cell changed the charges of 70 frameworks by 0.035 e at the
+  median and by up to 11 e for one atom. `eqeq.py` converges them, and is also about fifty times as fast. It gives no charges for uranium and thorium, which are not in the table, nor where the equations
+  have no minimum or put more charge on an atom than it can carry. The package returns numbers in all these cases, 172 e on one carbon atom in the worst one seen.
 - Water's affinity uses the original pipeline's force field. Elements it lacks (lanthanides, alkaline earths, iodine and others) take UFF's published values.
 - A framework whose metal-linker class usually survives in water is still `unknown`. A class with published breakdown at the feed's pH fails;
   exceptions exist, so an individual framework may be rejected wrongly.
@@ -153,10 +161,25 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   then stays, even if copper or silver could balance the formula without it by taking another charge. An unclear molecule stays unless the rest of the formula balances without it. That
   concerned 917 of the 252,665 distinct files, and 700 of them now hold something in their pores. If what was kept overlaps with itself, the file leaves the atoms' places open and cannot
   be assessed.
+- Check B judges what a file shows, and refinement programs place most hydrogens by calculation. Where it finds something that cannot be, its rules are applied again to the framework alone, without
+  hydrogens and loose ions (`skeleton.py`). If the framework is sound, the file goes to review and its formula is not trusted; the other checks go on, and any of them can still reject it. That is a judgement
+  call. Of 11,911 structures that failed check B, 2,232 are now in review, 66 pass it, and 4,180 fail a later check instead.
+- A bond is impossible below 0.9 of the sum of the triple-bond radii of its atoms (10.1002/chem.200401299). For S-O and Cl-O that sum is longer than the usual bond, so 0.9 of the usual length counts there: 1.45
+  and 1.42 A, the medians of 20,600 and 12,100 such bonds in the supplied files.
+- The charge of a linker follows from its atoms and bonds. The original pipeline's rule (`framework.py`, left as it is) gets a few kinds wrong, which showed when it was held against the 143,000
+  files that a collection calls neutral. `balance.py` corrects them: a porphyrin or phthalocyanine on a metal is -2, not -4, a dipyrrin -1, a corrole -3, and pyridine N-oxides and rings that
+  share a nitrogen are neutral. Cyanocarbons such as TCNQ, cyclopentadienyl and everything that would be left with an odd number of electrons count as unknown, and an unknown charge is no
+  failure. Oxidation states below those of the metal's inorganic compounds are accepted only for rhenium, ruthenium, osmium, rhodium and iridium. That is a judgement call; without it zinc(I) or
+  copper(IV) would excuse a file that lacks ions. X-rays hardly show whether an oxygen on aluminium, iron or zirconium is water, hydroxide or oxide. A surplus of positive charge on such metals is
+  therefore let through, with a warning, up to one charge for each hydrogen on such an oxygen and for each bare place.
+- A metal counts as bare if one more ligand would find room on it: at least 0.9 of the distance that its neighbours keep among themselves, and no other atom nearer than the metal
+  (`balance.places`). The original rule asked for the full distance at tabulated bond lengths and missed most five-coordinate aluminium, chromium and iron. The warnings about bare metals and
+  missing coordinated water rest on this.
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
   (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself. The CSD MOF Collection keeps the ions and
-  writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, even if another collection calls the framework neutral.
+  writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, even if another collection calls the framework neutral. A computer model that
+  was made from such a file by replacing a metal goes to review with it.
 - Some files hold only part of their crystal in another way: one of three interpenetrating nets, chains without the rings threaded on them, a framework without its clusters. A file goes to review if
   another sound file of the same crystal, or its entry in the Crystallography Open Database, holds more metal atoms in the same volume (`Screen.incomplete`). The database was asked only for frameworks
   that rank high. `whole_crystal_confirmed_by` in `ranking.csv` names the second source where there is one, and a warning says where there is none.

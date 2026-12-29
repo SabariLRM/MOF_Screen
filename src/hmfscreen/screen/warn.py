@@ -10,7 +10,7 @@ LEWIS = "may bind levulinic or formic acid instead of HMF"
 QUALITY = dict(hydrogens_added_on_carbon="hydrogens missing on carbon were added for the calculations", hydrogens_missing_on_oxygen_or_nitrogen="hydrogens seem to be missing on oxygen or nitrogen", disorder="the crystal is disordered; the most occupied alternative was used",
                counterions="counterions kept in the pores", unclear_molecule_kept="a molecule that may be an ion or a solvent was kept", metal_complex_kept="a separate metal complex was kept in the pores", held_by_long_bonds="the framework is held together only by long metal contacts",
                water_without_hydrogens_removed="oxygen atoms bound to nothing were removed as water", neutral_guest_not_a_common_solvent_removed="a neutral molecule that is not a common solvent was removed")
-CHARGE = dict(undetermined="its charge balance could not be determined", node_protons_missing="the file lacks hydrogens on its metal node", protons_missing="the formula balances only if hydrogens are missing")
+CHARGE = dict(undetermined="its charge balance could not be determined", node_protons_missing="the file lacks hydrogens on its metal node", protons_missing="the formula balances only if hydrogens are missing", node_hydroxide_unclear="the formula balances only if part of the water or hydroxide on its metal node has fewer hydrogens than in the file, or if hydroxide was removed with the solvent")
 
 
 def surface_charge(c, acid, amine) -> tuple:

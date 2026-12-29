@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import ase, gemmi, numpy as np
 from .. import channels, framework, guests, henry, identity, packing, prov, raspa, sampling, stability, widom
-from . import clean, discover, evidence, feed, hold, insert, ions, judge, nets, order, papers, pores, props, settle, store, warn
+from . import balance, clean, discover, eqeq, evidence, feed, heavy, hold, insert, ions, judge, nets, order, papers, pores, props, settle, skeleton, store, warn
 from .settings import cfg, key, limit, say
 
 CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid", "n_calc", "volume")
@@ -25,15 +25,16 @@ CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula
 def keys() -> dict:
     """What every stored result depends on besides the structure itself."""
     hmf = prov.sha256(prov.ROOT / "results/target.json"); z = prov.sha256(pores.ZEO); g = prov.sha256(prov.ROOT / "results/guests.json"); over = [channels.TH[k] for k in ("contact_overlap", "contact_overlap_soft", "probe_radius")]
-    k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__)); k["ions"] = key(ions, k["clean"])          # clean: files whose first cleaning stands; ions: files that got a second look
+    k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__)); k["ions"] = key(ions, balance, k["clean"])          # clean: files whose first cleaning stands; ions: files that got a second look
+    k["skeleton"] = key(skeleton, clean, framework, limit("shortest_bond")); k["balance"] = key(balance, clean, framework); k["bare"] = key(balance.places, balance.FLAT, clean, framework)
     k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.careful, pores.hide, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
     k["fit"] = key(pores.fit, pores.place, pores.search, pores.SRC, limit("placement"), hmf, over)
     k["net"] = key(nets, clean, framework, identity.signature); k["rings"] = key(stability.azoles, clean, framework); k["hold"] = key(hold, clean, framework, ase.__version__)
     k["geometry"] = key(props.geometry, pores.careful, pores.hide, pores.zeo, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
     k["contacts"] = key(props.contacts, warn.acid_groups, channels, framework, hmf, channels.TH)
-    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework)
+    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.limits()["widest_image_A"])
     k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
-    k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(props.charge, prov.ROOT / "bin/eqeq_run.py")
+    k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(eqeq, eqeq.SRC, *eqeq.TABLES)
     w = key(props.water, props.lj, props.UFF, insert, insert.SRC, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
     for s in ("water", "water_eqeq"): k[f"{s}_sites"] = key(settle, sampling, sampling.SRC, k[s])
     return k
@@ -46,6 +47,9 @@ def do_clean(path) -> dict:
     full = d.pop("calc"); text = full or d["cif"]; d["cid"] = "S" + hashlib.sha256(text.encode()).hexdigest()[:15]; d["as_in_file"] = d["cif"] if full else None; d["cif"] = text; return d
 
 
+def do_skeleton(job): return skeleton.check(store.reader(job[0]).cif(job[1]))
+def do_balance(job): return balance.structure(store.reader(job[0]).cif(job[1]))
+def do_bare(job): f = pores.load(store.reader(job[0]).cif(job[1])); return dict(metals=dict(Counter(str(f.sym[m]) for m in balance.places(f))), of=int(f.metal.sum()))
 def do_opening(job): return pores.opening(store.reader(job[0]).cif(job[1]))
 def do_diameters(job): return pores.diameters(store.reader(job[0]).cif(job[1]), "full")
 def do_net(job): return nets.framework(store.reader(job[0]).cif(job[1]))
@@ -56,6 +60,7 @@ def do_geometry(job): return props.geometry(store.reader(job[0]).cif(job[1]))
 def do_contacts(job): return props.contacts(store.reader(job[0]).cif(job[1]))
 def do_room(job): return props.room(store.reader(job[0]).cif(job[1]))
 def do_without_metal(job): return warn.without_metal(store.reader(job[0]).cif(job[1]))
+def do_heavy_size(job): return heavy.size(store.reader(job[0]).cif(job[1]))
 def do_acid(job): return props.acid(store.reader(job[0]).cif(job[1]))
 
 
@@ -65,6 +70,7 @@ def do_water(job):
 
 
 def do_settle(job): db, cid, which = job; st = store.reader(db); return settle.water((st.cif(cid), st.get(which, cid)["q"]))
+def do_eqeq(job): return eqeq.charges(store.reader(job[0]).cif(job[1]))
 def do_charge(job): tool, db, cids, seconds = job; st = store.reader(db); return list(zip(cids, props.charge(tool, [st.cif(c) for c in cids], seconds)))
 
 
@@ -143,6 +149,18 @@ class Screen:
                     if k := evidence.crystal(r["ref"]): out[k].append((sum(c["metals"].values()) / c["volume"], i, r))
         return out
 
+    def skeletons(self):
+        """Where a file draws something that cannot be: is the framework itself sound?"""
+        ids = [i for i in self.of if self.fact(i).get("defects")]; self.compute("skeleton", ids, do_skeleton, self.limits["clean_s"]); have = self.st.keys("skeleton")
+        for i, r in self.st.all("skeleton", set(ids)):
+            if have[i] == self.key["skeleton"] and "defects" in r: self.facts[self.sha_of[i]] = self.fact(i) | dict(skeleton=r)
+
+    def balances(self):
+        """Count the charges once more with the corrected rules. The result takes the place of the balance from the cleaning."""
+        ids = [i for i in self.of if balance.ask(self.fact(i))]; self.compute("balance", ids, do_balance, self.limits["clean_s"]); have = self.st.keys("balance")
+        for i, r in self.st.all("balance", set(ids)):
+            if have[i] == self.key["balance"] and "verdict" in r: self.facts[self.sha_of[i]] = self.fact(i) | dict(charge=r)
+
     def incomplete(self) -> dict:
         """{structure: (what is missing, why it is thought so)} for structures whose every file lacks something that fills the pores: ions that balance the framework, or metal-bearing
         parts that another sound file of the same crystal, or the entry of the Crystallography Open Database for it, still holds."""
@@ -162,6 +180,12 @@ class Screen:
                 elif e and e["share"] < share: why.append(f"it holds {e['metals_in_file']} of the {e['metals_in_entry']} metal atoms that the published crystal has in this cell (Crystallography Open Database {e['entry']}{', ' + e['doi'] if e['doi'] else ''})")
                 else: break
             else: out[i] = ("part missing", f"a part of the crystal is missing from the file: {why[0]}. What is missing fills part of the space, {narrow}")
+        same = lambda c: (c["n"], sum(c["metals"].values()), {e for e in c["elements"] if e not in c["metals"]}); model = lambda r: (r["label"] or "").startswith("metal replaced")
+        for i in self.of:          # a computer model with another metal lacks what the crystal lacks that it was made from
+            if i in out or not all(map(model, self.of[i])) or not self.fact(i).get("metals"): continue
+            for r in self.of[i]:
+                if hit := next(((out[j], q) for _, j, q in self.crystal.get(evidence.crystal(r["ref"]), ()) if j in out and not model(q) and same(self.fact(j)) == same(self.fact(i))), None):
+                    out[i] = (hit[0][0], f"it is a computer model made from {self.place(hit[1])} by replacing a metal, and that file is incomplete: {hit[0][1]}"); break
         return out
 
     def place(self, r): return "/".join(x for x in (r["dataset"], r["part"], r["name"]) if x)
@@ -211,7 +235,7 @@ class Screen:
 
     def check(self):
         """Checks A to G for every distinct structure, each only for those that got that far."""
-        ids = [i for i in self.of]; self.lost = self.incomplete(); self.early = {i: judge.early(self.fact(i), self.label(i), self.lost.get(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
+        ids = [i for i in self.of]; self.skeletons(); self.balances(); self.lost = self.incomplete(); self.early = {i: judge.early(self.fact(i), self.label(i), self.lost.get(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
         self.compute("opening", go, do_opening, self.limits["zeo_s"]); ok = self.key["opening"]; have = self.st.keys("opening"); self.opening = {i: r for i, r in self.st.all("opening", set(go)) if have[i] == ok}
         opens = {i for i in self.of for r in self.of[i] if evidence.opens(r, self.fact(i))}; own = opens | {i for i in self.of for r in self.of[i] if evidence.own(r["doi"], self.fact(i))}; bends = evidence.elements_of_flexible(self.refs); wide = {i for i in go if self.opening[i].get("verdict") in ("pass", "review")}; kin = {evidence.loose(self.fact(i)) for i in wide | opens} - {None}
         named = [i for i in go if i in wide or i in own or evidence.loose(self.fact(i)) in kin or any(e <= set(self.fact(i)["elements"]) for e in bends)]          # the only structures for which it matters which framework they are
@@ -223,7 +247,13 @@ class Screen:
         for i, r in self.st.all("rings", set(ring)):
             if have[i] == self.key["rings"]: self.fact(i)["rings"] = r.get("rings", {})
         flat = [i for i in fits if self.fact(i)["rank"] < 3 and judge.status(judge.pore(self.opening[i], self.fits.get(i), self.flex.get(self.core(i)), self.opens.get(self.core(i))))[0] not in (judge.FAIL, judge.OPEN)]
-        self.compute("hold", flat, do_hold, self.limits["property_s"]); have = self.st.keys("hold"); self.hold = {i: r for i, r in self.st.all("hold", set(flat)) if have[i] == self.key["hold"]}; self.verdicts = {i: self.verdict(i) for i in ids}
+        self.compute("hold", flat, do_hold, self.limits["property_s"]); have = self.st.keys("hold"); self.hold = {i: r for i, r in self.st.all("hold", set(flat)) if have[i] == self.key["hold"]}; self.verdicts = {i: self.verdict(i) for i in ids}; self.bare()
+
+    def bare(self):
+        """Which metals of the passing structures have a place for one more ligand, for the warnings. The rule of the cleaning misses many of them."""
+        ids = [i for i, v in self.verdicts.items() if v["status"] == judge.PASS]; self.compute("bare", ids, do_bare, self.limits["property_s"]); have = self.st.keys("bare")
+        for i, r in self.st.all("bare", set(ids)):
+            if have[i] == self.key["bare"] and "of" in r: times = sum(self.fact(i)["metals"].values()) / r["of"]; self.facts[self.sha_of[i]] = self.fact(i) | dict(open_metals={e: round(n * times) for e, n in r["metals"].items()})          # per cell of the file
 
     def merge(self):
         """Let every version of one crystal count as one framework, and note for each framework which file proves that it was made."""
@@ -268,8 +298,9 @@ class Screen:
 
     def part(self, i): return "; ".join(sorted({r["label"] or "" for r in self.of[i]}))
 
-    def charges(self, tool, ids, atoms=4000, most=24):
-        """Charges, the largest structures first. Starting the programs takes longer than a small structure does, so small ones go in batches."""
+    def charges(self, ids, atoms=4000, most=24):
+        """PACMAN's charges, the largest structures first. Starting the program takes longer than a small structure does, so small ones go in batches."""
+        tool = "pacman"
         have = self.st.keys(tool); todo = sorted((i for i in ids if have.get(i) != self.key[tool]), key=lambda i: -self.fact(i)["n_calc"]); jobs = []
         if not todo: return
         for i in todo:
@@ -287,9 +318,9 @@ class Screen:
         s = self.limits["property_s"]; self.compute("contacts", ids, do_contacts, s); self.compute("room", ids, do_room, s)
         for tool, stage in (("pacman", "water"), ("eqeq", "water_eqeq")):
             if "water" in self.unavailable: continue
-            self.charges(tool, ids); self.compute(stage, ids, do_water, s, (tool,)); self.compute(f"{stage}_sites", [i for i, r in self.st.all(stage, set(ids)) if r.get("converged") is False], do_settle, s, (tool,))
+            self.charges(ids) if tool == "pacman" else self.compute("eqeq", ids, do_eqeq, s); self.compute(stage, ids, do_water, s, (tool,)); self.compute(f"{stage}_sites", [i for i, r in self.st.all(stage, set(ids)) if r.get("converged") is False], do_settle, s, (tool,))
         if "levulinic_acid" not in self.unavailable: self.compute("acid", ids, do_acid, s)
-        self.compute("geometry", ids, do_geometry, s); self.compute("without_metal", ids, do_without_metal, s)
+        self.compute("geometry", ids, do_geometry, s); self.compute("without_metal", ids, do_without_metal, s); self.compute("heavy_size", ids, do_heavy_size, s); vars(self).pop("heavy_size", None)
 
     def rows(self, best) -> list:
         """One row per passing framework with the values it is ordered by."""
@@ -336,7 +367,7 @@ def main(args):
     p = argparse.ArgumentParser(prog="bin/run.py screen", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("folder"); p.add_argument("--pilot-only", action="store_true"); p.add_argument("--full", action="store_true"); p.add_argument("--out"); p.add_argument("--workers", type=int); p.add_argument("--heavy-hours", type=float); p.add_argument("--export", nargs="+", metavar="ID"); a = p.parse_args(args)
     if not Path(a.folder).is_dir(): raise SystemExit(f"{a.folder} is not a folder")
-    from . import gate, heavy
+    from . import gate
     if a.export:
         from . import outputs
         s = Screen(a.folder, a.out, a.workers); s.files = s.st.files(); L = {r["mof_id"] for r in csv.DictReader(open(s.out / "structures.csv", encoding="utf-8")) if r["mof_id"] in a.export}; have = s.st.keys("clean"); rows = [r for r in s.files if r["sha"] in have]; s.read(rows); s.group(rows); s.evidence(); s.check(); s.stage_keys = {}

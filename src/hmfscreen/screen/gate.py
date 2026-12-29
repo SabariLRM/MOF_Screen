@@ -53,7 +53,7 @@ def again(s, n=3) -> tuple:
     from . import main
     bad, done = [], Counter()
     for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry),
-                        ("rings", main.do_rings), ("without_metal", main.do_without_metal), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
+                        ("rings", main.do_rings), ("skeleton", main.do_skeleton), ("balance", main.do_balance), ("bare", main.do_bare), ("without_metal", main.do_without_metal), ("eqeq", main.do_eqeq), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
         have = s.st.keys(stage)
         for i in [i for i in sorted(s.fits) if i in have][:n]:
             a = s.st.get(stage, i)

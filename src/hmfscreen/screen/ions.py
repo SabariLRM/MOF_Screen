@@ -11,13 +11,15 @@ tetraphenylphosphonium may go as well. Four signs give them away.
 - Three oxygens that carry nothing sit on one sulfur: a sulfonate, which is an anion in any crystal grown from water or a common solvent.
 
 A file with one of these signs is cleaned once more with the rules below. An ion stays. What may be one stays unless the rest of the structure is neutral without it.
+Whether it is neutral is then told by balance.py, which counts porphyrins and some other linkers right that the first cleaning miscounts. For that reason every file
+in which the first cleaning could not tell the charge of a molecule gets the second look, too.
 """
 from __future__ import annotations
 import contextlib, re
 from collections import Counter
 import numpy as np
 from ase.data import atomic_numbers
-from . import clean
+from . import balance, clean
 
 NEUTRAL = {"He", "Ne", "Ar", "Kr", "Xe", "N2", "O2", "NO", "N2O", "O2S", "S8", "P4", "F6S"}          # neutral without carbon and hydrogen, atoms in alphabetical order
 ONE_BOND = ("H", "F", "Cl", "Br", "I")
@@ -34,13 +36,12 @@ def doubtful(c) -> bool:
     q = c.get("charge") or {}; poor = q.get("verdict") == "unbalanced" and q["metal_charge_required"] > q["reachable"][1]
     for a in c.get("audit") or ():
         told = a.get("reason") == "neutral molecule bound to nothing"
-        if a["action"] != "removed" or not (told or str(a.get("reason")).startswith("its charge cannot be told")) or a["what"].startswith("water"): continue
+        if str(a.get("reason")).startswith("its charge cannot be told"): return True
+        if a["action"] != "removed" or not told or a["what"].startswith("water"): continue
         f = a["what"].split("(")[-1].rstrip(")")
-        if not re.fullmatch(r"([A-Z][a-z]?\d*)+", f):
-            if told: return True
-            continue          # named without a formula: an oxygen with more than three hydrogens
+        if not re.fullmatch(r"([A-Z][a-z]?\d*)+", f): return True          # named without a formula: an oxygen with more than three hydrogens
         n = Counter({e: int(k or 1) for e, k in re.findall(r"([A-Z][a-z]?)(\d*)", f)})
-        if odd(n) or (uneven(n) and not n["C"] and not n["H"]) or (n["S"] and n["O"] >= 3) or told and (crowded(n) or bare(n) or poor and n["N"]): return True
+        if odd(n) or (uneven(n) and not n["C"] and not n["H"]) or (n["S"] and n["O"] >= 3) or crowded(n) or bare(n) or poor and n["N"]: return True
     return False
 
 
@@ -63,17 +64,18 @@ def look(f, comp) -> str | None:
 @contextlib.contextmanager
 def rules():
     """The cleaning with the second look inside it."""
-    loose, charge = clean.loose, clean.Graph.fragment_charge
+    loose, charge, total = clean.loose, clean.Graph.fragment_charge, clean.Graph.balance
     def fragment_charge(self, comp):
-        q = charge(self, comp); k = look(self, comp) if q == 0 else None
-        return q if k is None else 1 if k == "cation" else None
+        q = charge(self, comp)
+        if any(self.metal[j] for i in comp for j, _ in self.nb[i]): return balance.linker(self, comp)
+        k = look(self, comp) if q == 0 else None; return q if k is None else 1 if k == "cation" else None
     def again(f, comp):
         k, name = loose(f, comp)
         if k == "ion" or not (x := look(f, comp)): return k, name
         return ("unclear" if x == "unclear" else "ion"), f"{name} (charge unknown)" if x == "ion" else name
-    clean.loose, clean.Graph.fragment_charge = again, fragment_charge
+    clean.loose, clean.Graph.fragment_charge, clean.Graph.balance = again, fragment_charge, balance.balance
     try: yield
-    finally: clean.loose, clean.Graph.fragment_charge = loose, charge
+    finally: clean.loose, clean.Graph.fragment_charge, clean.Graph.balance = loose, charge, total
 
 
 def process(raw, name="x") -> dict:

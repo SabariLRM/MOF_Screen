@@ -9,7 +9,7 @@ from ase import Atoms
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import baseline, clean, discover, evidence, feed, gate, heavy, hold, insert, ions, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, store, warn
+from hmfscreen.screen import balance, baseline, clean, discover, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -147,11 +147,67 @@ def test_09_unsupported_elements_fail_check_a(): c = dict(cleaned(MIL), elements
 def test_10_overlapping_atoms_fail_check_b(): a = atoms(MIL).copy(); a += Atoms("C", positions=[a.positions[[*a.symbols].index("C")] + (0.5, 0, 0)]); v = judge.verdict(proc(a)); assert (v["status"], v["check"]) == (judge.FAIL, "B") and "overlaps" in v["reason"]
 
 
+def test_10_wrong_hydrogens_or_ions_are_a_doubt_about_the_file():
+    a = atoms(MIL).copy(); h = a.positions[[*a.symbols].index("H")]; c = proc(a + Atoms("H", positions=[h + (0.6, 0, 0)])); assert "too_many_neighbours" in c["defects"] and judge.verdict(c)["check"] == "B"          # what the file shows cannot be
+    ion = lambda r: [("Cl", (0, 0, 0))] + [("O", tuple(r * np.array(v) / 3**0.5)) for v in ((1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1))]; d = proc(plus(MIL, ion(1.22))); assert "impossibly_short_bonds" in d["defects"]          # a turning perchlorate looks too small
+    e = proc(plus(MIL, ion(1.30))); own = skeleton.check(e["cif"]); assert "impossibly_short_bonds" in e["defects"] and own["usual"] and ("B", judge.PASS) in [t[:2] for t in judge.early(dict(e, skeleton=own))]          # 1.30 A is within 10% of the usual 1.42 A
+    for x in (c, d):
+        own = skeleton.check(x["cif"]); y = dict(x, skeleton=own); s = judge.early(y); assert own["defects"] == {} and ("B", judge.REVIEW) in [t[:2] for t in s] and judge.status(s)[0] == judge.REVIEW and "doubt about the file" in judge.status(s)[2]
+        wide = dict(verdict="pass", limiting_A=8.0, largest_cavity_A=9.0, along_a_A=8.0, along_b_A=0.0, along_c_A=0.0, accuracy="full"); v = judge.verdict(y, wide, dict(fits=True, attempts=5)); assert v["status"] == judge.REVIEW and not v["apart"]
+        assert judge.verdict(y, wide, dict(fits=True, attempts=5), hold=dict(touch=True, gap_A=0.0))["check"] == "B" and judge.verdict(dict(y, rank=2), wide, dict(fits=True, attempts=5), hold=dict(touch=True, gap_A=3.0))["apart"]
+    b = proc(atoms(MIL) + Atoms("C", positions=[atoms(MIL).positions[[*atoms(MIL).symbols].index("C")] + (0.5, 0, 0)])); own = skeleton.check(b["cif"]); assert own["defects"] and judge.verdict(dict(b, skeleton=own))["status"] == judge.FAIL          # two carbons in one place are no such case
+
+
 def test_11_formula_and_charge():
     c = cleaned(MIL); assert c["charge"]["verdict"] == "balanced" and judge.early(c)[-1][:2] == ("C", judge.PASS)
     q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q)[-1][:2] == ("C", judge.FAIL) and judge.early(q, "neutral")[-1][:2] == ("C", judge.REVIEW)
     assert judge.early(dict(c, charge=dict(c["charge"], verdict="undetermined")))[-1][:2] == ("C", judge.PASS)          # not knowing the charge is not a failure
     f = clean.Graph(Atoms("SCN", positions=[(0, 0, 0), (1.63, 0, 0), (2.79, 0, 0)], cell=[20] * 3, pbc=True)); assert f.fragment_charge({0, 1, 2}) == -1
+
+
+@functools.lru_cache
+def molecule(smiles, drop=0) -> Atoms:
+    """A molecule in an empty box, relaxed with a force field. drop: remove this many hydrogens from nitrogen."""
+    from rdkit import Chem; from rdkit.Chem import AllChem
+    m = Chem.AddHs(Chem.MolFromSmiles(smiles)); assert AllChem.EmbedMolecule(m, randomSeed=7) == 0; AllChem.UFFOptimizeMolecule(m, 2000); x = m.GetConformer().GetPositions(); a = Atoms([t.GetSymbol() for t in m.GetAtoms()], positions=x - x.mean(0) + 15, cell=[30] * 3, pbc=True)
+    gone = [t.GetIdx() for t in m.GetAtoms() if t.GetSymbol() == "H" and t.GetNeighbors()[0].GetSymbol() == "N"][:drop]; del a[gone]; return a
+
+
+PORPHINE, BODIPY, BIPYRROLE = "C1=CC2=CC3=CC=C(N3)C=C4C=CC(=N4)C=C5C=CC(=CC1=N2)N5", "C1=CC2=CC3=CC=CN3[B-](F)(F)[N+]2=C1", "c1cc([nH]c1)-c1ccc[nH]1"
+def told(a) -> tuple: f = balance.Graph(a); c = max(f.fragments, key=len); return balance.RULE(f, c), f.fragment_charge(c)
+
+
+def test_11_linkers_whose_charge_the_first_rule_miscounts():
+    zinc = molecule(PORPHINE, 2); n = zinc.positions[zinc.symbols == "N"].mean(0); assert told(molecule(PORPHINE)) == (-2, 0) and told(zinc + Atoms("Zn", positions=[n])) == (-4, -2)
+    bodipy = molecule(BODIPY).copy(); at = bodipy.positions[bodipy.symbols == "N"]; out = bodipy.positions[bodipy.symbols == "B"][0] - at.mean(0); del bodipy[[k for k, x in enumerate(bodipy.symbols) if x in "BF"]]; assert told(bodipy + Atoms("Zn", positions=[at.mean(0) + 1.55 * out / np.linalg.norm(out)])) == (-2, -1)          # a dipyrrin
+    assert told(molecule(BIPYRROLE)) == (0, 0)                                          # two pyrroles joined by one bond keep their hydrogens and their charge
+    assert told(molecule("[O-][n+]1ccccc1")) == (1, 0) and told(molecule("c1ccn2ncnc2n1")) == (1, 0) and told(molecule("C[n+]1ccccc1"))[1] == 1          # an N-oxide, a triazolopyrimidine, a true pyridinium
+    assert told(molecule("N#CC(C#N)=C1C=CC(=C(C#N)C#N)C=C1"))[1] is None and told(molecule("[cH-]1cccc1"))[1] is None and told(molecule("[O-]C(=O)c1ccc(cc1)C([O-])=O")) == (-2, -2)          # TCNQ, cyclopentadienyl, terephthalate
+
+
+def test_11_metals_need_a_charge_they_have(monkeypatch):
+    def rule(metal, need, reach, extra=None):
+        a = atoms(HKUST).copy(); a.symbols[a.symbols == "Cu"] = metal; f = balance.Graph(a); monkeypatch.setattr(type(f), "charge_balance", lambda self: dict(verdict="unbalanced", metal_charge_required=need, reachable=list(reach), bare_oxygens=0)); return f.balance()
+    n = int(sum(atoms(HKUST).symbols == "Cu")); assert rule("Rh", 2 * n, (3 * n, 3 * n)).get("unusual_state") and rule("Zn", n, (2 * n, 2 * n))["verdict"] == "unbalanced"          # rhodium(II) has compounds, zinc(I) would excuse missing ions
+    r = rule("Al", 2 * n, (3 * n, 3 * n)); assert r["verdict"] == "node_hydroxide_unclear" and r["surplus_charge"] == n          # each aluminium has a bare place, where the solvent may have taken a hydroxide along
+    assert rule("Al", 2 * n - 1, (3 * n, 3 * n))["verdict"] == "unbalanced" and rule("Zn", n, (2 * n, 2 * n))["verdict"] == "unbalanced"
+    c = dict(cleaned(HKUST), charge=r); assert judge.early(c)[-1][:2] == ("C", judge.PASS) and "hydroxide" in warn.warnings(c, {})["charge"]
+
+
+def test_11_the_new_balance_replaces_the_one_of_the_cleaning(screen):
+    s = screen; s.read(s.files); s.group(s.files); s.balances(); i = next(i for i in s.of if i[0] == "S" and "Al" in s.fact(i)["metals"]); assert s.fact(i)["charge"]["verdict"] == "balanced" and s.st.keys("balance")[i] == s.key["balance"]
+    assert balance.ask(dict(metals={"Zn": 1}, charge=dict(verdict="undetermined", unusual_state=True))) and not balance.ask(dict(metals={"Zn": 1}, charge=dict(verdict="undetermined"))) and not balance.ask(dict(unreadable="x"))
+
+
+def test_bare_metals_have_a_free_corner():
+    corner = lambda *v, d=1.9: [tuple(d * np.array(x) / np.linalg.norm(x)) for x in v]; o = [(1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, -1), (0, 0, 1)]
+    def bare(el, places, sink=0.0, more=()): f = Graph(Atoms(el + "O" * len(places) + "".join(e for e, _ in more), positions=[(0, 0, -sink), *places, *(p for _, p in more)], cell=[15] * 3, pbc=True)); assert len(f.nb[0]) == len(places); return len(balance.places(f)), len(clean.open_sites(f))
+    assert bare("Al", corner(*o)) == (0, 0) and bare("Al", corner(*o[:5]))[0] == 1 and bare("Al", corner(*o[:5]), 0.15) == (1, 0)          # whole octahedron; without its tip; with the metal drawn towards the fifth oxygen, which the old rule misses
+    assert bare("Zn", corner((1, 1, 1), (-1, -1, 1), (-1, 1, -1), (1, -1, -1), d=1.95))[0] == 0 and bare("Pd", corner(*o[:4], d=2.0))[0] == 0 and bare("Ni", corner(*o[:4]))[0] == 1
+    f = Graph(atoms(HKUST)); assert len(balance.places(f)) == len(clean.open_sites(f)) == int(f.metal.sum()) and balance.places(f, {"Al"}) == [] and balance.places(Graph(atoms(UIO))) == []          # paddle wheels are open on the outside only
+    a = atoms(HKUST).copy(); g = Graph(a); cu = np.where(g.metal)[0]; add = []
+    for m in cu: w = np.array([x for _, x in g.nb[m]]).sum(0); add.append(a.positions[m] - 2.15 * w / np.linalg.norm(w))
+    assert balance.places(Graph(a + Atoms("O" * len(add), positions=add))) == []          # with water on every copper the other copper blocks the last place
 
 
 def test_11_files_without_their_ions(screen):
@@ -168,7 +224,12 @@ def test_11_files_without_their_ions(screen):
         assert set(case("charged;x")) == {i} and "ABCDEF.cif holds" in case("charged;x")[i] and "missing" in case("charged;x", "OTHERS")[i]
         assert "same crystal" in case(None)[i] and case("neutral;x") == {} and case(None, "OTHERS") == {} and case(None, core="h") == {} and case(None, flags=("counterions",)) == {}
         assert case("charged;x", "OTHERS", charge="node_protons_missing") == {} and set(case("charged;x", charge="node_protons_missing")) == {i}
+        assert set(case("charged;x", "OTHERS", charge="node_hydroxide_unclear")) == {i}          # too much positive charge and a collection that says so: an anion is missing, not a proton too many
         assert "no ion was found" in case("framework charged;x", "OTHERS")[i] and case("framework charged;x", "OTHERS", flags=("counterions",)) == {}          # a collection that keeps the ions
+        s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", "charged;x"), j: row(j, "ABCDEF", "metal replaced by computer")})          # a computer model of the same crystal lacks the same ions
+        for x, m in ((i, {"Zn": 4}), (j, {"Zn": 2, "Cd": 2})): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=[], core="g", nets=1, n=99, elements=sorted({"C", "O", *m}), metals=m, volume=900.0, charge=dict(verdict="balanced"))
+        out = s.incomplete(); assert set(out) == {i, j} and out[j][0] == "ions missing" and "computer model made from" in out[j][1]
+        s.facts[s.sha_of[j]]["n"] = 98; assert set(s.incomplete()) == {i}
     finally: s.of.clear(); s.of.update(old[0]); s.facts.update(old[1])
     assert [evidence.crystal(x) for x in ("d0cc03472j2_4_FSR_pacman", "c8ce01015c2_3_ion_pacman", "ABCDEF01", None)] == ["d0cc03472j2_4", "c8ce01015c2_3", "ABCDEF01", ""]
 
@@ -406,6 +467,13 @@ def test_38_a_failed_job_changes_nothing_else(tmp_path):
     q = list(csv.DictReader(open(tmp_path / "heavy_computation_queue.csv"))); bad = [r for r in q if r["status"] == "failed"]; assert {r["mof_id"] for r in bad} == {ids[1]} and all(r["reason"] == "SCF did not converge" for r in bad) and [r["rank"] for r in q] == sorted((r["rank"] for r in q), key=int)
 
 
+def test_38_the_queue_says_what_is_too_large_for_this_computer(tmp_path):
+    s = Heavy(tmp_path, 12); ids = [r["id"] for r in s.ranking]; s.fact = lambda i: dict(metals={"Cu": 1} if i == ids[2] else {"Zn": 1}); s.st.put("heavy_size", [(i, "k", dict(atoms=n)) for i, n in zip(ids, (1200, 400, 100, 100))])
+    s.go(0); q = {(r["mof_id"], r["task"], r["molecule"]): r for r in csv.DictReader(open(tmp_path / "heavy_computation_queue.csv"))}; at = lambda k, t: (r := q[ids[k], t, "HMF"])["status"] + ": " + " ".join(r["reason"].split()[:2])
+    assert [at(k, "UMA binding estimate") for k in range(4)] == ["not applicable: 1,200 atoms", *["queued: "] * 3] and [at(k, "DFT check") for k in range(5)] == ["not applicable: 1,200 atoms", "not applicable: 400 framework", "not applicable: Cu: a", *["queued: "] * 2]
+    assert "more than 1,000 atoms): 1 of the first 10, 1 of all 12 ranked frameworks" in (tmp_path / "heavy_computation.md").read_text() and heavy.size(cif(atoms(ZIF)))["atoms"] == len(atoms(ZIF)) and heavy.size(cif(atoms(MIL)))["atoms"] > len(atoms(MIL))
+
+
 def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):
     s = Heavy(tmp_path, 4); s.go(0); assert s.log == [] and heavy.progress(s)["next"]["rank"] == 1 and "no time was given" in (tmp_path / "heavy_computation.md").read_text()
     stop = SimpleNamespace(n=0); real = s.work
@@ -488,6 +556,16 @@ def test_zinc_oxide_clusters_fail_in_water_unless_their_own_paper_says_otherwise
     z = evidence.stable(cpm, "B", [], None, "10.1021/jacs.8b08316"); assert z["call"] == "supported" and z["evidence"] == "this_framework"
 
 
+def test_the_second_charges_follow_the_package_and_belong_to_the_crystal():
+    t = cleaned(ZIF)["cif"]; a = pores.load(t).atoms; C = np.array(a.cell); sym = [*map(str, a.symbols)]; x = a.get_scaled_positions(); q = np.array(props.charge("eqeq", [t])[0]["q"]); own = eqeq.solve(x @ C, C, sym, split=50.0, cells=2)
+    assert abs(own - q).max() < 0.0016          # with the package's sums its charges, which it rounds to 0.001 and then makes neutral by changing the first atoms by 0.001
+    c = eqeq.charges(t); z = np.array(c["q"]); assert "10.1021/jz3008485" in c["tool"] and abs(z.sum()) < 1e-3 and z[[s == "Zn" for s in sym]].min() > 0.5 and z[[s == "N" for s in sym]].max() < 0
+    for y, k in ((eqeq.solve(((x + (0.31, 0.17, 0.44)) % 1) @ C, C, sym, split=5.5), 1), (eqeq.solve(np.r_[x @ C, (x + (0, 0, 1)) @ C], C * np.array([[1], [1], [2]]), sym * 2), 2)): assert abs(y - np.tile(z, k)).max() < 1e-5          # neither the origin, nor the splitting, nor the choice of cell
+    away = eqeq.solve(((x + (0.31, 0.17, 0.44)) % 1) @ C, C, sym, split=50.0, cells=2); assert abs(away - own).max() > 0.01          # the package's sums do depend on the origin
+    u = a.copy(); u.symbols[sym.index("Zn")] = "U"; assert "U" in eqeq.charges(proc(u)["cif"])["not_assessed"]
+    b = a.copy(); n = sym.index("C"); b += Atoms("C", positions=[b.positions[n] + (0.45, 0, 0)]); r = eqeq.charges(db.cif_text(b, name="t")); assert "q" not in r and ("no stable solution" in r["not_assessed"] or "more than it can carry" in r["not_assessed"])
+
+
 def test_faster_charges_are_the_packages_own(tmp_path):
     import subprocess
     new = prov.ROOT / "bin/pacman_run.py"; line = "pmcharge.CIF2json, Spacegroup.equivalent_sites = graph, sites\n"; t = new.read_text(); assert t.count(line) == 1; (tmp_path / "as_is.py").write_text(t.replace(line, "")); got = []; text = cleaned(MIL)["cif"]
@@ -497,9 +575,10 @@ def test_faster_charges_are_the_packages_own(tmp_path):
 
 
 def test_the_report_lists_frameworks_that_are_made_and_known_to_survive(screen, monkeypatch):
-    stand_in(screen, monkeypatch); screen.run(screen.files, "full"); s = screen; R = s.ranking; row = {r["mof_id"]: r for r in report.outputs_rows(s)}; assert report.known(s, R, row) == []          # nothing says who made them
+    stand_in(screen, monkeypatch); screen.run(screen.files, "full"); s = screen; R = s.ranking; row = {r["mof_id"]: r for r in report.outputs_rows(s)}; L = report.known(s, R, row)
+    assert "surviving in acid" in L[0] and "(1 here)" in L[0] and any("| UiO-66 | Zr |" in x and "10.1038/srep16613) | 2 | PASS |" in x for x in L) and not any("near pH 7 (" in x for x in L)          # UiO-66 was made for an HMF test; nothing says so of the others
     made = {i: dict(r, synthesis_status="made", structure_doi="10.1/x") for i, r in row.items()}; L = report.known(s, R, made); mil = next(r for r in R if row[r["id"]]["stability_pH_7"] == "supported")
-    assert "(1 here)" in L[0] and any(f"| {mil['rank']} | MIL-53(Al) |" in x and "10.1/x" in x and s.stability(mil["id"])["B"]["doi"] in x for x in L) and len(R) > 1
+    assert len(R) > 1 and sum("(1 here)" in x for x in L) == 2 and any(f"| {mil['rank']} | MIL-53(Al) |" in x and "10.1/x" in x and s.stability(mil["id"])["B"]["doi"] in x for x in L) and sum("only less known" in x for x in L) == 1
 
 
 def test_the_open_database_names_the_paper_behind_a_refcode(monkeypatch):

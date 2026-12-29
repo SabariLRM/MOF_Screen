@@ -20,13 +20,18 @@ def early(c, label=None, lost=None) -> list:
     if odd := [e for e in c["elements"] if e not in RVDW]: return [("A", FAIL, f"no atomic radius for {', '.join(odd)}")]
     out = [("A", PASS, None)]
     if "disorder_unresolved" in c["flags"]: return [*out, ("B", OPEN, "the file superimposes alternative atom positions without saying which belong together")]
-    if d := c["defects"]: return [*out, ("B", FAIL, "; ".join(f"{v['n']} {k.replace('_', ' ')} ({', '.join(v['first'][:3])})" for k, v in d.items()))]
+    soft = None
+    if d := c["defects"]:
+        why = "; ".join(f"{v['n']} {k.replace('_', ' ')} ({', '.join(v['first'][:3])})" for k, v in d.items()); own = c.get("skeleton")
+        if own is None or own["defects"]: return [*out, ("B", FAIL, why)]
+        soft = None if own.get("usual") else f"{why}. {own['note']}, so this is a doubt about the file and not a definite failure"
     if not c["rank"] and "held_by_long_bonds" not in c["flags"]: return [*out, ("B", FAIL, "no chain of bonds runs through the crystal: the file holds separate molecules, not a framework")]
-    out.append(("B", PASS, None)); q = c["charge"]
+    out.append(("B", REVIEW, soft) if soft else ("B", PASS, None)); q = c["charge"]
     if not c["metals"] or "C" not in c["elements"]: return [*out, ("C", FAIL, "no metal: not a metal-organic framework" if not c["metals"] else "no carbon: not a metal-organic framework")]
     if q["verdict"] == "unbalanced":
         need, (lo, hi) = q["metal_charge_required"], q["reachable"]; why = f"the formula does not balance: the other atoms need {need:+d} from the metals, which can give {lo:+d}" + (f" to {hi:+d}" if hi != lo else "") + ". Counterions or hydrogens are missing or surplus"
-        return [*out, ("C", REVIEW, why + "; its collection calls it neutral, so the two disagree") if label == "neutral" else ("C", FAIL, why)]
+        doubt = "; its collection calls it neutral, so the two disagree" if label == "neutral" else "; but hydrogens or ions are drawn wrongly in this file, so its formula is not reliable" if soft else None
+        return [*out, ("C", REVIEW, why + doubt) if doubt else ("C", FAIL, why)]
     return [*out, ("C", REVIEW, lost[1]) if lost else ("C", PASS, None)]
 
 
@@ -81,10 +86,11 @@ def verdict(c, z=None, fit=None, stab=None, flex=None, label=None, opens=None, l
     """Everything about one structure. stab: {case: stability call}. hold: whether its parts touch, for chains, layers and cages."""
     steps = early(c, label, lost)
     if status(steps)[0] not in (FAIL, OPEN): steps += pore(z, fit, flex, opens)
-    if hold and status(steps)[0] not in (FAIL, OPEN): steps = [apart(c, hold) if s[0] == "B" else s for s in steps]
+    away = apart(c, hold) if hold and status(steps)[0] not in (FAIL, OPEN) else None
+    if away and away[1] != PASS: steps = [away if s[0] == "B" else s for s in steps]
     done = status(steps); cases = {}
     for k in CASE:
         mine = [*steps, stability(stab[k])] if done[0] not in (FAIL, OPEN) and stab else steps; cases[k] = dict(zip(("status", "check", "reason"), status(mine)), steps=mine)
     a, b = cases["A"], cases["B"]; best = min((a, b), key=lambda x: (PASS, REVIEW, OPEN, FAIL).index(x["status"])); differ = a["status"] != b["status"]
     note = "; ".join(f"{CASE[k]}: {x['status']}" + (f" ({CHECKS[x['check']]})" if x["check"] else "") for k, x in cases.items()) if differ else None
-    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps), missing=lost[0] if lost and any(s[:2] == ("C", REVIEW) for s in steps) else None, apart=any(s[:2] == ("B", REVIEW) for s in steps))
+    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps), missing=lost[0] if lost and any(s[:2] == ("C", REVIEW) for s in steps) else None, apart=bool(away) and away[1] == REVIEW)

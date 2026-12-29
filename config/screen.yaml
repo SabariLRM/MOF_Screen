@@ -109,6 +109,59 @@ no_proof_of_synthesis:
 # Collections made by the same people, or that share their file names. Two of them do not confirm each other.
 same_makers: [[coremof2024, CSD-modified, SI], [CSD_MOF_Collection, CSD_MOF_Collection-2]]
 
+# Names that the papers of crystal structures give their frameworks, for the tables only. Entered where the title or abstract leaves no doubt which framework a file shows. Where it names several, they are
+# told apart by metals, by elements (has, lacks), by carbon atoms per metal atom, or by the number of nets.
+names_in_papers:
+  - {doi: 10.1002/adma.201704792, name: "UTSA-110a"}
+  - {doi: 10.1002/anie.201106615, name: "PCN-80"}
+  - {doi: 10.1021/acs.chemmater.0c01944, name: "Ru-HKUST-1"}
+  - {doi: 10.1021/acsami.7b00918, name: "BUT-14", lacks: [N]}
+  - {doi: 10.1021/acsami.7b00918, name: "BUT-15", has: [N]}
+  - {doi: 10.1021/acsami.8b03987, name: "BUT-39"}
+  - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Tb)", metals: [Tb]}
+  - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Tm)", metals: [Tm]}
+  - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Y)", metals: [Y]}
+  - {doi: 10.1021/acsmaterialslett.4c00317, name: "BUT-47(Yb)", metals: [Yb]}
+  - {doi: 10.1021/ic201376t, name: "MOF-143", lacks: [N], carbon_per_metal: 18}
+  - {doi: 10.1021/ic201376t, name: "MOF-388", has: [N]}
+  - {doi: 10.1021/ic201376t, name: "MOF-399", lacks: [N], carbon_per_metal: 30}
+  - {doi: 10.1021/ic502730y, name: "MIL-47 (vanadium(III) form)", metals: [V]}
+  - {doi: 10.1021/ic901073w, name: "PCN-20"}
+  - {doi: 10.1021/ja507269n, name: "PCN-600(Co)", metals: [Co, Fe]}
+  - {doi: 10.1021/ja507269n, name: "PCN-600(Cu)", metals: [Cu, Fe]}
+  - {doi: 10.1021/ja507269n, name: "PCN-600(Fe)", metals: [Fe]}
+  - {doi: 10.1021/ja507269n, name: "PCN-600(Mn)", metals: [Fe, Mn]}
+  - {doi: 10.1021/ja507269n, name: "PCN-600(Ni)", metals: [Fe, Ni]}
+  - {doi: 10.1021/ja5111317, name: "one of PCN-228 to PCN-230"}
+  - {doi: 10.1021/ja512973b, name: "one of NU-1101 to NU-1104"}
+  - {doi: 10.1021/jacs.0c01626, name: "Fe-HAF-1"}
+  - {doi: 10.1021/jacs.0c05074, name: "BUT-32", nets: 2}
+  - {doi: 10.1021/jacs.0c05074, name: "BUT-33", nets: 1}
+  - {doi: 10.1021/jacs.0c07525, name: "SU-101"}
+  - {doi: 10.1021/jacs.0c10007, name: "Zr-sod-ZMOF-1 or -2"}
+  - {doi: 10.1021/jacs.6b01663, name: "BUT-12", carbon_per_metal: 13.33}
+  - {doi: 10.1021/jacs.6b01663, name: "BUT-13", carbon_per_metal: 18.67}
+  - {doi: 10.1021/jacs.7b05702, name: "PCP-31 or PCP-32"}
+  - {doi: 10.1021/jacs.8b11230, name: "MOF-818", metals: [Cu, Zr]}
+  - {doi: 10.1021/jacs.8b11230, name: "MOF-919(Sc)", metals: [Cu, Sc]}
+  - {doi: 10.1021/jacs.8b13710, name: "NU-1500-Cr", metals: [Cr]}
+  - {doi: 10.1021/jacs.8b13710, name: "NU-1500-Fe", metals: [Fe]}
+  - {doi: 10.1021/jacs.8b13710, name: "NU-1500-Sc", metals: [Sc]}
+  - {doi: 10.1021/jacs.9b13793, name: "Mg-CUK-1L"}
+  - {doi: 10.1039/b312589k, name: "MIL-68(V)"}
+  - {doi: 10.1039/c3dt32302a, name: "CFA-2", metals: [Cu]}
+  - {doi: 10.1039/c3dt32302a, name: "CFA-3", metals: [Ag]}
+  - {doi: 10.1039/c4ra16350h, name: "modified Cu-BTT"}
+  - {doi: 10.1039/c4ta00963k, name: "437-MOF"}
+  - {doi: 10.1039/c7ce01818e, name: "UOF-1"}
+  - {doi: 10.1039/c8sc01533c, name: "Hf-CAU-30", metals: [Hf, Ni]}
+  - {doi: 10.1039/c8sc01533c, name: "Zr-CAU-30", metals: [Ni, Zr]}
+  - {doi: 10.1039/c8sc05218b, name: "MIL-100(Ti)"}
+  - {doi: 10.1039/c9ta06781g, name: "DUT-8(Co)", metals: [Co]}
+  - {doi: 10.1039/c9ta06781g, name: "DUT-8(Ni)", metals: [Ni]}
+  - {doi: 10.1039/d0qi01257b, name: "SCNU-Z4"}
+  - {doi: 10.1039/d2cc01197b, name: "MFM-300(Sc)"}
+
 # Papers whose abstract gives ions in the pores, while the file of the same framework holds none. Read among the abstracts of ranked frameworks that speak of ions, charged frameworks or salts.
 ions_in_papers:
   - {doi: 10.1002/advs.201802056, formula: [C24H12Cu6N12O26Yb3], ions: "nitrate ions"}
@@ -270,7 +323,8 @@ heavy:
   widest_image_A: 11.0      # cells are repeated until every width reaches this, so that a molecule about 9 A long does not touch its images
   uma_atoms: 1000           # largest cell tried with UMA; graphics_memory decides for the rest
   graphics_memory: {share: 0.6, basis: "judgement_call: 0.6 of the 17.8 GiB that macOS recommends as the most for graphics on this computer, 10.7 GiB, so that the user's other programs keep theirs. Measured peaks: ZIF-8 with 153 atoms 4.3 GiB, NU-1000 with 573 atoms 6.5 GiB; a job that needs more is recorded as not possible"}
-  dft_atoms: 260            # largest cell for CP2K, molecule included; the limit of the original DFT stage
+  dft_atoms: 320            # largest cell for CP2K, molecule included. A judgement about time: each of a job's three runs took 350 s with 259 atoms, and the time grows with up to the cube of the size, so 320 atoms need about half an hour
+  dft_memory_GiB: 14.4      # judgement_call: 0.6 of this computer's 24 GiB, so that the user's other programs keep the rest. heavy.memory() estimates the need from the cell; empty pores cost as much as full ones
   force_eV_A: 0.05
   steps: 150
   job_hours: 2.0

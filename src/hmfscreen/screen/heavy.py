@@ -54,7 +54,7 @@ def tasks() -> list: return [("bind", g) for g in GUESTS] + [("dft", g) for g in
 def keys(s) -> dict:
     """What a stored heavy result depends on besides the structure."""
     g, l = prov.sha256(prov.ROOT / "results/guests.json"), limits(); b = key(bind, start, box, sampling, sampling.SRC, widom, widom.SRC, props.lj, props.UFF, raspa.framework_lj, raspa.spce, prov.sha256(prov.ROOT / "bin/uma_run.py"), prov.cfg("uma")["sha256"], prov.cfg("uma")["task"], g, l["widest_image_A"], l["uma_atoms"], s.key["pacman"])
-    return {("bind", x): b for x in GUESTS} | {("dft", x): key(b, single_points, dft.cp2k, dft.parse, l["dft_atoms"], sorted(dft.CLOSED_SHELL)) for x in GUESTS}
+    return {("bind", x): b for x in GUESTS} | {("dft", x): key(b, single_points, dft.cp2k, dft.parse, too_big, memory, l["dft_atoms"], l["dft_memory_GiB"], sorted(dft.CLOSED_SHELL)) for x in GUESTS}
 
 
 def box(f, q) -> tuple:
@@ -112,11 +112,24 @@ def touching(b) -> str | None:
     return "; ".join(t for _, t in sorted(out)[:3]) or None
 
 
+def memory(atoms, volume) -> float:
+    """GiB that one CP2K run of the queue needs at its peak. Measured with these settings: 0.99, 2.34 and 4.69 GiB for 3 atoms in 512, 1,331 and 2,744 cubic A, 2.68 GiB for 81 atoms in
+    1,331 cubic A and 11.0 GiB for 255 atoms in 4,859 cubic A. The density grid takes most of it, and it covers the pores as well. The rest are matrices."""
+    return 0.14 + 0.00166 * volume + 4.35e-5 * atoms ** 2
+
+
+def too_big(atoms, volume) -> str | None:
+    """Why CP2K cannot treat a cell on this computer, if so. atoms: molecule included."""
+    L = limits(); g = memory(atoms, volume or 0)
+    if atoms > L["dft_atoms"]: return f"{atoms:,} atoms with the molecule, more than the {L['dft_atoms']} that CP2K handles here in reasonable time"
+    return f"about {g:.0f} GiB of memory for a cell of {volume:,.0f} cubic A, more than the {L['dft_memory_GiB']:g} that CP2K may take here" if g > L["dft_memory_GiB"] else None
+
+
 def single_points(name, b, folder, seconds) -> dict:
     """Counterpoise-corrected PBE-D3(BJ) interaction energy at the geometry of a binding estimate. Each of the three runs is a checkpoint of its own."""
     odd = sorted(set(b["symbols"][:b["n_host"]]) - dft.CLOSED_SHELL - {"H", "B", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I", "Si"})
     if odd: raise NotPossible(f"{', '.join(odd)}: a metal whose spin state or basis set would have to be settled first")
-    if len(b["symbols"]) > limits()["dft_atoms"]: raise NotPossible(f"{len(b['symbols'])} atoms, more than the {limits()['dft_atoms']} that CP2K handles here in reasonable time")
+    if why := too_big(len(b["symbols"]), abs(np.linalg.det(cellpar_to_cell(b["cell"])))): raise NotPossible(why)
     J = {t: x for t, x in ml.cp2k_jobs({name: dict(symbols=b["symbols"], xyz=b["xyz"], n_host=b["n_host"], cell=b["cell"])}).items() if t.endswith(("complex", "full_basis"))}; folder.mkdir(parents=True, exist_ok=True); E, D, runs = {}, {}, {}
     for t, x in J.items():
         i, o = folder / f"{t}.inp", folder / f"{t}.out"
@@ -151,16 +164,16 @@ def job(s, i, task, guest) -> dict:
 
 def size(text) -> dict:
     """Atoms in the cell that keeps a molecule away from its own images."""
-    f = pores.load(text); return dict(atoms=len(box(f, np.zeros(f.n))[0]))
+    f = pores.load(text); a = box(f, np.zeros(f.n))[0]; return dict(atoms=len(a), volume_A3=float(a.get_volume()))
 
 
 def hopeless(s, i, task="bind") -> str | None:
     """Why a job that has not run cannot be done on this computer, as far as the framework's size and metals tell."""
-    if not hasattr(s, "heavy_size"): s.heavy_size = {k: r["atoms"] for k, r in s.st.all("heavy_size") if "atoms" in r}
-    n, L = s.heavy_size.get(i), limits()
-    if n is None: return None
+    if not hasattr(s, "heavy_size"): s.heavy_size = {k: r for k, r in s.st.all("heavy_size") if "atoms" in r}
+    if i not in s.heavy_size: return None
+    n, L = s.heavy_size[i]["atoms"], limits()
     if n > L["uma_atoms"]: return f"{n:,} atoms in the cell that keeps a molecule away from its images, more than the {L['uma_atoms']:,} this computer's memory takes"
-    if task == "dft" and n >= L["dft_atoms"]: return f"{n:,} framework atoms, more than the {L['dft_atoms']} that CP2K handles here in reasonable time"
+    if task == "dft" and (why := too_big(n + 3, s.heavy_size[i].get("volume_A3"))): return why          # water has three atoms, the other two more
     odd = sorted(set(s.fact(i)["metals"]) - dft.CLOSED_SHELL) if task == "dft" else []; return f"{', '.join(odd)}: a metal whose spin state or basis set would have to be settled first" if odd else None
 
 

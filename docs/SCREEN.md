@@ -32,6 +32,7 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
 | which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
 | F | `pores.fit` | D and E passed or in review, or the framework is known to open | `fit` |
+| metals that hold it | `grip.py` | a weakly bound metal that may be a loose ion or complex, D and E passed or in review | the bonds of the metals that the framework needs: `grip` |
 | kind of nitrogen ring | `stability.azoles` | zinc, copper, nickel and similar metals on five-membered nitrogen rings, D and E passed or in review | `rings` |
 | B again | `hold.py` | chains, layers and cages that got through D to F | `hold`: whether they touch each other |
 | G | `evidence.py`, `config/stability.yaml` | the framework's identity | one call per feed, not stored: it is a table lookup |
@@ -79,11 +80,18 @@ for it (`evidence.versions`). There is one exception. If the bare version is als
 parent of a series that differs in the amine on its metals. Together the two rules merge about 1,050 frameworks into others.
 
 A file that lacks hydrogens would look like a framework of its own. Entries of one CSD refcode family are determinations of one compound, so they count
-as one framework if they share the net, the number of nets, and all elements per metal atom apart from hydrogen and oxygen.
+as one framework if they share the net, the number of nets, and all elements per metal atom apart from hydrogen and oxygen (`evidence.one_crystal`).
+
+- A file from a paper's supplement and the CSD entry made from it carry different names, but their lattices agree number for number, within 1 part in 100,000 (`evidence.twins`). They are treated like one family. The net
+  may even differ here, because the article's file can hold both places of a disordered oxygen. Computer models with another metal keep the lattice of their parent and are left out.
+- One badly drawn file must not join two frameworks. SABVUN01 gives the benzene rings of MIL-53(Al) the hydrogens of the cyclohexane rings of CAU-13(Al), and for a while the two counted as one. Two versions therefore stay
+  apart if other crystals show each of them alone, in a sound and complete file, and only one family shows both.
+- About 290 ranked crystals have no bond graph, because only long bonds hold them together. They are one framework if the name of the compound and the elements apart from hydrogen agree (`evidence.unnamed`).
 
 The structures of one framework are screened one by one. The ranking has **one row per framework**, held by the passing structure with the fewest doubts
 about its file; the others are counted beside it and point to it in `structures.csv`. An organic solvent on the metals counts as two doubts, because water takes its place in use and the file shows
-neither the pores nor the walls that HMF would meet. If one crystal of a framework fails and another passes, for example a closed and an
+neither the pores nor the walls that HMF would meet. Several collections take the bound water off the metals. Such a file counts as doubtful if another file of the compound has more ligands on its metals, and
+if two files are equally good, the one with more water on its metals stands for the framework. Where only a dried file exists, the ranking says so (`stripped_water`). If one crystal of a framework fails and another passes, for example a closed and an
 open form, `failed.csv` names the one that passes. Otherwise a much-studied framework would fill the first pages.
 
 ## Evidence about a framework
@@ -91,7 +99,10 @@ open form, `failed.csv` names the one that passes. Otherwise a much-studied fram
 Published stability, flexibility and HMF uptake are listed by framework name in `config/stability.yaml`, `config/flexible.yaml`, `config/benchmark.yaml` and `config/screen.yaml`. Each name has a
 reference crystal, and every structure that is the same framework gets its evidence. `references` in `config/screen.yaml` says for the supplied files how each reference was identified, and
 `no_reference` why some measured frameworks have none. `stability_findings.csv` lists every published finding that was used with its DOI, material, level (this framework, its series, its class),
-pH, temperature and exposure time as far as they were given.
+pH, temperature and exposure time as far as they were given. In `ranking.csv` the columns `stability_tested_on_...` say whether the framework itself or a sibling of its series was tested.
+
+A name in the tables comes from this list, or from the paper behind the file if its title or abstract leaves no doubt which framework the file shows (`names_in_papers` in `config/screen.yaml`). Names of the second kind
+are for the reader only. No evidence is looked up by them.
 
 Evidence of flexibility has two levels. A framework listed under `flexible` has been shown to take up a molecule at least as large as HMF, by its narrowest width (4.14 A) and by the
 smallest circle that its projection fits into (6.65 A); a rigid crystal that is too narrow then does not reject it, and it passes with the mark `flexibility_override`. One listed under
@@ -112,6 +123,7 @@ file bytes -> clean -> skeleton, balance, ends
                     -> opening -> fit
                     -> hold
                     -> net
+                    -> grip -> rings
                     -> geometry, contacts, room, acid
                     -> pacman -> water -> water_sites
                               -> bind_* -> dft_*
@@ -130,6 +142,9 @@ while one is running; it is not queued. Heavy jobs run one at a time inside the 
 UMA may take 0.6 of the graphics memory that macOS recommends as the most. Without a cap PyTorch kept freed memory: a cell of 573 atoms
 that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that needs more than the cap is recorded as not possible.
 Keeping only the atoms near the molecule is no way round this: in a test the energies came out 5 to 35 kJ/mol too strong (`dev/uma_cut_test.py`).
+
+CP2K needs about 1.7 GiB for every 1,000 cubic A of the cell, because its density grid covers the pores as well. `heavy.memory` estimates the need from the cell. A cell that would take more than 14.4 GiB, or that holds
+more than 320 atoms with the molecule, is recorded as not possible. Open frameworks with few atoms, such as the zirconium framework ERARUM, fail by the first limit.
 
 ## What an answer can be
 
@@ -166,6 +181,12 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
 - Water's affinity uses the original pipeline's force field. Elements it lacks (lanthanides, alkaline earths, iodine and others) take UFF's published values.
 - A framework whose metal-linker class usually survives in water is still `unknown`. A class with published breakdown at the feed's pH fails;
   exceptions exist, so an individual framework may be rejected wrongly.
+- The class is read from the bonds between metals and linkers. Three things kept a file from showing it, and are now dealt with:
+  1. A hydrogen drawn on a carboxylate hides it. One file of Co-MOF-74 (`satnor04_P1_H.cif`) escaped the rule for acid in this way while the 23 others failed by it. So all files of a framework decide together
+     (`evidence.common_class`). Files whose formula balances, with nothing missing or impossible in them, decide if there are any. The larger number wins, and at a tie the weaker bond counts.
+  2. An alkali ion or a complex in the pores can touch a carboxylate, or hide the class of the rest. `grip.py` leaves out the metals of loose parts, and alkali metals if the framework reaches in as many directions without them.
+     Where only potassium or sodium holds the parts together, it stays in.
+  3. Iron or chromium can be partly +2 and partly +3, as in many Fe3O nodes. The published evidence is about carboxylates of divalent metals or of trivalent ones, so such a framework stays `unknown`.
 - In acid the rule for azolates applies only to frameworks that hold them: five-membered rings whose nitrogens carry nothing but metals. Imidazole, triazole and pyrazole rings with
   hydrogen or carbon on a nitrogen are neutral donors like pyridine. No study of those in acid was found, so they stay `unknown`. Nickel pyrazolates stay `unknown` as well, because one of
   them survives two weeks in boiling water from pH 2 to 14 (10.1039/c1sc00136a, abstract).
@@ -188,6 +209,8 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
 - A metal counts as bare if one more ligand would find room on it: at least 0.9 of the distance that its neighbours keep among themselves, and no other atom nearer than the metal
   (`balance.places`). The original rule asked for the full distance at tabulated bond lengths and missed most five-coordinate aluminium, chromium and iron. The warnings about bare metals and
   missing coordinated water rest on this.
+- A dried crystal can be open where the wet one is not. MOF-14 opens 5.4 A with bare copper and 2.8 A with water on it. If no crystal of a framework that has water on its metals lets HMF in, the file with bare
+  metals still passes, and the ranking carries the warning `closed_by_water` with the opening of the wet crystal. It is no reason to reject: HMF might take the place of the water.
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
   review (`Screen.without_ions`). Any of six signs is enough:
   1. The formula lacks more positive charge than its oxygens and nitrogens could hold as hydrogens (`loose.py`). An oxygen forms at most four bonds. One in the middle of four metals, as in MOF-5, takes no hydrogen, one
@@ -207,6 +230,8 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   file: hydrogens or hydroxide where the atoms have places for them, loose ions where they have none. What cobalt, manganese, chromium, palladium and platinum usually carry depends on their neighbours
   (`loose.highest`). Vanadium, chromium, europium, ytterbium and samarium below +3 may also be real: such a metal gives its electron to air. The standard potentials are in `config/risks.yaml` (10.1063/1.555839).
   Which charges count as usual is a judgement call.
+- A formula can also be neutral only if atoms of one metal carry different charges, such as iron(II) beside iron(III). Such frameworks exist, but a file without some hydrogens or a loose ion looks the same. The row says so.
+  The note changes neither a verdict nor the order.
 - A twin with another metal was tried as a seventh sign and given up. It would have been right for the TCNQ frameworks of manganese, whose cadmium and zinc twins hold their cations, but wrong for neutral lanthanide chloranilates, because
   their iron twin mixes iron(II) with iron(III). The manganese files are in review on their paper's word (10.1039/c1ce06104f).
 - Some files hold only part of their crystal in another way: one of three interpenetrating nets, chains without the rings threaded on them, a framework without its clusters. A file goes to review if

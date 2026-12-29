@@ -30,6 +30,13 @@ def states(c) -> str | None:
     return first + (f": either an anion such as hydroxide is missing from the file, or the metal gives its electron to air and, in acid, to the water (standard potentials of the free ions {v}, {red['doi']})" if r else f", which is hardly ever met: {gone}")
 
 
+def mixed(c) -> str | None:
+    """A formula that is neutral only if atoms of one metal carry different charges. Such frameworks exist, but a file without some hydrogens or a loose ion looks the same."""
+    q, m = c["charge"], c["metals"]
+    if q["verdict"] != "balanced" or loose.plain(c): return None
+    return f"its formula is neutral only if atoms of the same metal carry different charges ({', '.join(f'{n} {e}' for e, n in m.items())} need +{q['metal_charge_required']} together): mixed charges, or hydrogens or a loose ion missing from the file"
+
+
 def surface_charge(c, acid, amine) -> tuple:
     """Likely sign of the framework's charge at pH 7 and why. A rough class from groups and formula, never a measured zeta potential."""
     ions = [m for a in c["audit"] if a["action"] == "kept" for m in re.findall(r"\(([+-])\d\)", str(a.get("what")))]; metal_ion = any(a["action"] == "kept" and re.fullmatch(r"(Li|Na|K|Rb|Cs|Mg|Ca|Sr|Ba)", str(a.get("what"))) for a in c["audit"])
@@ -75,21 +82,22 @@ def on_metals(text) -> dict:
 
 
 def stripped(c, label, sibling) -> str | None:
-    """Why the metals seem to have lost bound water or solvent. sibling: another file of the same crystal that still has it."""
-    if not c["open_metals"]: return None
-    m = ", ".join(f"{n} {e}" for e, n in c["open_metals"].items())
-    if sibling: return f"{m} have an empty site, and {sibling} still holds a ligand there"
-    if any(x in (label or "") for x in ("all solvent removed", "bound solvent")): return f"{m} have an empty site, and the collection removed bound solvent from this file"
+    """Why the metals seem to have lost bound water or solvent. sibling: from main.Screen.sibling()."""
+    m = ", ".join(f"{n} {e}" for e, n in c["open_metals"].items()); empty = f"{m} have an empty site, and " if m else ""
+    if sibling and sibling[1]: return f"{empty}{sibling[0]} has more ligands on its metals"
+    if m and sibling: return f"{empty}{sibling[0]} holds more atoms for each metal"
+    if m and any(x in (label or "") for x in ("all solvent removed", "bound solvent")): return f"{empty}the collection removed bound solvent from this file"
     return None
 
 
-def warnings(c, props, label=None, sibling=None, made="unknown", second="not looked for") -> dict:
-    """{kind: text}. props: the property records of the framework, where they exist. second: what confirms that the file holds the whole crystal."""
+def warnings(c, props, label=None, sibling=None, made="unknown", second="not looked for", wet=None) -> dict:
+    """{kind: text}. props: the property records of the framework, where they exist. second: what confirms that the file holds the whole crystal. wet: from main.Screen.wet()."""
     r = prov.cfg("risks"); w = {}; metals = set(c["metals"]); con = props.get("contacts") or {}; amine = con.get("amines") or {}
     if c["open_metals"]: w["bare_metal"] = "bare, Lewis-acidic " + ", ".join(sorted(c["open_metals"])) + f" sites; they {LEWIS} and carry water in use"
     if low := {m: v for m, v in c["carboxylate_oxygens_per_metal"].items() if v < 3.99}: w["open_node"] = "; ".join(f"{m} node with {v:.1f} of 4 carboxylate oxygens per metal" for m, v in low.items()) + f": its other sites {LEWIS}"
     if t := sorted({a["what"] for a in c["audit"] if a["action"] == "kept" and a.get("what") in atomic_numbers and a["what"] not in NONMETAL}): w["lone_metal"] = f"{', '.join(t)} atoms in the pores touch nothing in this file: loose ions whose water was not located, or atoms whose partners are missing"
     if s := stripped(c, label, sibling): w["stripped_water"] = f"coordinated water or solvent seems to be missing: {s}. Hydrophobicity and rank are unreliable"
+    if wet: w["closed_by_water"] = f"in use its metals carry water, and the crystal that shows this " + (f"opens {wet[0]:.2f} A, less than the {pores.width():.2f} A that HMF needs" if wet[0] < pores.width() else "has no room for HMF") + f" ({wet[1]})"
     if amine: w["amines"] = "accessible " + ", ".join(f"{k} amine" for k in amine) + " groups may attract levulinic and formic acid"
     if t := [f"{m} ({k})" for k, v in r["toxic"]["classes"].items() for m in sorted(metals & set(v))]: w["toxic"] = f"toxic metal: {', '.join(t)} in ICH Q3D(R2)"
     if t := sorted(metals & set(r["radioactive"]["elements"])): w["radioactive"] = "radioactive: " + ", ".join(t)
@@ -102,7 +110,7 @@ def warnings(c, props, label=None, sibling=None, made="unknown", second="not loo
     if g := on.get("gas"): w["gas_loaded"] = " and ".join(f"{k} sits on its {', '.join(sorted(m))} atoms" for k, m in g.items()) + " in this file. If the crystal was measured under that gas, these sites are bare or hold water in use"
     if h := on.get("hydride"): w["hydride"] = f"hydrogen atoms that only {', '.join(sorted(h))} holds, as in a metal hydride, which water can turn into a hydroxide"
     if e := on.get("energetic"): w["energetic"] = "; ".join(r["energetic"]["groups"][k] for k in sorted(e))
-    if q := CHARGE.get(c["charge"]["verdict"]) or states(c): w["charge"] = q
+    if q := CHARGE.get(c["charge"]["verdict"]) or states(c) or mixed(c): w["charge"] = q
     if x := [v for k, v in QUALITY.items() if k in c["flags"]]: w["structure"] = "; ".join(x)
     if x := sorted(set(c["coordinated"]) - AQUA - set(ends.GAS.values())): w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water may replace"
     return w

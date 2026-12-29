@@ -1,5 +1,29 @@
 # Written by hand: what was found wrong, why each rejected benchmark positive was rejected, and what was decided when.
 corrections:
+  - what: Dried crystals that stood for a framework although the complete one passes too
+    was: "Several collections supply a crystal twice, with the water on its metals and without it. The complete file was marked as doubtful as well, as soon as any other file of the crystal held water, and then the order of the collections decided. It put the dried file first"
+    now: "A file is doubtful for this reason only if another one has more ligands on its metals. If two files are equally good, the one with more water on its metals stands for the framework"
+    effect: "309 frameworks of the screen of all supplied files are now represented by another file, 16 of them among the first 100. Their room for HMF, water affinity and rank were calculated again"
+  - what: A framework's class read from one file at a time
+    was: "Whether the class of metal and linker breaks down in acid was decided from the bonds in each single file. A hydrogen drawn on a carboxylate hid it, a potassium ion or a complex in the pores counted as a part of the framework, and a node with iron in two states counted as one of divalent iron"
+    now: "All files of a framework decide together, metals that the framework does not need are left out, and nodes of mixed valence belong to no class. The class rules themselves are the same"
+    effect: "At pH 2.2, 134 structures no longer fail and 51 now do. At pH 7, 10 more fail. One file each of Co-MOF-74 and Ni-MOF-74 and two of the chromium analogue of HKUST-1 had escaped the rule that the other files of these frameworks fail by. Seven frameworks with MOF-5's cluster leave the ranking of the screen of all supplied files"
+  - what: Crystals that stood in the ranking twice under two names
+    was: "A file from a paper's supplement and the CSD entry made from it counted as two frameworks if one of them lacked hydrogens. Crystals that only long bonds hold together counted once with and once without their water"
+    now: "Files whose lattices agree number for number are versions of one compound, and so are crystals without a bond graph that share their name and heavy elements"
+    effect: "50 rows fewer in the ranking of the screen of all supplied files. The first of them stood at rank 418"
+  - what: MIL-53(Al) and CAU-13(Al) counted as one framework
+    was: "Files of one compound were joined whenever their elements and net agreed. SABVUN01, a file of MIL-53(Al), gives the benzene rings the hydrogens of cyclohexane rings, which made it look like CAU-13(Al)"
+    now: "Two versions stay apart if other crystals show each of them alone in a sound and complete file"
+    effect: "Both have a row of their own. The new rule also separates one pair of dicyanamide compounds"
+  - what: Warnings that named a file of another crystal
+    was: "The warning that another file still holds a ligand compared the first six letters of the file names. Files named after an article can share them with a different paper"
+    now: "It compares the full name of the compound"
+    effect: "240 of 3,861 such warnings named a file of another crystal. They had also counted as a doubt when one of several files was chosen"
+  - what: UiO-67 listed as proven in acid
+    was: "The entry for acid rests on how its class behaves. The new screen took it for a test of the framework itself"
+    now: "Evidence from the class is only a pointer there, and the framework is unknown in acid"
+    effect: "One framework fewer among those published as surviving in acid like the feed's. The original pipeline marks such entries as judged by their class and keeps them"
   - what: Warnings built from outdated facts
     was: "The columns with warnings and with the likely surface charge were filled from the first cleaning of a file. What later stages had corrected did not reach them: the charge balance, metals with an empty site, solvent bound to metals"
     now: "They are built from the same corrected facts as the checks"

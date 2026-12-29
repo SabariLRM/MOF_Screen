@@ -45,7 +45,7 @@ def manifest(s, log) -> None:
 # ---- what the tables share
 def source(s, i) -> dict:
     r = sorted(s.of[i], key=s.order_of)[0]; made, why, doi = s.made(i); c = s.fact(i)
-    return dict(mof_id=i, name=", ".join(s.names.get(s.core(i), []) or sorted({x.split("named ")[1].split(";")[0] for r in s.of[i] if "named " in (x := r["label"] or "")})[:3]) or None, original_filename=r["name"], source=r["dataset"], source_file=r["path"], source_identifier=r["ref"], source_files=len(s.of[i]), other_datasets=sorted({x["dataset"] for x in s.of[i]} - {r["dataset"]}) or None,
+    return dict(mof_id=i, name=", ".join(s.names.get(s.core(i), []) or sorted({x.split("named ")[1].split(";")[0] for r in s.of[i] if "named " in (x := r["label"] or "")})[:3]) or evidence.named_in_paper(doi, c), original_filename=r["name"], source=r["dataset"], source_file=r["path"], source_identifier=r["ref"], source_files=len(s.of[i]), other_datasets=sorted({x["dataset"] for x in s.of[i]} - {r["dataset"]}) or None,
                 synthesis_status=made, synthesis_evidence=why, structure_doi=doi, formula=c.get("formula"), metals=" ".join(c["metals"]) if c.get("metals") else None, original_sha256=r["sha"])
 
 
@@ -56,7 +56,7 @@ def fingerprint(s, i) -> str | None:
 
 def framework_id(s, i) -> str | None:
     """The same for every structure of one framework: surroundings, number of nets, net."""
-    c = s.core(i); return f"{c[0][:8]}-{c[1]}-{c[2][:8]}" if c else None
+    c = s.core(i); return (f"{c[0][:8]}-{c[1]}-{c[2][:8]}" if c[1] else c[0].split()[0]) if c else None          # without a bond graph, the name of the crystal
 
 
 def states(v) -> dict: return {"status_pH_2.2": v["cases"]["A"]["status"], "status_pH_7": v["cases"]["B"]["status"], "overall_status": v["status"], "status_differs_because": v["differs"]}
@@ -114,7 +114,7 @@ def listed(s, r) -> dict:
         "hydrophobic_pocket": pocket(r["dry"], hs), "electrostatic_potential_at_HMF_mean_V": pot.get("mean"), "electrostatic_potential_at_HMF_sd_V": pot.get("sd"),
         "levulinic_acid_fits_per_100000_placements": 1e5 * l["fits"] / l["attempts"] if l.get("attempts") else None, "HMF_fits_per_100000_placements": 1e5 * h["fits"] / h["attempts"] if h.get("attempts") else None, "levulinic_acid_surface_contact_percent": ls.get("contact_percent"), "HMF_advantage_over_levulinic_acid_fit_ratio": a.get("fit_ratio"), "fit_ratio_error": a.get("fit_ratio_error"),
         "HMF_binding_kJ_mol_UNVALIDATED": low("HMF"), "levulinic_acid_binding_kJ_mol_UNVALIDATED": low("levulinic_acid"), "water_binding_kJ_mol_UNVALIDATED": low("water"), "binding_that_is_more_than_adsorption": "; ".join(f"{n.replace('_', ' ')}: {t}" for n, x in b.items() if x and (t := heavy.touching(x))) or None,
-        "stability_pH_2.2": S["A"]["call"], "stability_pH_7": S["B"]["call"], "stability_evidence": evidence.told(S), "stability_doi": list(dict.fromkeys(S[k]["doi"] for k in judge.CASE if S[k]["doi"])) or None, "own_paper_mentions": mentions(s, [i, *r["others"]]),
+        "stability_pH_2.2": S["A"]["call"], "stability_pH_7": S["B"]["call"], **{f"stability_tested_on_{p}": evidence.LEVEL[S[k]["evidence"]] if S[k]["evidence"] != "none" else None for k, p in (("A", "pH_2.2"), ("B", "pH_7"))}, "stability_evidence": evidence.told(S), "stability_doi": list(dict.fromkeys(S[k]["doi"] for k in judge.CASE if S[k]["doi"])) or None, "own_paper_mentions": mentions(s, [i, *r["others"]]),
         "surface_charge_class_at_pH_7": charge, "surface_charge_basis": basis, "whole_crystal_confirmed_by": s.confirmed.get(i), "warnings": "; ".join(s.warned.get(i, {}).values()) or None, "warning_kinds": " ".join(s.warned.get(i, {})) or None, "flexibility_evidence": f"flexibility_override, {f['doi']}: {f['evidence']}" if v["flexibility_override"] and f else None}
     return row | dict(notes_and_missing_values=explain(s, r, b))
 
@@ -135,7 +135,7 @@ def warn_all(s) -> None:
     s.warned, s.surface, s.confirmed = {}, {}, {}
     for r in [*s.ranking, *s.unranked]:
         i = r["id"]; c = s.st.get("clean", s.sha_of[i]) | s.fact(i); k = r["props"]["contacts"] or {}; am = k.get("amines") or {}
-        s.confirmed[i] = s.second(i); made = s.made(i)[0]; s.warned[i] = warn.warnings(c, r["props"], s.part(i), s.sibling(i), made, s.confirmed[i] if made != "hypothetical" else "computer model"); s.surface[i] = warn.surface_charge(c, k.get("acid_groups"), am)
+        s.confirmed[i] = s.second(i); made = s.made(i)[0]; s.warned[i] = warn.warnings(c, r["props"], s.part(i), s.sibling(i), made, s.confirmed[i] if made != "hypothetical" else "computer model", s.wet(i)); s.surface[i] = warn.surface_charge(c, k.get("acid_groups"), am)
 
 
 def export(s, i, folder) -> None:

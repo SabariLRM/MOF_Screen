@@ -5,9 +5,12 @@ same bond graph that closes into the same net (nets.py), whatever collection it 
 framework fails only if its metal-linker class is reported to break down at that pH; everything else is unknown.
 """
 from __future__ import annotations
-import functools, json, re
+import functools, itertools, json, re
+from collections import Counter
+import networkx as nx
+from scipy.spatial import cKDTree
 from .. import db, framework, identity, prov, stability
-from . import clean, ends, nets
+from . import clean, ends, grip, lattice, nets
 from .settings import CASES, cfg, key
 
 NONE = dict(call="unknown", evidence="none", pH_tested=None, doi=None, access=None, note="No published evidence was found for this framework or its metal-linker class.")
@@ -82,6 +85,42 @@ def crystal(ref) -> str:
     return re.sub(r"(_(ASR|FSR|ION|ion|pacman))+$", "", ref or "")
 
 
+CODE = re.compile(r"[A-Z]{6}(\d\d)?")
+
+
+def family(ref) -> str:
+    """The compound that a file shows: the six letters of its CSD refcode, whose digits count the determinations, or its article's file name."""
+    return ref[:6] if CODE.fullmatch(ref or "") else crystal(ref)
+
+
+def unnamed(ref, facts) -> tuple | None:
+    """What stands for the framework where only long bonds hold a crystal together, so that it has no bond graph: the compound, and its elements apart from hydrogen."""
+    return (f"{family(ref)} {''.join(e + n for e, n in re.findall(r'([A-Z][a-z]?)([0-9]*)', facts['formula'] or '') if e != 'H')}", 0, "") if ref else None
+
+
+def twins(files, core, cell) -> tuple:
+    """({compound: the name that it shares}, [frameworks shown by one crystal]). The supplement of a paper and the CSD entry made from it are one crystal under two names. Their files have the
+    same lattice number for number (lattice.py) and the same elements per metal apart from hydrogen and oxygen. Several compounds of one paper can be refined in one cell, so they must also show the same net.
+    If one is named by a refcode and the other by an article, that is not needed: one of them may hold both positions of a disordered oxygen, and then it shows another net. files: (structure, refcode or
+    file name, facts), without computer models, which keep the cell of the crystal they were made from; cell: structure -> cell parameters, asked for only where more than one version is left."""
+    g, up, sets = {}, {}, []
+    def top(k):
+        while up.get(k, k) != k: k = up[k]
+        return k
+    for i, ref, f in files:
+        if ref and (c := core(i)): g.setdefault(proportions(f["formula"]), []).append((i, crystal(ref), c))
+    for v in g.values():
+        if len({n for _, n, _ in v}) < 2 or len({c for *_, c in v}) < 2: continue
+        at = {i: lattice.lengths(c) if (c := cell(i)) else None for i in {i for i, *_ in v}}; q = [x for x in v if at[x[0]] is not None]; one = nx.Graph()
+        for a, b in cKDTree([at[x[0]] for x in q]).query_pairs(lattice.AGREE, p=float("inf")) if q else ():
+            (_, m, c), (_, n, d) = q[a], q[b]
+            if c[1:] == d[1:] or bool(CODE.fullmatch(m)) != bool(CODE.fullmatch(n)): one.add_edge(a, b)
+            m, n = sorted((top(family(m)), top(family(n))), key=lambda x: (not CODE.fullmatch(x), x))
+            if c[1:] == d[1:] and m != n: up[n] = m
+        sets += [x for h in nx.connected_components(one) if len(x := {q[a][2] for a in h}) > 1]
+    return {k: top(k) for k in up}, sets
+
+
 STRIPS = re.compile(r"[_\[]ASR(?![a-z])")          # "all solvent removed", in the file names of the CoRE MOF databases
 
 
@@ -116,6 +155,14 @@ def versions(files, core) -> tuple:
     return {c: top(c) for c in up}, more
 
 
+def named_in_paper(doi, facts) -> str | None:
+    """The name that the paper of a crystal structure gives the framework (config/screen.yaml#names_in_papers). For the tables only: evidence is never looked up by it."""
+    if not doi or not facts.get("formula"): return None
+    p, m = dict(proportions(facts["formula"])), set(facts["metals"])
+    fits = lambda x: x["doi"] == doi.lower() and m == set(x.get("metals", m)) and set(x.get("has", ())) <= set(p) and not set(x.get("lacks", ())) & set(p) and abs(p.get("C", 0) - x.get("carbon_per_metal", p.get("C", 0))) < 0.3 and facts["nets"] == x.get("nets", facts["nets"])
+    return next((x["name"] for x in cfg().get("names_in_papers") or () if fits(x)), None)
+
+
 COD = prov.ROOT / "data/cod/compared.json"
 
 
@@ -125,19 +172,28 @@ def compared() -> dict:
     return json.loads(COD.read_text())["crystals"] if COD.exists() else {}
 
 
-def one_crystal(files, core) -> dict:
-    """{core: the core that stands for it}. A file that lacks hydrogens looks like another framework than the complete one. Entries of one CSD refcode family are
-    determinations of one compound, so they are one framework if they have the same net, as many nets, and the same elements per metal apart from hydrogen and
-    oxygen. files: (structure, refcode, facts)."""
-    g, up = {}, {}
+def one_crystal(files, core, same={}, sets=()) -> dict:
+    """{core: the core that stands for it}. A file that lacks hydrogens looks like another framework than the complete one. Entries of one CSD refcode family are determinations of one compound, and
+    twins() show one crystal. So their files show one framework if they have the same net, as many nets, and the same elements per metal apart from hydrogen and oxygen. A family does not join two versions
+    if other crystals show each of them alone in a sound and complete file: then the file that links them is the one drawn wrongly. SABVUN01 is an example. It gives the benzene rings of MIL-53(Al) the
+    hydrogens of cyclohexane rings, which is what CAU-13(Al) has. files: (structure, refcode or file name, facts); same, sets: from twins()."""
+    g, shows, sound, up, shared = {}, {}, set(), {}, {*same, *same.values()}
     def top(k):
         while up.get(k, k) != k: k = up[k]
         return k
     for i, ref, f in files:
-        if (c := core(i)) and re.fullmatch(r"[A-Z]{6}(\d\d)?", ref or ""): g.setdefault((ref[:6], c[1], c[2], proportions(f["formula"])), set()).add(c)
+        if not (c := core(i)): continue
+        x = same.get(n := family(ref), n); shows.setdefault(x, set()).add(c)
+        if not f.get("defects") and "hydrogens_missing_on_oxygen_or_nitrogen" not in f.get("flags", ()): sound.add((x, c))
+        if n in shared or CODE.fullmatch(ref or ""): g.setdefault((x, c[1], c[2], proportions(f["formula"])), set()).add(c)
+    g.update(enumerate(sets)); own = Counter(c for x, v in shows.items() if len(v) == 1 for c in v if (x, c) in sound); both = Counter(frozenset(p) for v in shows.values() for p in itertools.combinations(v, 2))
     for v in g.values():
-        a, *more = sorted({top(k) for k in v})
-        for b in more: up[b] = a
+        apart = []
+        for c in sorted((c for c in v if own[c]), key=lambda c: (-own[c], c)):
+            if all(both[frozenset((c, d))] == 1 for d in apart): apart.append(c)
+        for c in sorted(v - set(apart or [min(v)])):
+            a, b = sorted((top(c), top(max(apart or [min(v)], key=lambda d: (both[frozenset((c, d))], own[d], d)))))
+            if a != b: up[b] = a
     return {k: top(k) for k in up}
 
 
@@ -186,13 +242,44 @@ def metals_of(facts) -> tuple:
 
 
 def rings_matter(facts) -> bool:
-    c, _, _, low = metals_of(facts); return stability.rings_matter(facts["linkages"], c, low)
+    c, _, _, low = metals_of(facts); return stability.rings_matter(links(facts), c, low)
+
+
+def links(facts) -> dict:
+    """The bonds between metals and linkers, without those of metals that the framework does not need, where that was looked at (stage grip)."""
+    return facts.get("framework_linkages") or facts["linkages"]
+
+
+def grip_matters(facts) -> bool:
+    """Could the class rest on a metal that the framework does not need: an alkali ion, or an ion or complex in the pores?"""
+    c, _, _, low = metals_of(facts); e = set(facts["metals"])
+    return bool({("low", "carboxylate"), ("low", "azolate")} & stability.valences(facts["linkages"], c, low)) and bool(e & grip.ALKALI and e - grip.ALKALI or {"metal_complex_kept", "counterions"} & set(facts["flags"]))
+
+
+def mixed_valence(facts) -> bool:
+    """Is only a part of the iron or chromium below its 3+ state? The linkers fix the sum of the charges, so this is what they come to on average."""
+    c, m, q, low = metals_of(facts); return bool(low) and q["metal_charge_required"] - sum(c["full_state"][e] for e in m if e not in c["variable"]) > 2 * sum(e in c["variable"] for e in m)
+
+
+MIXED = "mixed_valence"          # no rule: what is known concerns nodes of divalent metals or nodes of trivalent ones
+WEAK = ("zinc_oxide_cluster_carboxylate", "low_valent_carboxylate", "azolate_and_neutral_donor", "low_valent_azolate")          # the classes with a published breakdown, the weakest first
 
 
 def metal_class(facts) -> str:
     c, m, q, low = metals_of(facts)
     if stability.zinc_oxide(facts["linkages"], m, q): return "zinc_oxide_cluster_carboxylate"
-    return stability.classify(facts["linkages"], c, low, facts.get("rings"))
+    k = stability.classify(links(facts), c, low, facts.get("rings")); return MIXED if k == "low_valent_carboxylate" and mixed_valence(facts) and k != stability.classify(links(facts), c, (), facts.get("rings")) else k
+
+
+def trusted(facts) -> bool:
+    """Does the formula of a file balance, with nothing impossible, missing or disordered in it?"""
+    return facts["charge"]["verdict"] == "balanced" and not facts.get("defects") and not {"hydrogens_missing_on_oxygen_or_nitrogen", "disorder"} & set(facts["flags"])
+
+
+def common_class(files) -> str | None:
+    """The class of a framework from all files that show it: [(class, can the file be trusted)]. A hydrogen in the wrong place can hide a carboxylate, so files that can be trusted decide if there
+    are any, and the larger number wins. At a tie the weaker bond counts, as it does within one file."""
+    n = Counter([k for k, good in files if good] or [k for k, _ in files]); return min(n, key=lambda k: (-n[k], WEAK.index(k) if k in WEAK else len(WEAK) + (k == "other"), k)) if n else None
 
 
 def under(e) -> dict:
@@ -200,17 +287,18 @@ def under(e) -> dict:
     return dict(T=e.get("T"), time=e.get("time"))
 
 
-def stable(facts, case, called, paper, doi=None) -> dict:
-    """The stability call for one feed. called: names from names(refs)[core]. paper: this framework's statements from by_paper()."""
-    s, papers, known = tables(); w = CASES[case]; k = metal_class(facts)
-    for n in called:
-        if n in known and w in known[n]: return dict(stability.entry(known[n][w]), **under(known[n][w]), material=n, metal_linker_class=k)
+def stable(facts, case, called, paper, doi=None, kind=None) -> dict:
+    """The stability call for one feed. called: names from names(refs)[core]. paper: this framework's statements from by_paper(). kind: the class of the framework from common_class()."""
+    s, papers, known = tables(); w = CASES[case]; own = metal_class(facts); k = kind or own; other = f" This file alone would count as {own.replace('_', ' ')}; the class is the one that the files of this framework show together." if own != k else ""
+    for n in called:          # an entry that rests on the class of the framework says no more than the class rule below
+        if (e := known.get(n, {}).get(w)) and (e["call"] == "degrades" or e.get("evidence_class") != "metal_linker_class"): return dict(stability.entry(e), **under(e), material=n, metal_linker_class=k)
     p = agreed(paper or [], case) or said(doi, facts)
     if p and p[case]: return dict(call=p[case], evidence="this_framework" if p["scope"] == "same" else "same_series", pH_tested=p["pH"], doi=p["doi"], access="abstract", note=p["note"], **under(p), material="the framework of that paper", metal_linker_class=k)
+    if k == MIXED: return dict(NONE, note="Its iron or chromium is partly divalent and partly trivalent. The class rules cover nodes of one kind or the other, so none applies." + other, material=None, metal_linker_class=k)
     r = stability.by_class(k, s, w); kind = k.replace("_", " ") + "s"
-    if r["call"] == "degrades": return dict(r, **under(s["classes"]["rules"][k]), material=kind, metal_linker_class=k)
+    if r["call"] == "degrades": return dict(r, **under(s["classes"]["rules"][k]), material=kind, metal_linker_class=k) | dict(note=(r["note"] or "").strip() + other)
     # A class that usually survives says nothing about this member of it, so the answer stays unknown.
-    return dict(NONE, note=r["note"] if r["call"] == "unknown" else f"No test of this framework was found. Its class, {kind}, counts as {r['call']} ({r['doi']}), which is a pointer and no evidence for this one. {r['note']}", material=None, metal_linker_class=k)
+    return dict(NONE, note=(r["note"].strip() if r["call"] == "unknown" else f"No test of this framework was found. Its class, {kind}, counts as {r['call']} ({r['doi']}), which is a pointer and no evidence for this one. {r['note'].strip()}") + other, material=None, metal_linker_class=k)
 
 
 APPLIES = dict(this_framework="yes, the screened framework itself was tested", same_series="in part, a sister framework was tested", metal_linker_class="no, a rule for the class of metal and linker")

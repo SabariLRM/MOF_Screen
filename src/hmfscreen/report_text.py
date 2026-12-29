@@ -173,7 +173,9 @@ Everything above rests on the released part of CoRE MOF 2024. A second screen, `
 
 Among the others, {n0(len(acid))} are reported as made and as surviving acid like the feed's. The first of them in that order are the most practical ones to try next:
 
-{md(['Place', 'Framework', 'Metals', 'Pore opening, Å', 'Room for HMF, mg/g', 'Made in', 'Survives acid'], [[r['rank'], called(r), r['metals'], f"{float(r['limiting_pore_diameter_A']):.1f}", f"{float(r['HMF_packing_capacity_mg_g']):.0f}", paper(r, 'structure_doi'), paper(r, 'stability_doi')] for r in acid[:10]])}
+{md(['Place', 'Framework', 'Metals', 'Pore opening, Å', 'Room for HMF, mg/g', 'Made in', 'Survives acid', 'Tested on'], [[r['rank'], called(r), r['metals'], f"{float(r['limiting_pore_diameter_A']):.1f}", f"{float(r['HMF_packing_capacity_mg_g']):.0f}", paper(r, 'structure_doi'), paper(r, 'stability_doi'), 'this framework' if r['stability_tested_on_pH_2.2'] == 'the exact MOF' else 'a sibling'] for r in acid[:10]])}
+
+A sibling is another framework of the same series, such as one with another metal or a longer linker.
 
 Its rules differ from those above in a few points, as its brief asks or because a mistake had come to light. An opening up to 1 Å too narrow goes to review instead of being rejected, and a charge that cannot be settled is no reason to fail. Files that lack their ions, or that draw hydrogens in impossible places around a sound framework, go to review too. The charge of a few kinds of linkers, such as porphyrins, is counted anew. Every difference between the two for the CoRE entries is explained one by one. The order, the exclusions with their reasons and the limits of that screen are in [its own report](../results/screen/all/REPORT.md)."""
 

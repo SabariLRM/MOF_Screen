@@ -1,5 +1,5 @@
 """bin/run.py screen: the 39 behaviours the brief asks to be tested, in its order. Small structures and stand-ins; nothing here runs UMA, CP2K or a long search."""
-import csv, functools, gzip, json, math, re, tempfile
+import csv, functools, gzip, json, math, re, shutil, tempfile
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -10,7 +10,7 @@ from ase.data import atomic_numbers
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import balance, baseline, clean, discover, ends, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, lattice, loose, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
+from hmfscreen.screen import balance, baseline, clean, discover, ends, eqeq, evidence, feed, gate, grip, heavy, hold, insert, ions, judge, lattice, loose, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -504,10 +504,12 @@ def test_38_a_failed_job_changes_nothing_else(tmp_path):
 
 
 def test_38_the_queue_says_what_is_too_large_for_this_computer(tmp_path):
-    s = Heavy(tmp_path, 12); ids = [r["id"] for r in s.ranking]; s.fact = lambda i: dict(metals={"Cu": 1} if i == ids[2] else {"Zn": 1}); s.st.put("heavy_size", [(i, "k", dict(atoms=n)) for i, n in zip(ids, (1200, 400, 100, 100))])
+    s = Heavy(tmp_path, 12); ids = [r["id"] for r in s.ranking]; s.fact = lambda i: dict(metals={"Cu": 1} if i == ids[2] else {"Zn": 1}); s.st.put("heavy_size", [(i, "k", dict(atoms=n, volume_A3=v)) for i, n, v in zip(ids, (1200, 400, 100, 100, 150), (2e4, 5e3, 2e3, 2e3, 1.2e4))])
     s.go(0); q = {(r["mof_id"], r["task"], r["molecule"]): r for r in csv.DictReader(open(tmp_path / "heavy_computation_queue.csv"))}; at = lambda k, t: (r := q[ids[k], t, "HMF"])["status"] + ": " + " ".join(r["reason"].split()[:2])
-    assert [at(k, "UMA binding estimate") for k in range(4)] == ["not applicable: 1,200 atoms", *["queued: "] * 3] and [at(k, "DFT check") for k in range(5)] == ["not applicable: 1,200 atoms", "not applicable: 400 framework", "not applicable: Cu: a", *["queued: "] * 2]
+    assert [at(k, "UMA binding estimate") for k in range(4)] == ["not applicable: 1,200 atoms", *["queued: "] * 3] and [at(k, "DFT check") for k in range(5)] == ["not applicable: 1,200 atoms", "not applicable: 403 atoms", "not applicable: Cu: a", "queued: ", "not applicable: about 21"]
     assert "more than 1,000 atoms): 1 of the first 10, 1 of all 12 ranked frameworks" in (tmp_path / "heavy_computation.md").read_text() and heavy.size(cif(atoms(ZIF)))["atoms"] == len(atoms(ZIF)) and heavy.size(cif(atoms(MIL)))["atoms"] > len(atoms(MIL))
+    measured = {(3, 512): 0.99, (3, 1331): 2.34, (3, 2744): 4.69, (81, 1331): 2.68, (255, 4859): 11.04}; assert all(abs(heavy.memory(*k) / g - 1) < 0.02 for k, g in measured.items()) and heavy.too_big(268, 4859) is None and "28 GiB" in heavy.too_big(305, 14327) and "321 atoms" in heavy.too_big(321, 2000)
+    with pytest.raises(heavy.NotPossible, match="28 GiB"): heavy.single_points("x", dict(symbols=["C"] * 290 + ["O", "H", "H"], n_host=290, cell=[24.3, 24.3, 24.3, 90, 90, 90], xyz=[]), tmp_path / "never", 1)
 
 
 def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):
@@ -529,8 +531,8 @@ def test_covalent_frameworks_are_named():
 def test_warnings_are_built_from_the_corrected_facts():
     """The first cleaning's own guesses about charge, bare metals and bound solvent must not reach the tables once a later stage has corrected them."""
     raw = cleaned(HKUST); late = dict({k: v for k, v in raw.items() if k != "audit"}, open_metals={}, coordinated={"dimethylformamide": 2}, charge=dict(verdict="undetermined")); assert raw["open_metals"] and raw["charge"]["verdict"] == "balanced"
-    s = SimpleNamespace(ranking=[dict(id="S1", props=dict(contacts=None))], unranked=[], st=SimpleNamespace(get=lambda stage, key: raw), sha_of={"S1": "h"}, fact=lambda i: late, second=lambda i: "b/x.cif", made=lambda i: ("made", "", None), part=lambda i: None, sibling=lambda i: None)
-    outputs.warn_all(s); w = s.warned["S1"]; assert "bare_metal" not in w and "could not be determined" in w["charge"] and "dimethylformamide" in w["bound_solvent"] and s.surface["S1"][0] == "indeterminate"
+    s = SimpleNamespace(ranking=[dict(id="S1", props=dict(contacts=None))], unranked=[], st=SimpleNamespace(get=lambda stage, key: raw), sha_of={"S1": "h"}, fact=lambda i: late, second=lambda i: "b/x.cif", made=lambda i: ("made", "", None), part=lambda i: None, sibling=lambda i: None, wet=lambda i: (2.8, "b/y.cif"))
+    outputs.warn_all(s); w = s.warned["S1"]; assert "b/y.cif" in w["closed_by_water"] and "bare_metal" not in w and "could not be determined" in w["charge"] and "dimethylformamide" in w["bound_solvent"] and s.surface["S1"][0] == "indeterminate"
 
 
 def test_frameworks_that_stay_near_the_top_whatever_is_chosen():
@@ -668,7 +670,7 @@ def test_faster_charges_are_the_packages_own(tmp_path):
 
 def test_the_report_lists_frameworks_that_are_made_and_known_to_survive(screen, monkeypatch):
     stand_in(screen, monkeypatch); screen.run(screen.files, "full"); s = screen; R = s.ranking; row = {r["mof_id"]: r for r in report.outputs_rows(s)}; L = report.known(s, R, row)
-    assert "surviving in acid" in L[0] and "(1 here)" in L[0] and any("| UiO-66 | Zr |" in x and "10.1038/srep16613) | 2 | PASS |" in x for x in L) and not any("near pH 7 (" in x for x in L)          # UiO-66 was made for an HMF test; nothing says so of the others
+    assert "surviving in acid" in L[0] and "(1 here)" in L[0] and any("| UiO-66 | Zr |" in x and "10.1038/srep16613) | this framework | 2 | PASS |" in x for x in L) and not any("near pH 7 (" in x for x in L)          # UiO-66 was made for an HMF test; nothing says so of the others
     made = {i: dict(r, synthesis_status="made", structure_doi="10.1/x") for i, r in row.items()}; L = report.known(s, R, made); mil = next(r for r in R if row[r["id"]]["stability_pH_7"] == "supported")
     assert len(R) > 1 and sum("(1 here)" in x for x in L) == 2 and any(f"| {mil['rank']} | MIL-53(Al) |" in x and "10.1/x" in x and s.stability(mil["id"])["B"]["doi"] in x for x in L) and sum("only less known" in x for x in L) == 1
 
@@ -694,6 +696,96 @@ def test_versions_of_one_crystal_are_one_framework():
     files = [("x", "XAHPUT", f("C30H23CuO6")), ("y", "XAHPUT01", f("C30H16CuO5")), ("z", "XAHPUT", f("C30H23CuO6")), ("w", "XAHPUT", f("C30H21CuNO5")), ("v", "XAHPUT", f("C30H21CuO5")), ("x", "my_file", f("C30H23CuO6"))]
     a = evidence.one_crystal(files, C.get); same = lambda k: a.get(C[k], C[k]); assert same("x") == same("y") and len({same(k) for k in "xyzw"}) == 3          # another number of nets or another element is another framework
     assert evidence.one_crystal([("x", "ABCDEF", f("C2Zn")), ("y", "ABCDEG", f("C2Zn"))], C.get) == {} and evidence.proportions("C60H30O13Zn4") == evidence.proportions("C15Zn") == (("C", 15.0), ("Zn", 1.0))
+
+
+def test_one_crystal_under_two_names_is_one_framework():
+    """The supplement of a paper and the CSD entry made from it have the same cell, number for number. One of them may lack hydrogens, or show both places of a disordered oxygen."""
+    f = lambda s: dict(formula=s); box = lambda a: [a, 11.0, 12.0, 90.0, 90.0, 90.0]; C = dict(x=("a", 1, "n"), y=("b", 1, "n"), z=("b", 1, "n"), w=("c", 1, "m"), v=("b", 1, "n")); cells = dict(x=box(10.0), y=box(10.0), z=box(10.01), w=box(10.0), v=box(10.0))
+    x, y, z, w, v = ("x", "HEMBOT", f("C24H12BiN3O6")), ("y", "c7dt01744h2_ASR_pacman", f("C24BiN3O6")), ("z", "c7dt01744h3", f("C24BiN3O6")), ("w", "c7dt01744h4", f("C24H12BiN3O7")), ("v", "c7dt01744h5", f("C24BiBrN3O6"))
+    one = lambda *F: (lambda same, sets: len({evidence.one_crystal(F, C.get, same, sets).get(C[i], C[i]) for i, *_ in F}) == 1)(*evidence.twins(F, C.get, cells.get))
+    assert one(x, y) and not one(x, z) and one(x, w) and not one(y, w) and not one(x, v)          # another cell, another net in two articles, and another element: two frameworks
+    same, sets = evidence.twins([x, y, w], C.get, cells.get); s = SimpleNamespace(same=same); assert main.Screen.compound(s, "c7dt01744h2_FSR_pacman") == main.Screen.compound(s, "HEMBOT01") == "HEMBOT" and main.Screen.compound(s, "c7dt01744h4") == "c7dt01744h4" and len(sets) == 1
+    assert evidence.family("ja7b05702_si_003_ASR_pacman") == "ja7b05702_si_003" != evidence.family("ja7b05858_si_001_FSR_pacman")          # not the first six letters, which two papers can share
+
+
+def test_one_badly_drawn_file_does_not_join_two_frameworks():
+    """SABVUN01 gives the benzene rings of MIL-53(Al) the hydrogens of the cyclohexane rings of CAU-13(Al)."""
+    C = dict(zip("abcdef", [("K", 1, "n"), ("L", 1, "n")] * 3)); f = lambda **x: dict(formula="C8H5AlO5", flags=(), defects=[]) | x; linked = [("a", "SABVUN", f()), ("b", "SABVUN01", f())]; one = lambda *F: bool(evidence.one_crystal(F, C.get))
+    c, d = ("c", "AAAAAA", f()), ("d", "BBBBBB", f()); assert one(*linked) and one(*linked, c) and not one(*linked, c, d) and not one(c, d)
+    assert one(*linked, c, ("d", "BBBBBB", f(defects=["x"]))) and one(*linked, c, ("d", "BBBBBB", f(flags=["hydrogens_missing_on_oxygen_or_nitrogen"])))          # nothing sound and complete shows the second one alone
+    assert one(*linked, c, d, ("e", "CCCCCC", f()), ("f", "CCCCCC01", f()))          # two families show both
+
+
+def test_a_crystal_without_a_bond_graph_is_one_framework_by_its_name(tmp_path):
+    """BINYIJ is held together by long bonds. The collection has it with and without the water on its metals."""
+    (tmp_path / "in/a").mkdir(parents=True); (tmp_path / "in/b").mkdir()
+    for a, b in (("a", "FSR"), ("b", "BSR")): shutil.copy(prov.ROOT / f"dataset/litmof_db_ccdc/{b}/neutral/BINYIJ.cif", tmp_path / f"in/{a}/BINYIJ.cif")
+    s = main.Screen(tmp_path / "in", tmp_path / "out", 2); s.inventory(); s.read(s.files); s.group(s.files); s.evidence(); s.check(); assert len(s.of) == 2 and {s.core(i) for i in s.of} == {("BINYIJ C21Mn3N4O14", 0, "")} and outputs.framework_id(s, next(iter(s.of))) == "BINYIJ"
+    assert evidence.unnamed(None, dict(formula="C2Zn")) is None and evidence.unnamed("EKUDIX01", dict(formula="C20H20CuN2O4")) == evidence.unnamed("EKUDIX", dict(formula="C20H18CuN2O4"))
+
+
+def test_names_from_papers_are_unambiguous():
+    f = lambda formula, nets=1, **m: dict(formula=formula, nets=nets, metals=m); get = evidence.named_in_paper; L = settings.cfg()["names_in_papers"]
+    assert get("10.1021/JACS.0c05074", f("C20H12N6Ni", 2, Ni=1)) == "BUT-32" and get("10.1021/jacs.0c05074", f("C20H12N6Ni", Ni=1)) == "BUT-33" and get("10.1021/ic201376t", f("C30H18CuO4", Cu=1)) == "MOF-399" and get("10.1021/ic201376t", f("C28H16CuN2O4", 2, Cu=1)) == "MOF-388"
+    assert get("10.1021/ja507269n", f("C144H72Co3Fe6N12O26", Co=3, Fe=6)) == "PCN-600(Co)" and get("10.1021/ja507269n", f("C144H72Fe6N12O26Zn3", Zn=3, Fe=6)) is None and get("10.1021/none", f("C2Zn", Zn=1)) is None and get(None, f("C2Zn", Zn=1)) is None
+    assert all(x["doi"] == x["doi"].lower() and x["doi"].startswith("10.") and x["name"] and set(x) <= {"doi", "name", "metals", "has", "lacks", "carbon_per_metal", "nets"} for x in L) and len({(x["doi"], str({k: v for k, v in x.items() if k not in ("doi", "name")})) for x in L}) == len(L)
+
+
+def test_a_formula_that_needs_mixed_charges_is_named():
+    q = lambda n, **m: dict(metals=m, charge=dict(verdict="balanced", metal_charge_required=n)); assert "3 Fe need +8 together" in warn.mixed(q(8, Fe=3)) and warn.mixed(q(9, Fe=3)) is None and warn.mixed(q(6, Cu=3)) is None and warn.mixed(q(5, Cu=3)) and warn.mixed(dict(q(8, Fe=3), charge=dict(verdict="undetermined"))) is None
+    c = cleaned(HKUST); assert "charge" not in warn.warnings(c, {}) and "mixed charges" in warn.warnings(dict(c, charge=dict(c["charge"], metal_charge_required=c["charge"]["metal_charge_required"] - 1)), {})["charge"]
+
+
+def test_a_class_that_usually_survives_does_not_prove_a_framework():
+    """UiO-67 in acid: the entry rests on its class, so it is no proof for the framework. A class that breaks down still counts."""
+    c = cleaned(UIO); a, b = (evidence.stable(c, k, ["UiO-67"], None) for k in "AB"); x = prov.cfg("stability"); e = next(f for f in x["frameworks"] if f["name"] == "UiO-67"); assert (e["A_as_received"]["call"], e["A_as_received"]["evidence_class"]) == ("supported", "metal_linker_class") and a["call"] == "unknown" and b["call"] == "supported" and b["evidence"] == "this_framework"
+
+
+def test_only_metals_that_hold_a_framework_give_it_its_class():
+    """Potassium in the pores of a gadolinium oxalate touches a carboxylate, and so do copper complexes beside a chain. Losing them does not take the framework apart. In TUWWIT nothing but potassium ties the chromium oxalate units together, and the cobalt complex between them is loose."""
+    d = prov.ROOT / "dataset/litmof_db_ccdc"; look = lambda n: (lambda c: (c, grip.look(c["calc"] or c["cif"])))(clean.process((d / n).read_bytes())); has = lambda x, e: "carboxylate" in (x["linkages"].get(e) or {})
+    c, x = look("FSR/neutral/JEDJUY.cif"); assert evidence.grip_matters(c) and x["left_out"] == ["K"] and has(x, "Gd") and evidence.metal_class(c) == "low_valent_carboxylate" and evidence.metal_class(dict(c, framework_linkages=x["linkages"])) == "other"
+    c, x = look("ION/TUWWIT.cif"); assert evidence.grip_matters(c) and x["left_out"] == ["Co"] and has(x, "K") and evidence.metal_class(dict(c, framework_linkages=x["linkages"])) == "low_valent_carboxylate"
+    c, x = look("ION/KALQOG.cif"); assert "metal_complex_kept" in c["flags"] and x["left_out"] == ["Cu"] and has(dict(linkages=c["linkages"]), "Cu") and not has(x, "Cu") and evidence.metal_class(dict(c, framework_linkages=x["linkages"])) == "pyridyl_or_neutral_donor"
+    c, x = look("FSR/neutral/DEMFOU.cif"); y = dict(c, framework_linkages=x["linkages"]); assert x["left_out"] == ["Pd"] and evidence.metal_class(c) == "other" and evidence.rings_matter(y) and evidence.metal_class(y) == "low_valent_azolate"          # palladium cyanide between copper imidazolate chains hides their class
+    assert not evidence.grip_matters(cleaned(HKUST)) and not evidence.grip_matters(cleaned(MIL)) and grip.look(cif(atoms(HKUST)))["left_out"] == []
+
+
+def test_the_files_of_a_framework_decide_together_on_its_class(tmp_path):
+    """One file of Co-MOF-74 draws hydrogens on the carboxylates. Alone it would escape the rule for acid that all other files of the framework fail by."""
+    f = evidence.common_class; low = "low_valent_carboxylate"; assert f([(low, False)] * 23 + [("other", False)]) == low and f([("other", True), (low, False), (low, False)]) == "other" and f([(low, False), ("other", False)]) == low and f([("pyridyl_or_neutral_donor", False), ("other", False)]) == "pyridyl_or_neutral_donor" and f([]) is None
+    d = prov.ROOT / "dataset"; (tmp_path / "in/a").mkdir(parents=True); (tmp_path / "in/b").mkdir(); shutil.copy(d / "CSD_MOF_Collection/satnor04_P1_H.cif", tmp_path / "in/a/satnor04_P1_H.cif"); shutil.copy(d / "litmof_db_ccdc/FSR/neutral/SATNOR04.cif", tmp_path / "in/b/SATNOR04.cif")
+    s = main.Screen(tmp_path / "in", tmp_path / "out", 2); s.inventory(); s.read(s.files); s.group(s.files); s.evidence(); s.check(); own = {evidence.metal_class(s.fact(i)) for i in s.of}; assert len(s.of) == 2 and own == {"other", low} and len({s.core(i) for i in s.of}) == 1
+    assert {(v["cases"]["A"]["status"], v["cases"]["A"]["check"], v["cases"]["B"]["status"]) for v in s.verdicts.values()} == {(judge.FAIL, "G", judge.PASS)} and any("alone would count as other" in s.stability(i)["A"]["note"] for i in s.of)
+
+
+def test_a_node_of_mixed_valence_belongs_to_no_class():
+    """Fe(II)Fe(III)2 is neither a node of divalent nor one of trivalent iron."""
+    x = lambda need, n=3, **m: dict(metals=m or {"Fe": n}, linkages={e: {"carboxylate": 12} for e in m or {"Fe": n}}, flags=[], charge=dict(verdict="balanced", metal_charge_required=need, bare_oxygens=0)); k = evidence.metal_class
+    assert (k(x(6)), k(x(8)), k(x(9))) == ("low_valent_carboxylate", evidence.MIXED, "high_valent_carboxylate") and k(x(8, Cr=2, Al=1)) == evidence.MIXED and k(x(7, Cr=2, Al=1)) == "low_valent_carboxylate"
+    assert [evidence.stable(x(n), "A", [], None)["call"] for n in (6, 8, 9)] == ["degrades", "unknown", "unknown"] and "partly divalent" in evidence.stable(x(8), "A", [], None)["note"]
+
+
+def test_the_crystal_with_its_water_stands_for_a_framework():
+    """Coordinated water belongs to the crystal. One collection gives XOVPUU with the water on its copper and without it. The dry file comes first in the order of the files, and nothing else tells the two apart."""
+    d = prov.ROOT / "dataset/litmof_db_ccdc"; f = dict(dry=clean.process((d / "BSR/neutral/XOVPUU.cif").read_bytes()), wet=clean.process((d / "FSR/neutral/XOVPUU.cif").read_bytes())); f["bald"] = dict(f["wet"], coordinated={"oxygen without hydrogens": 8}); f["oily"] = dict(f["wet"], coordinated={"dimethylformamide": 16})
+    def go(*ids, more=None):
+        s = SimpleNamespace(verdicts={i: dict(status="PASS", differs=None) for i in ids}, of={i: [dict(ref="XOVPUU", path=f"{'abcd'[k]}/{i}.cif")] for k, i in enumerate(ids)}, fact=lambda i: f[i], core=lambda i: "K", compound=lambda r: r, second=lambda i: None, made=lambda i: ("made", "", None), part=lambda i: None, order_of=lambda r: r["path"], fuller=lambda i: more)
+        s.held = lambda i, what=None: main.Screen.held(s, i, what); s.sibling = lambda i: main.Screen.sibling(s, i); return s, main.Screen.best(s)["K"]
+    assert f["wet"]["coordinated"] == {"water": 8} and not f["dry"]["coordinated"]; s, b = go("dry", "wet"); assert b == ["wet", "dry"] and s.sibling("dry") == ("b/wet.cif", True) and s.sibling("wet") is None
+    s, b = go("dry", "wet", more="c/more.cif"); assert b == ["wet", "dry"] and s.sibling("wet") == ("c/more.cif", False)          # both have one doubt now, and the water decides
+    assert go("dry", "bald", more="c/more.cif")[1] == ["dry", "bald"] and go("dry", "oily")[1] == ["dry", "oily"]          # oxygen without its hydrogens is no complete water, and an organic solvent counts as two doubts
+    w = lambda i, sibling, label=None: warn.stripped(f[i], label, sibling); assert "has more ligands on its metals" in w("dry", ("x.cif", True)) and "holds more atoms" in w("dry", ("x.cif", False)) and "removed bound solvent" in w("dry", None, "bound solvent removed") and w("wet", ("x.cif", False)) is None and w("wet", None, "bound solvent removed") is None and w("dry", None) is None
+    assert warn.stripped(dict(f["dry"], open_metals={}), None, ("x.cif", True)) == "x.cif has more ligands on its metals"          # the geometry alone does not show every bare metal
+
+
+def test_a_pore_that_water_on_the_metals_closes_is_named():
+    """MOF-14 opens 5.4 A with bare copper and 2.8 A with water on it."""
+    w = pores.width(); on = dict(a={}, b={"water": 24}, c={"water": 6, "pyridine": 6}, d={"water": 3}); opening = dict(a=dict(limiting_A=5.41), b=dict(limiting_A=2.80), c=dict(limiting_A=1.9), d=dict(limiting_A=w + 0.3)); fits = dict(a=dict(fits=9), d=dict(fits=4))
+    s = lambda *kin, **k: SimpleNamespace(fact=lambda i: dict(coordinated=on[i]), kin={"K": kin}, core=lambda i: "K", opening=opening, fits=k.get("fits", fits), place=lambda r: r, of={i: [f"x/{i}.cif"] for i in on}); go = lambda s, i="a": main.Screen.wet(s, i)
+    assert go(s("a", "b", "c")) == (2.80, "x/b.cif") and go(s("a", "b", "d")) is None and go(s("a", "c")) is None and go(s("a", "b"), "b") is None and go(s("a", "b", "d", fits=dict(d=dict(fits=0)))) == (w + 0.3, "x/d.cif")          # c also holds pyridine; d lets HMF in, unless no placement fits
+    assert "opens 2.80 A, less than the 4.14 A that HMF needs (x/b.cif)" in warn.warnings(cleaned(HKUST), {}, wet=(2.80, "x/b.cif"))["closed_by_water"] and "no room for HMF (x/d.cif)" in warn.warnings(cleaned(HKUST), {}, wet=(w + 0.3, "x/d.cif"))["closed_by_water"]
+    assert "closed_by_water" not in warn.warnings(cleaned(HKUST), {})
 
 
 def test_a_ligand_that_a_collection_took_off_does_not_make_another_framework():

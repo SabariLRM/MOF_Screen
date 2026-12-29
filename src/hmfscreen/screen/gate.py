@@ -53,7 +53,7 @@ def again(s, n=3) -> tuple:
     from . import main
     bad, done = [], Counter()
     for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry),
-                        ("rings", main.do_rings), ("skeleton", main.do_skeleton), ("balance", main.do_balance), ("bare", main.do_bare), ("bare_oxygens", main.do_bare_oxygens), ("without_metal", main.do_without_metal), ("on_metals", main.do_on_metals), ("eqeq", main.do_eqeq), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
+                        ("rings", main.do_rings), ("grip", main.do_grip), ("skeleton", main.do_skeleton), ("balance", main.do_balance), ("bare", main.do_bare), ("bare_oxygens", main.do_bare_oxygens), ("without_metal", main.do_without_metal), ("on_metals", main.do_on_metals), ("eqeq", main.do_eqeq), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
         have = s.st.keys(stage)
         for i in [i for i in sorted(s.fits) if i in have][:n]:
             a = s.st.get(stage, i)
@@ -76,7 +76,7 @@ def odd(s) -> list:
 
 
 def tests() -> tuple:
-    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "tests/test_screen.py", "-p", "no:cacheprovider"], cwd=prov.ROOT, capture_output=True, text=True); return r.returncode == 0, (r.stdout.strip().splitlines() or ["no output"])[-1]
+    r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-x", "tests/test_screen.py", "-p", "no:cacheprovider"], cwd=prov.ROOT, capture_output=True, text=True); L = r.stdout.strip().splitlines() or ["no output"]; return r.returncode == 0, "; ".join([L[-1], *(x for x in L if x.startswith(("FAILED", "ERROR")))])
 
 
 def state(s) -> str:

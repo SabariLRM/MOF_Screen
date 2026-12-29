@@ -248,11 +248,12 @@ class Screen:
         return None
 
     def without_ions(self) -> dict:
-        """{structure: why} for files that lack ions which balance their framework. Five signs, the surest first:
+        """{structure: why} for files that lack ions which balance their framework. Six signs, the surest first:
         - the formula lacks more positive charge than hydrogens could make up for;
         - the collection says that the file carries a net charge, or another file of the same crystal and framework holds ions that this one does not. Neither counts if a collection calls the file neutral;
         - the abstract of its own paper names the ions (config/screen.yaml#ions_in_papers);
         - a collection that keeps the ions calls the framework of this crystal charged, from the CSD's own chemical diagram, but there are none in the file, and it calls the same framework uncharged in no other crystal;
+        - that collection does not hold this crystal, but calls the same framework charged in others and uncharged in none, and the formula of the file is not neutral with one usual charge for each metal;
         - more crystals of this framework are called charged or hold ions than are called neutral, and its own formula is not neutral with one usual charge for each metal. A crystal of which both is said does not count.
         That hydrogens may be missing from a file is no reason to doubt that it is called charged: where a file of the same crystal carries the Cambridge collection's own word, that says charged just as often (docs/SCREEN.md)."""
         keeps = lambda i: bool({"counterions", "metal_complex_kept"} & set(self.fact(i).get("flags", ()))); full, out = defaultdict(dict), {}; graph = lambda i: evidence.loose(self.fact(i)) or i; key = lambda i, r: (evidence.crystal(r["ref"]), graph(i))
@@ -269,11 +270,11 @@ class Screen:
             if label == "charged": out[i] = "its collection says that this file carries a net charge, " + (f"and {self.place(other)} holds the ions that balance it" if other else "so ions that balance the framework are missing from it")
             elif label is None and other: out[i] = f"{self.place(other)}, another file of the same crystal, holds ions that this one lacks"
         told = {(e["doi"], x): e["ions"] for e in cfg()["ions_in_papers"] for x in e["formula"]}; named = {key(i, r): (r["doi"], x) for i in self.of for r in self.of[i] if (x := told.get((r["doi"], self.fact(i).get("formula"))))}
-        says, votes = defaultdict(dict), defaultdict(lambda: defaultdict(dict))          # {(crystal, bond graph): {is the framework called charged: file}} for the collection that keeps ions; {bond graph: {crystal: {is it charged: file}}} for all
+        says, whole, votes = defaultdict(dict), defaultdict(dict), defaultdict(lambda: defaultdict(dict))          # {(crystal, bond graph): {is the framework called charged: file}} and {bond graph: the same} for the collection that keeps ions; {bond graph: {crystal: {is it charged: file}}} for all
         for i in self.of:
             for r in sorted(self.of[i], key=self.order_of):
                 l = r["label"] or ""
-                if l.startswith("framework "): says[key(i, r)].setdefault(l.startswith("framework charged"), (i, r))
+                if l.startswith("framework "): says[key(i, r)].setdefault(l.startswith("framework charged"), (i, r)); whole[graph(i)].setdefault(l.startswith("framework charged"), r)
                 if keeps(i) or l.startswith(("charged", "framework charged", "neutral", "framework uncharged")): votes[graph(i)][evidence.crystal(r["ref"])].setdefault(keeps(i) or l.startswith(("charged", "framework charged")), r)
         for i in self.of:
             c = self.fact(i)
@@ -283,6 +284,7 @@ class Screen:
             said = [x for r in files if (x := says.get(key(i, r)))]
             if said and all(True in x for x in said):          # a framework that another crystal shows uncharged can do without ions
                 j, r = min((x[True] for x in said), key=lambda x: x[0] != i); out[i] = self.place(r) + (" is" if j == i else ", another file of the same crystal, is") + " named as a charged framework by a collection that keeps the ions, but " + ("no ion was found in it" if j == i else "this file holds no ion") + two; continue
+            if not said and set(w := whole.get(graph(i), {})) == {True} and not loose.plain(c): out[i] = f"{self.place(w[True])}, another crystal of the same framework, is named as a charged framework by a collection that keeps the ions and calls none of its crystals uncharged, but this file holds no ion{two}"; continue
             v = [x for x in votes.get(graph(i), {}).values() if len(x) == 1]; yes = sorted((x[True] for x in v if True in x), key=self.order_of)
             if 2 * len(yes) > len(v) and not loose.plain(c): out[i] = f"{len(yes)} of the {len(v)} crystals of this framework whose charge the collections tell are called charged or hold ions, for example {self.place(yes[0])}, but this file holds no ion{two}"
         return out

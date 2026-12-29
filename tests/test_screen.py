@@ -230,6 +230,7 @@ def test_11_files_without_their_ions(screen):
         assert "no ion was found" in case("framework charged;x", "OTHERS")[i] and case("framework charged;x", "OTHERS", flags=("counterions",)) == {}          # a collection that keeps the ions
         assert "this file holds no ion. Another collection calls it neutral" in case("neutral;x", named="framework charged;x")[i] and case("neutral;x", "OTHERS", named="framework charged;x") == {} and case("neutral;x", core="h", named="framework charged;x") == {}          # what it says of one file holds for the others of that crystal
         assert set(case(None, flags=("counterions",), named="framework charged;x")) == set() and case("framework charged;x", "OTHERS") and case("framework charged;x", "OTHERS", more=[("QRSTUV", "framework uncharged;x")]) == {}          # another crystal shows the same framework without a charge
+        assert "another crystal of the same framework, is named as a charged framework" in case("neutral;x", "OTHERS", named="framework charged;x", need=9)[i] and case("neutral;x", "OTHERS", named="framework charged;x", need=9, more=[("QRSTUV", "framework uncharged;x")]) == {}          # it holds for the whole framework where the formula does not show otherwise
         out = case(None, "OTHERS", charge="node_protons_missing", protons_missing_at_least=12, lacks="loose cations", room_for_hydrogens=5); assert "lacks 12 positive charges" in out[i] and "only 5" in out[i]          # more is missing than hydrogens can make up for
         assert "iron(III) complex cations" in case(None, core="h", doi="10.1039/c001067g")[i] and "10.1039/c001067g" in case("neutral;x", core="h", doi="10.1039/c001067g")[i] and case(None, core="h", doi="10.1/y") == {}          # its own paper names the ions
         assert "1 of the 1 crystals" in case(None, "OTHERS", need=9)[i] and "Another collection calls it neutral" in case("neutral;x", "OTHERS", need=9, more=[("OTHERS2", "framework charged;x")])[i]          # most crystals of the framework are charged, and the formula does not show otherwise
@@ -523,6 +524,18 @@ def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):
 def test_covalent_frameworks_are_named():
     a = chains(9.0); a += Atoms("Cu", positions=[a.positions[0] + (1.9, 0, 0)]); r = warn.without_metal(cif(a)); assert r == dict(rank=1) and warn.without_metal(cif(atoms(HKUST))) == dict(rank=0)          # a polymer chain that carries copper, and a framework that copper holds together
     c = dict(cleaned(HKUST), rank=1); assert "covalent organic framework" in warn.warnings(c, dict(without_metal=r))["covalent"] and "covalent" not in warn.warnings(c, dict(without_metal=dict(rank=0))) and "covalent" not in warn.warnings(c, {})
+
+
+def test_warnings_are_built_from_the_corrected_facts():
+    """The first cleaning's own guesses about charge, bare metals and bound solvent must not reach the tables once a later stage has corrected them."""
+    raw = cleaned(HKUST); late = dict({k: v for k, v in raw.items() if k != "audit"}, open_metals={}, coordinated={"dimethylformamide": 2}, charge=dict(verdict="undetermined")); assert raw["open_metals"] and raw["charge"]["verdict"] == "balanced"
+    s = SimpleNamespace(ranking=[dict(id="S1", props=dict(contacts=None))], unranked=[], st=SimpleNamespace(get=lambda stage, key: raw), sha_of={"S1": "h"}, fact=lambda i: late, second=lambda i: "b/x.cif", made=lambda i: ("made", "", None), part=lambda i: None, sibling=lambda i: None)
+    outputs.warn_all(s); w = s.warned["S1"]; assert "bare_metal" not in w and "could not be determined" in w["charge"] and "dimethylformamide" in w["bound_solvent"] and s.surface["S1"][0] == "indeterminate"
+
+
+def test_frameworks_that_stay_near_the_top_whatever_is_chosen():
+    row = lambda k, worst, percent=0: dict(id=k, tier=1, equal_weight_score=1 / k, equal_weight_rank=k, rank_without_hydrophobicity=k, other_charges=dict(rank_eqeq=k), weights=dict(percent_in_top_10=percent, worst_rank=worst)); R = [row(k, worst=20 * k, percent=95 if k == 1 else 50) for k in range(1, 61)]
+    assert order.robust(R, 10) == [1] and order.robust(R, 100) == [1, 2, 3, 4, 5] and order.robust(R, 1000) == list(range(1, 51)) and order.robust([dict(R[0], other_charges=None)], 1000) == [] and order.LEVELS[0] == order.TOP
 
 
 def test_warnings_have_a_source():

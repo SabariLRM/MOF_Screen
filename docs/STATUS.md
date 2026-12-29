@@ -14,7 +14,7 @@ been run once more (see "Next").
 - **CP2K against UMA.** All 26 energies have converged. At six geometries UMA differs from DFT by 5.2 kJ/mol (root mean square; limit 5.7).
   Its usual recipe, the difference of separate runs, misses by 10.9. The pass depends on the planned correction for basis-set overlap: without it the
   difference would be 11.9.
-- **The `screen` command** for any folder of CIF files (`docs/SCREEN.md`), its 105 tests, and its pilot of 20 structures with the quality gate.
+- **The `screen` command** for any folder of CIF files (`docs/SCREEN.md`), its 117 tests, and its pilot of 20 structures with the quality gate.
 - **Corrected rules of the screen**, found by looking at the frameworks that ranked high: ions that had been taken out as solvent, files whose ions are
   missing, water's affinity where random placements do not settle, nitrogen rings that are not azolates, linkers whose charge was miscounted, sound
   frameworks that were rejected because of a misplaced hydrogen, and charges and metals that were counted in two different cells.

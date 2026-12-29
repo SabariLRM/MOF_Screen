@@ -141,6 +141,7 @@ ions_in_papers:
   - {doi: 10.1039/c001067g, formula: [C6CrMnO12], ions: "iron(III) complex cations"}
   - {doi: 10.1039/c003032e, formula: [C32H16Co3O16], ions: "dimethylammonium ions"}
   - {doi: 10.1039/c1cc13297k, formula: [C24H8ClNd3O16S4], ions: "1-ethyl-3-methylimidazolium ions"}
+  - {doi: 10.1039/c1ce06104f, formula: [C18H6CdN6, C18H6MnN6, C18H6N6Zn], ions: "disordered cations"}
   - {doi: 10.1039/c2cc30519d, formula: [CH2O6P2U], ions: "protonated ethylenediamine ions"}
   - {doi: 10.1039/c2cc32347h, formula: [C66H42In3O16], ions: "anions, which its abstract does not name,"}
   - {doi: 10.1039/c2cc32347h, formula: [C66H43Mn3O16], ions: "cations, which its abstract does not name,"}
@@ -173,6 +174,10 @@ papers_of_refcodes:
   BAZGAM: {doi: 10.1021/ic201376t, how: "its linker, copper and density, 0.126 g/cm3, are those the abstract gives for MOF-399"}
   BOLZIN: {doi: 10.1002/chem.201402895, how: "zirconium, the pyrene linker with four ethynylbenzoate arms and three linkers to a node are those of NU-1100 in the records of that paper; its cell was not compared"}
   CAVPUM: {doi: 10.1039/c2dt12088g, how: "Crystallography Open Database 7018536 has the same cell, metal and formula apart from hydrogens"}
+  FAKLIO: {doi: 10.1039/c1ce06104f, how: "manganese with three TCNQ dianions for two metals is the network of that paper, which made it with manganese, zinc and cadmium; its cell was not compared"}
+  FAKLOU: {doi: 10.1039/c1ce06104f, how: "cadmium with three TCNQ dianions for two metals is the network of that paper, which made it with manganese, zinc and cadmium; its cell was not compared"}
+  FAKLUA: {doi: 10.1039/c1ce06104f, how: "zinc with three TCNQ dianions for two metals is the network of that paper, which made it with manganese, zinc and cadmium; its cell was not compared"}
+  FAKMAH: {doi: 10.1039/c1ce06104f, how: "manganese with three TCNQ dianions for two metals is the network of that paper, which made it with manganese, zinc and cadmium; its cell was not compared"}
   HEXVEM: {doi: 10.1021/ja066616r, how: "Crystallography Open Database 4111295 has the same cell, metal and formula apart from hydrogens"}
   HUNCIE: {doi: 10.1021/acs.cgd.5b00675, how: "Crystallography Open Database 4513377 has the same cell, metal and formula apart from hydrogens"}
   KOZQIB: {doi: 10.1039/c4cc07920e, how: "Crystallography Open Database 7116332 has the same cell, metal and formula apart from hydrogens"}

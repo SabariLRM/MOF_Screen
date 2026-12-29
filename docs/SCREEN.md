@@ -27,6 +27,7 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | sound framework | `skeleton.py` | check B found something that cannot be | whether the framework is sound without its hydrogens and loose ions: `skeleton` |
 | charge balance | `balance.py` | cleaning | the formula's balance, counted again with corrected linker charges: `balance` |
 | bound solvent | `ends.py` | the charge of some molecule could not be told | solvent and gas molecules on metals that the cleaning did not know, the balance and the framework's identity with them known: `ends` |
+| missing ions | `loose.py` | the formula needs hydrogens that the file does not show, or a metal charge outside the usual ones | whether the atoms have room for them: `loose` |
 | A to C | `judge.early` | cleaning | elements, overlaps and bonds, formula and charge |
 | D, E | `pores.opening` | cleaned structure, Zeo++ | `opening` |
 | which framework | `nets.py` | D passed or in review, another crystal of it did, or it has evidence of its own | `net` |
@@ -188,14 +189,26 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   (`balance.places`). The original rule asked for the full distance at tabulated bond lengths and missed most five-coordinate aluminium, chromium and iron. The warnings about bare metals and
   missing coordinated water rest on this.
 - Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
-  review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
-  (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself. The CSD MOF Collection keeps the ions and
-  writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, and so does every other file of that crystal and framework without ions, even if another collection calls it
-  neutral. The exception is a framework that the CSD MOF Collection calls uncharged in another crystal, as it does with HKUST-1. A computer model that was made from such a file by replacing a metal goes to review
-  with it.
-- A formula can balance only because a metal takes a charge that it hardly ever has, such as nickel(III) or copper(III). Then a proton or a loose cation is probably missing from the file, and the row carries a
-  warning (131 frameworks). In the other direction, vanadium, chromium, europium, ytterbium and samarium below +3 get a warning too (33 frameworks): either an anion is missing, or the metal gives its electron
-  to air. The standard potentials are in `config/risks.yaml` (10.1063/1.555839).
+  review (`Screen.without_ions`). Any of six signs is enough:
+  1. The formula lacks more positive charge than its oxygens and nitrogens could hold as hydrogens (`loose.py`). An oxygen forms at most four bonds. One in the middle of four metals, as in MOF-5, takes no hydrogen, one
+     on three metals takes one, and one at the length of a double bond from uranium, vanadium or molybdenum takes none. Every place that could take a hydrogen is counted, so that a doubt speaks for the file. The nets of
+     six europium or erbium atoms per cluster fail this count by two cations per cluster.
+  2. The collection says that the file carries a net charge, or another file of the same crystal and framework holds ions that this one lacks. That hydrogens may be missing from a file does not weaken the word
+     "charged": of 47 such files of LitMOF-DB whose crystal the CSD MOF Collection names as well, that collection calls 36 charged, against 69 % of all files that LitMOF-DB calls charged.
+  3. The abstract of its own paper names the ions (`ions_in_papers` in `config/screen.yaml`). The abstracts of 373 ranked frameworks that speak of ions or charged frameworks were read for this.
+  4. The CSD MOF Collection keeps the ions and writes `_charged` into the name of every charged framework. Such a file goes to review if no ion is found in it, and so does every other file of that crystal and framework
+     without ions, even if another collection calls it neutral. The exception is a framework that the CSD MOF Collection calls uncharged in another crystal, as it does with HKUST-1.
+  5. The CSD MOF Collection does not hold this crystal, but it calls the same framework charged in others and uncharged in none, and the formula of the file is not neutral with one usual charge for each metal. This is so
+     with the chromium and cobalt compounds of the M-BTT series, whose pores hold loose metal ions.
+  6. More crystals of the same framework are called charged or hold ions than are called neutral, unless the formula of the file is neutral with one usual charge for each metal.
+
+  A computer model that was made from such a file by replacing a metal goes to review with it.
+- A formula can balance only because a metal takes a charge that it hardly ever has, such as nickel(III), copper(III), indium(I) or zirconium(II). The row then carries a warning that says what is probably missing from the
+  file: hydrogens or hydroxide where the atoms have places for them, loose ions where they have none. What cobalt, manganese, chromium, palladium and platinum usually carry depends on their neighbours
+  (`loose.highest`). Vanadium, chromium, europium, ytterbium and samarium below +3 may also be real: such a metal gives its electron to air. The standard potentials are in `config/risks.yaml` (10.1063/1.555839).
+  Which charges count as usual is a judgement call.
+- A twin with another metal was tried as a seventh sign and given up. It would have been right for the TCNQ frameworks of manganese, whose cadmium and zinc twins hold their cations, but wrong for neutral lanthanide chloranilates, because
+  their iron twin mixes iron(II) with iron(III). The manganese files are in review on their paper's word (10.1039/c1ce06104f).
 - Some files hold only part of their crystal in another way: one of three interpenetrating nets, chains without the rings threaded on them, a framework without its clusters. A file goes to review if
   another sound file of the same crystal, or its entry in the Crystallography Open Database, holds more metal atoms in the same volume (`Screen.incomplete`). The database was asked only for frameworks
   that rank high. `whole_crystal_confirmed_by` in `ranking.csv` names the second source where there is one, and a warning says where there is none.

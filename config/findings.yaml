@@ -1,5 +1,13 @@
 # Written by hand: what was found wrong, why each rejected benchmark positive was rejected, and what was decided when.
 corrections:
+  - what: Warnings built from outdated facts
+    was: "The columns with warnings and with the likely surface charge were filled from the first cleaning of a file. What later stages had corrected did not reach them: the charge balance, metals with an empty site, solvent bound to metals"
+    now: "They are built from the same corrected facts as the checks"
+    effect: "Of 12,295 ranked frameworks 1,810 lacked a warning about a bare metal and 497 carried a wrong one, 605 had an outdated or missing note on their charge, and up to 232 did not name the solvent on their metals. Verdicts and places never depended on this column"
+  - what: More files that lack their ions
+    was: "A file without ions passed if nobody had called it charged, or if its formula could be balanced by hydrogens that might be missing"
+    now: "A formula is balanced by missing hydrogens only where the atoms have room for them. The papers' abstracts, the names given by the CSD MOF Collection and the other crystals of the framework count as well. That hydrogens may be missing no longer weakens a collection's word that a file is charged"
+    effect: "About 260 structures move from pass to review, 160 of them had stood in the ranking, among them PCN-137, a manganese-chromium oxalate, three frameworks of the M-BTT series and a manganese TCNQ framework"
   - what: Frameworks that passed only because their ions had been taken out
     was: "A file whose collection had removed the ions that balance its framework could pass every check"
     now: "Such a file goes to review. The file of the same crystal that kept its ions is judged by itself"
@@ -171,7 +179,7 @@ corrections:
   - what: Charged frameworks without their ions
     was: "Passed if the formula did not show the charge, although the CSD MOF Collection names the file as a charged framework"
     now: "Such a file goes to review if no ion is found in it, because the ions would narrow the pores."
-    effect: "275 structures moved from PASS to REVIEW."
+    effect: "275 structures moved from PASS to REVIEW. Later the other files of such a crystal that hold no ions followed, 155 more. A framework that the collection calls uncharged in another crystal, such as HKUST-1, stays."
   - what: Water's affinity for a fifth of the frameworks
     was: "2,882 of 13,677 passing frameworks had no settled value after 1.6 million placements of a water molecule, and the order counted them as the least water-repellent"
     now: "A third step places half of the molecules around the strong sites and corrects for that. It settled all 84 such frameworks that were tried first."
@@ -204,6 +212,14 @@ corrections:
     was: "Taken from the package pyeqeq 0.0.10 and treated as a property of the crystal"
     now: "The package cuts its lattice sums off too early. Moving the origin of the cell changed its charges by 0.035 e at the median over 73 frameworks, and by up to 11 e for one atom. The screen solves the same published equations (10.1021/jz3008485) with converged sums."
     effect: "The original pipeline still runs the package. Its finding stands: over the 109 frameworks that settle with both sets of charges, Kendall's tau between the water affinities from PACMAN's and EQeq's charges is 0.26 with converged sums and 0.25 with the package's. The charges only test how firm the order is; no verdict depends on them."
+  - what: Frameworks that stood in the new screen's ranking twice
+    was: "Dimethylformamide, dimethyl sulfoxide and similar solvents on a metal were not recognised, because the charge rule cannot tell their oxygen from an alkoxide's. A crystal with such a solvent counted as another framework than the same crystal without it. Layered frameworks were also split by how many layers a cell holds"
+    now: "These solvents are named by their formulas, and files of one crystal count as one framework. A bare version that another crystal shows by itself stays a framework of its own, such as the parent of a series with different amines on its metals."
+    effect: "About 1,050 rows fewer in the ranking, found before the full run had finished. Once the solvents were known, the formulas of 24 passing structures turned out not to balance. They fail now, and 21 others go to review."
+  - what: Carbon dioxide in the pores
+    was: "Counted as a carboxylate and kept as an anion, because the valence rules look only at which atoms are bound"
+    now: "If its three atoms lie on a line it is carbon dioxide, and it is removed like any other gas"
+    effect: "15 structures, found before the full run had finished. No verdict changes, but their pores are now measured empty."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

@@ -134,7 +134,7 @@ def warn_all(s) -> None:
     """Warnings and the likely surface charge of every framework in the ranking."""
     s.warned, s.surface, s.confirmed = {}, {}, {}
     for r in [*s.ranking, *s.unranked]:
-        i = r["id"]; c = s.st.get("clean", s.sha_of[i]); k = r["props"]["contacts"] or {}; am = k.get("amines") or {}
+        i = r["id"]; c = s.st.get("clean", s.sha_of[i]) | s.fact(i); k = r["props"]["contacts"] or {}; am = k.get("amines") or {}
         s.confirmed[i] = s.second(i); made = s.made(i)[0]; s.warned[i] = warn.warnings(c, r["props"], s.part(i), s.sibling(i), made, s.confirmed[i] if made != "hypothetical" else "computer model"); s.surface[i] = warn.surface_charge(c, k.get("acid_groups"), am)
 
 
@@ -144,14 +144,14 @@ def export(s, i, folder) -> None:
     d = Path(folder) / i; c = s.st.get("clean", s.sha_of[i]); have = {k: s.st.keys(k).get(i) if k not in s.stage_keys else s.stage_keys[k].get(i) for k in s.key}
     if "cid" in c: calc = s.st.cif(i); text(d / f"{i}_calculation.cif", calc); text(d / f"{i}_cleaned.cif", (s.st.get("structure", i) or {}).get("as_in_file") or calc)
     results = {k: x for k in (*s.key, *("_".join(t) for t in heavy.tasks())) if k != "clean" and (x := s.st.get(k, i))}
-    prov.write_json(d / f"{i}.json", dict(id=i, source_files=[{k: r[k] for k in ("path", "dataset", "part", "name", "size", "sha", "ref", "doi", "made", "evidence", "label")} for r in sorted(s.of[i], key=s.order_of)], cleaning=c, verdict=s.verdicts[i], stability=s.stability(i) if "cid" in c else None, results=results, result_keys={k: v for k, v in have.items() if v and k != "clean"} | dict(clean=s.key["clean"])))
+    prov.write_json(d / f"{i}.json", dict(id=i, source_files=[{k: r[k] for k in ("path", "dataset", "part", "name", "size", "sha", "ref", "doi", "made", "evidence", "label")} for r in sorted(s.of[i], key=s.order_of)], cleaning=c, facts_used_by_the_checks=s.fact(i), verdict=s.verdicts[i], stability=s.stability(i) if "cid" in c else None, results=results, result_keys={k: v for k, v in have.items() if v and k != "clean"} | dict(clean=s.key["clean"])))
 
 
 # ---- everything
 def write(s, rows, out, where) -> dict:
     """All tables of one run, for the whole set and for each collection, and the report. Returns the counts."""
     from . import report
-    out.mkdir(parents=True, exist_ok=True); V = s.verdicts; s.mentions = papers.pointers({r["doi"] for i, v in V.items() if v["status"] == judge.PASS for r in s.of[i] if r["doi"]}); warn_all(s); s.steady = {}; [s.steady.setdefault(i, f"in the first {n} whatever is chosen") for n in (10, 25, 50, 100) for i in order.robust(s.ranking, n)]; ranked = [listed(s, r) for r in [*s.ranking, *s.unranked]]; table(out / "ranking.csv", ranked)
+    out.mkdir(parents=True, exist_ok=True); V = s.verdicts; s.mentions = papers.pointers({r["doi"] for i, v in V.items() if v["status"] == judge.PASS for r in s.of[i] if r["doi"]}); warn_all(s); s.steady = {}; [s.steady.setdefault(i, f"in the first {n} whatever is chosen") for n in order.LEVELS for i in order.robust(s.ranking, n)]; ranked = [listed(s, r) for r in [*s.ranking, *s.unranked]]; table(out / "ranking.csv", ranked)
     base = {i: source(s, i) for i in V}; failed, review, opened, unknown = [], [], [], []; stands = {r["core"]: r["id"] for r in [*s.ranking, *s.unranked]}
     for i, v in V.items():
         a, b = v["cases"]["A"], v["cases"]["B"]; at = lambda st: [judge.CASE[k] for k in judge.CASE if v["cases"][k]["status"] == st]

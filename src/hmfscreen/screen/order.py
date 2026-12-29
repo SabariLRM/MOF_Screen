@@ -99,8 +99,11 @@ def other_charges(R) -> None:
     for r, x, y in zip(both, a, b): r["other_charges"] = dict(compared_with=len(both), rank_pacman=x, rank_eqeq=y, moves_by=y - x, dry_difference=r["dry_eqeq"] - r["dry"])
 
 
+LEVELS = (10, 25, 50, 100, 250, 500, 1000)          # how many places at the top the reports ask about
+
+
 def robust(R, top) -> list:
-    """Frameworks that stay among the first `top` whatever is chosen: tiers, equal weights, no hydrophobicity, the other charges, and nine of ten random weights."""
+    """Frameworks that stay among the first `top` whatever is chosen: tiers, equal weights, no hydrophobicity, the other charges, and random weights: all of them, or nine of ten for the first TOP places."""
     if not R: return []
     w = max(top, 1); T = {r["id"] for r in sorted(R, key=lambda r: (r["tier"], -(r["equal_weight_score"] or 0)))[:w]}
     return [r["id"] for r in R if r["id"] in T and (r["equal_weight_rank"] or 1e9) <= top and (r["rank_without_hydrophobicity"] or 1e9) <= top and r["other_charges"] and r["other_charges"]["rank_eqeq"] <= top and r["weights"] and (r["weights"]["percent_in_top_10"] >= 90 if top == TOP else r["weights"]["worst_rank"] <= top)]

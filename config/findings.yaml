@@ -163,7 +163,7 @@ corrections:
   - what: "Frameworks with MOF-5's zinc cluster, near neutral pH"
     was: "Stability unknown, so they passed at pH 7, and very open ones such as MOF-5's larger relatives could have ranked high"
     now: "Rejected as a class. In a comparison in water every zinc framework tested decomposed on extended exposure (10.1021/la103234u, abstract), and MOF-5 and MOF-177 break down in humid air (10.1021/acs.langmuir.5b00833 and 10.1021/la702466d, abstracts)."
-    effect: "15 entries of CoRE MOF 2024 and 166 of the 18,496 frameworks that had passed the screen of all supplied files. In acid they had failed before. A framework whose own paper shows that it survives in water keeps its place."
+    effect: "15 entries of CoRE MOF 2024 and 166 of the 18,496 frameworks that had passed the screen of all supplied files. In acid they had failed before. A framework whose own paper shows that it survives in water keeps its place. Later the cluster was also found beside linkers whose charge cannot be told, which rejects 32 more structures."
   - what: Ions taken for neutral molecules by the new screen
     was: "Some ions were removed from the pores as if they were neutral guests: guanidinium, amidinium and picrate, whose charge the valence rules misread, sulfonates and phosphonium ions in copper and silver frameworks, whose metals could balance the formula without them, and ions that a file draws in two overlapping positions"
     now: "Files in which a removed molecule has an odd number of electrons, too many hydrogens, no neutral form or a sulfonate group are cleaned a second time with stricter rules. An ion stays, and an unclear molecule stays unless the rest of the formula balances without it."
@@ -180,6 +180,30 @@ corrections:
     was: "The rule that azolate frameworks break down in acid was applied to every zinc, copper, cobalt or nickel framework held by a five-membered nitrogen ring. Neutral imidazole, triazole and pyrazole linkers fell under it, and frameworks with real azolates escaped it if they also held pyridine"
     now: "The rings are read from the file. Azolates fail at pH 2.2, alone or beside neutral donors. Neutral rings count like pyridine, for which no test in acid was found. Nickel pyrazolates are unknown, because Ni3(BTP)2 survives two weeks in boiling water from pH 2 to 14 (10.1039/c1sc00136a, abstract)."
     effect: "At pH 2.2 ten entries of CoRE MOF 2024 are no longer rejected and three are now. Among all supplied files 275 structures pass that had failed, 513 go to review, and 197 fail that had not. At pH 7 this rule changes nothing."
+  - what: Linkers whose charge was miscounted
+    was: "A porphyrin on a metal counted as -4 instead of -2, ring N-oxides and rings that share a nitrogen counted wrongly, and a metal could take any charge on record, such as zinc(I), which hid missing ions"
+    now: "The screen counts these linkers as they are, and leaves the charge open where the atoms do not tell it. Unusually low charges are accepted only for rhenium, ruthenium, osmium, rhodium and iridium. A surplus that a hydroxide on aluminium, iron, zirconium or a similar metal can explain gets a warning."
+    effect: "Of 185,286 distinct structures 980 that had not failed now do, because their formula does not add up, and 322 no longer fail. The original pipeline keeps its rule. Where that makes a difference, the entry is listed in results/screen/all/validation/core2024_differences.csv."
+  - what: Structures rejected only for misplaced hydrogens or loose ions
+    was: "One impossible distance anywhere in a file failed it, even between calculated hydrogens or inside a loose perchlorate. The limits for S-O and Cl-O bonds were also longer than some real bonds."
+    now: "The same rules are applied again to the framework alone. If it is sound, the file goes to review. The two limits follow the usual lengths of these bonds in the supplied files, 1.45 and 1.42 A."
+    effect: "Of 11,908 structures rejected this way 2,253 go to review and 31 pass; 4,193 fail another check. Sending them to review is a judgement call."
+  - what: Atoms counted in two different cells
+    was: "The new charge balance counts in the smallest cell of a crystal, but the stability rules compared its numbers with the metals in the file's cell, which is often larger"
+    now: "Both count per cell of the file, and a test covers it"
+    effect: "Found before the full run had finished. 50 structures with MOF-5's zinc cluster would have passed at pH 7, and 56 with iron or chromium, such as MIL-53(Cr), would have failed at pH 2.2."
+  - what: Bare metals in the new screen
+    was: "Looked for at tabulated bond lengths, which misses most five-coordinate aluminium, chromium and iron and the second copper of a paddle wheel"
+    now: "Looked for at the length of the metal's own bonds"
+    effect: "The warnings change, the likely surface charge at pH 7, and now and then which file stands for a framework. No verdict depends on it."
+  - what: Computer models with an exchanged metal
+    was: "Judged by their own atoms alone"
+    now: "A model goes to review if the crystal it was made from lacks its ions or part of its atoms"
+    effect: "14 of the 1,357 structures known only as such models move from PASS to REVIEW."
+  - what: The second set of atomic charges
+    was: "Taken from the package pyeqeq 0.0.10 and treated as a property of the crystal"
+    now: "The package cuts its lattice sums off too early. Moving the origin of the cell changed its charges by 0.035 e at the median over 73 frameworks, and by up to 11 e for one atom. The screen solves the same published equations (10.1021/jz3008485) with converged sums."
+    effect: "The original pipeline still runs the package. Its finding stands: over the 109 frameworks that settle with both sets of charges, Kendall's tau between the water affinities from PACMAN's and EQeq's charges is 0.26 with converged sums and 0.25 with the package's. The charges only test how firm the order is; no verdict depends on them."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

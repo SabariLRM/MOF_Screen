@@ -26,7 +26,7 @@ def keys() -> dict:
     """What every stored result depends on besides the structure itself."""
     hmf = prov.sha256(prov.ROOT / "results/target.json"); z = prov.sha256(pores.ZEO); g = prov.sha256(prov.ROOT / "results/guests.json"); over = [channels.TH[k] for k in ("contact_overlap", "contact_overlap_soft", "probe_radius")]
     k = dict(clean=key(clean, framework, identity.signature, limit("shortest_bond"), gemmi.__version__)); k["ions"] = key(ions, balance, k["clean"])          # clean: files whose first cleaning stands; ions: files that got a second look
-    k["skeleton"] = key(skeleton, clean, framework, limit("shortest_bond")); k["balance"] = key(balance, clean, framework); k["bare"] = key(balance.places, balance.FLAT, clean, framework)
+    k["skeleton"] = key(skeleton, clean, framework, limit("shortest_bond")); k["balance"] = key(balance, clean, framework); k["bare"] = key(balance.places, balance.FLAT, clean, framework); k["bare_oxygens"] = key("one oxygen atom that only metals hold", clean, framework)
     k["opening"] = key(pores.opening, pores.settle, pores.diameters, pores.careful, pores.hide, pores.zeo, z, limit("zeo_shortcuts"), limit("pore_review_margin")["value_A"], hmf)
     k["fit"] = key(pores.fit, pores.place, pores.search, pores.SRC, limit("placement"), hmf, over)
     k["net"] = key(nets, clean, framework, identity.signature); k["rings"] = key(stability.azoles, clean, framework); k["hold"] = key(hold, clean, framework, ase.__version__)
@@ -40,6 +40,17 @@ def keys() -> dict:
     return k
 
 
+def per_cell(q, cells) -> dict:
+    """The counts of a charge balance for a cell that holds the calculated one several times."""
+    return {k: [n * cells for n in v] if k == "reachable" else v * cells if k in ("metal_charge_required", "bare_oxygens", "surplus_charge", "protons_missing_at_least", "undetermined_fragments") else v for k, v in q.items()}
+
+
+def like_zinc_oxide(c) -> bool:
+    """Do the bonds fit Zn4O(RCO2)6 while the balance, which stays open, does not say how many bare oxygens there are?"""
+    q, n = c.get("charge") or {}, c.get("metals") or {}
+    return "verdict" in q and "bare_oxygens" not in q and set(n) == {"Zn"} and stability.zinc_oxide(c["linkages"], ["Zn"] * n["Zn"], dict(bare_oxygens=n["Zn"] / 4))
+
+
 # ---- work done in other processes; each opens the store for itself
 def do_clean(path) -> dict:
     try: d = ions.process(Path(path).read_bytes(), "cleaned")
@@ -49,6 +60,7 @@ def do_clean(path) -> dict:
 
 def do_skeleton(job): return skeleton.check(store.reader(job[0]).cif(job[1]))
 def do_balance(job): return balance.structure(store.reader(job[0]).cif(job[1]))
+def do_bare_oxygens(job): f = pores.load(store.reader(job[0]).cif(job[1])); return dict(bare_oxygens=sum(len(c) == 1 and f.sym[next(iter(c))] == "O" for c in f.fragments))
 def do_bare(job): f = pores.load(store.reader(job[0]).cif(job[1])); return dict(metals=dict(Counter(str(f.sym[m]) for m in balance.places(f))), of=int(f.metal.sum()))
 def do_opening(job): return pores.opening(store.reader(job[0]).cif(job[1]))
 def do_diameters(job): return pores.diameters(store.reader(job[0]).cif(job[1]), "full")
@@ -97,7 +109,7 @@ class Screen:
         have = self.st.keys("clean"); self.clean({s: p for s, p in first.items() if have.get(s) not in (self.key["clean"], self.key["ions"])}); new, have, again = set(first) - set(self.facts), self.st.keys("clean"), {}
         def take(s, d):
             if a := d.get("amd"): self.amd[s] = np.array(a, np.float32)
-            self.facts[s] = {k: d[k] for k in CLEAN_FACTS if k in d}
+            self.facts[s] = {k: d[k] for k in CLEAN_FACTS if k in d} | dict(cells=next((a["count"] for a in d.get("audit") or () if a["what"] == "primitive cell"), 1))          # how often the cell of the calculations fits into the file's
         for s, d in self.st.all("clean", new):
             if have[s] == self.key["clean"] and ions.doubtful(d): again[s] = first[s]          # cleaned before the second look existed, or with other rules for it
             else: take(s, d)
@@ -156,10 +168,14 @@ class Screen:
             if have[i] == self.key["skeleton"] and "defects" in r: self.facts[self.sha_of[i]] = self.fact(i) | dict(skeleton=r)
 
     def balances(self):
-        """Count the charges once more with the corrected rules. The result takes the place of the balance from the cleaning."""
+        """Count the charges once more with the corrected rules. The result takes the place of the balance from the cleaning, for the cell of the file like all other facts.
+        Where the charge stays unknown but the bonds are those of MOF-5's zinc cluster, its oxygen atoms are counted, because the class rule for that cluster asks for them."""
         ids = [i for i in self.of if balance.ask(self.fact(i))]; self.compute("balance", ids, do_balance, self.limits["clean_s"]); have = self.st.keys("balance")
         for i, r in self.st.all("balance", set(ids)):
-            if have[i] == self.key["balance"] and "verdict" in r: self.facts[self.sha_of[i]] = self.fact(i) | dict(charge=r)
+            if have[i] == self.key["balance"] and "verdict" in r: c = self.fact(i); self.facts[self.sha_of[i]] = c | dict(charge=per_cell(r, c["cells"]))
+        ids = [i for i in self.of if like_zinc_oxide(self.fact(i))]; self.compute("bare_oxygens", ids, do_bare_oxygens, self.limits["clean_s"]); have = self.st.keys("bare_oxygens")
+        for i, r in self.st.all("bare_oxygens", set(ids)):
+            if have[i] == self.key["bare_oxygens"] and "bare_oxygens" in r: c = self.fact(i); self.facts[self.sha_of[i]] = c | dict(charge=c["charge"] | per_cell(r, c["cells"]))
 
     def incomplete(self) -> dict:
         """{structure: (what is missing, why it is thought so)} for structures whose every file lacks something that fills the pores: ions that balance the framework, or metal-bearing

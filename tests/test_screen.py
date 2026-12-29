@@ -556,6 +556,15 @@ def test_zinc_oxide_clusters_fail_in_water_unless_their_own_paper_says_otherwise
     z = evidence.stable(cpm, "B", [], None, "10.1021/jacs.8b08316"); assert z["call"] == "supported" and z["evidence"] == "this_framework"
 
 
+def test_the_zinc_cluster_is_found_in_any_cell_and_beside_linkers_of_unknown_charge(tmp_path):
+    """The balance counts in the smallest cell, the metals are those of the file's cell, four times as large for MOF-5. The charge of WAKHUO's iodinated linker cannot be told, but its node is the same."""
+    r = tmp_path / "given"; r.mkdir()
+    for n in ("EDUSIF", "WAKHUO"): (r / f"{n}.cif").write_bytes((prov.ROOT / f"dataset/litmof_db_ccdc/FSR/neutral/{n}.cif").read_bytes())
+    s = main.Screen(r, tmp_path / "out", 1); s.inventory(); s.read(s.files); s.group(s.files); s.balances(); c = {s.of[i][0]["name"]: s.fact(i) for i in s.of}
+    a, b = c["EDUSIF.cif"], c["WAKHUO.cif"]; assert a["cells"] == 4 and a["metals"]["Zn"] == 4 * a["charge"]["bare_oxygens"] and a["charge"]["verdict"] == "balanced"
+    assert b["charge"]["verdict"] == "undetermined" and b["metals"]["Zn"] == 4 * b["charge"]["bare_oxygens"] and {evidence.metal_class(x) for x in (a, b)} == {"zinc_oxide_cluster_carboxylate"}
+
+
 def test_the_second_charges_follow_the_package_and_belong_to_the_crystal():
     t = cleaned(ZIF)["cif"]; a = pores.load(t).atoms; C = np.array(a.cell); sym = [*map(str, a.symbols)]; x = a.get_scaled_positions(); q = np.array(props.charge("eqeq", [t])[0]["q"]); own = eqeq.solve(x @ C, C, sym, split=50.0, cells=2)
     assert abs(own - q).max() < 0.0016          # with the package's sums its charges, which it rounds to 0.001 and then makes neutral by changing the first atoms by 0.001

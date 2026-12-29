@@ -163,7 +163,7 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   be assessed.
 - Check B judges what a file shows, and refinement programs place most hydrogens by calculation. Where it finds something that cannot be, its rules are applied again to the framework alone, without
   hydrogens and loose ions (`skeleton.py`). If the framework is sound, the file goes to review and its formula is not trusted; the other checks go on, and any of them can still reject it. That is a judgement
-  call. Of 11,911 structures that failed check B, 2,232 are now in review, 66 pass it, and 4,180 fail a later check instead.
+  call. Of 11,908 structures that failed check B, 2,253 are now in review, 31 pass everything, and 4,193 fail a later check instead.
 - A bond is impossible below 0.9 of the sum of the triple-bond radii of its atoms (10.1002/chem.200401299). For S-O and Cl-O that sum is longer than the usual bond, so 0.9 of the usual length counts there: 1.45
   and 1.42 A, the medians of 20,600 and 12,100 such bonds in the supplied files.
 - The charge of a linker follows from its atoms and bonds. The original pipeline's rule (`framework.py`, left as it is) gets a few kinds wrong, which showed when it was held against the 143,000
@@ -187,7 +187,7 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   the space between them is not shown to be a pore. Such files go to review. That takes about 1,950 of the 7,101 chain, layer and cage frameworks that would otherwise pass. In 400 random ones the count hardly
   depends on the limit between 0.6 and 1.0 A. Some layered frameworks do swell to let guests in; that counts as published flexibility, not as something a file can show.
 - Zinc carboxylates with MOF-5's cluster, Zn4O(RCO2)6, are such a class at both pH values: in a comparison in water every zinc framework tested decomposed on extended exposure
-  (10.1021/la103234u, abstract). The cluster is recognised by its atoms and bonds. Other low-valent carboxylates, such as copper and zinc paddlewheels, stay `unknown` at pH 7. A framework whose
+  (10.1021/la103234u, abstract). The cluster is recognised by its atoms and bonds, also where the charge of a linker cannot be told (stage `bare_oxygens`). Other low-valent carboxylates, such as copper and zinc paddlewheels, stay `unknown` at pH 7. A framework whose
   own paper shows that it survives is judged by that paper.
 - Whether a framework was made is read from the paper behind its file. Files are matched to papers by the collections' tables, by the article number in
   the file name, or for some frameworks that rank high by the entry of the Crystallography Open Database for the same crystal, found by `bin/cod_check.py` (its cell must be the same

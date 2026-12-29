@@ -8,7 +8,8 @@ import pytest
 from ase import Atoms
 from ase.data import atomic_numbers
 from scipy.spatial import cKDTree
-from hmfscreen import db, guests, prov, rank, raspa, widom
+from ase.geometry import cellpar_to_cell
+from hmfscreen import db, dft, guests, ml, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
 from hmfscreen.screen import balance, baseline, clean, discover, ends, eqeq, evidence, feed, gate, grip, heavy, hold, insert, ions, judge, lattice, loose, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
 from hmfscreen.screen.clean import Graph
@@ -504,12 +505,27 @@ def test_38_a_failed_job_changes_nothing_else(tmp_path):
 
 
 def test_38_the_queue_says_what_is_too_large_for_this_computer(tmp_path):
-    s = Heavy(tmp_path, 12); ids = [r["id"] for r in s.ranking]; s.fact = lambda i: dict(metals={"Cu": 1} if i == ids[2] else {"Zn": 1}); s.st.put("heavy_size", [(i, "k", dict(atoms=n, volume_A3=v)) for i, n, v in zip(ids, (1200, 400, 100, 100, 150), (2e4, 5e3, 2e3, 2e3, 1.2e4))])
+    s = Heavy(tmp_path, 12); ids = [r["id"] for r in s.ranking]; s.fact = lambda i: dict(metals={"Cu": 1} if i == ids[2] else {"Zn": 1}); s.st.put("heavy_size", [(i, "k", dict(atoms=n, grid_points=v)) for i, n, v in zip(ids, (1200, 400, 100, 100, 150), (6e7, 1.5e7, 6e6, 6e6, 3.2e7))])
     s.go(0); q = {(r["mof_id"], r["task"], r["molecule"]): r for r in csv.DictReader(open(tmp_path / "heavy_computation_queue.csv"))}; at = lambda k, t: (r := q[ids[k], t, "HMF"])["status"] + ": " + " ".join(r["reason"].split()[:2])
     assert [at(k, "UMA binding estimate") for k in range(4)] == ["not applicable: 1,200 atoms", *["queued: "] * 3] and [at(k, "DFT check") for k in range(5)] == ["not applicable: 1,200 atoms", "not applicable: 403 atoms", "not applicable: Cu: a", "queued: ", "not applicable: about 21"]
     assert "more than 1,000 atoms): 1 of the first 10, 1 of all 12 ranked frameworks" in (tmp_path / "heavy_computation.md").read_text() and heavy.size(cif(atoms(ZIF)))["atoms"] == len(atoms(ZIF)) and heavy.size(cif(atoms(MIL)))["atoms"] > len(atoms(MIL))
-    measured = {(3, 512): 0.99, (3, 1331): 2.34, (3, 2744): 4.69, (81, 1331): 2.68, (255, 4859): 11.04}; assert all(abs(heavy.memory(*k) / g - 1) < 0.02 for k, g in measured.items()) and heavy.too_big(268, 4859) is None and "28 GiB" in heavy.too_big(305, 14327) and "321 atoms" in heavy.too_big(321, 2000)
-    with pytest.raises(heavy.NotPossible, match="28 GiB"): heavy.single_points("x", dict(symbols=["C"] * 290 + ["O", "H", "H"], n_host=290, cell=[24.3, 24.3, 24.3, 90, 90, 90], xyz=[]), tmp_path / "never", 1)
+    cube = lambda e: heavy.grid_points(np.eye(3) * e); measured = {(3, cube(8.0)): 0.99, (3, cube(11.0)): 2.34, (3, cube(14.0)): 4.69, (81, cube(11.0)): 2.68, (255, cube(16.938)): 11.04, (177, 300 ** 3): 18.5}
+    assert all(abs(heavy.memory(*k) / g - 1) < 0.05 for k, g in measured.items()) and heavy.too_big(268, cube(16.938)) is None and "19 GiB" in heavy.too_big(177, 300 ** 3) and "321 atoms" in heavy.too_big(321, 1000)
+    slanted = cellpar_to_cell([21.973343] * 3 + [60] * 3); printed = {300 ** 3: slanted, 200 ** 3: cellpar_to_cell([14.7165] * 3 + [109.4712] * 3), 216 * 324 * 192: np.diag([15.437, 24.06, 14.2606]), 240 ** 3: np.eye(3) * 16.938, 192 * 180 * 192: cellpar_to_cell([13.6838, 12.0877, 13.413, 90, 116.8, 90])}
+    assert all(heavy.grid_points(c) == n for n, c in printed.items()) and f"CUTOFF {heavy.CUTOFF_RY}\n" in dft.cp2k("x", ["H", "H"], np.zeros((2, 3)), [8, 8, 8, 90, 90, 90], run="ENERGY")          # the grids that CP2K printed; a slanted cell takes as many points as a cube with its edges
+    big = dict(symbols=["C"] * 290 + ["O", "H", "H"], n_host=290, cell=[24.3, 24.3, 24.3, 90, 90, 90], xyz=np.random.default_rng(0).random((293, 3)).tolist())
+    with pytest.raises(heavy.NotPossible, match="GiB of memory for"): heavy.single_points("x", big, tmp_path / "never", 1)
+    assert not (tmp_path / "never").exists()
+
+
+def test_finished_dft_runs_are_read_whatever_the_memory_estimate_says(tmp_path, monkeypatch):
+    b = dict(symbols=["C"] * 290 + ["O", "H", "H"], n_host=290, cell=[24.3, 24.3, 24.3, 90, 90, 90], xyz=np.random.default_rng(0).random((293, 3)).tolist(), energy_kJ_mol=-40.0); E = dict(complex=-10.02, host_full_basis=-7.0, guest_full_basis=-3.0)
+    J = {t: x for t, x in ml.cp2k_jobs({"x": b}).items() if t.endswith(("complex", "full_basis"))}; assert len(J) == 3
+    for t, x in J.items(): (tmp_path / f"{t}.inp").write_text(x); (tmp_path / f"{t}.out").write_text(next(k for k in E if t.endswith(k)))
+    monkeypatch.setattr(dft, "parse", lambda t: dict(converged=t in E, energy_Eh=E.get(t), dispersion_Eh=0.0, version="stand-in", gap_eV=1.0)); monkeypatch.setattr(heavy.subprocess, "run", lambda *a, **k: pytest.fail("CP2K was started"))
+    r = heavy.single_points("x", b, tmp_path, 1); assert abs(r["energy_kJ_mol"] + 0.02 * dft.EH) < 1e-6 and abs(r["uma_minus_dft_kJ_mol"] - (-40 + 0.02 * dft.EH)) < 1e-6
+    next(tmp_path.glob("*complex.out")).unlink()
+    with pytest.raises(heavy.NotPossible, match="GiB of memory for"): heavy.single_points("x", b, tmp_path, 1)
 
 
 def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):

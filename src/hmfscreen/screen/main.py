@@ -32,7 +32,7 @@ def keys() -> dict:
     k["net"] = key(nets, clean, framework, identity.signature); k["rings"] = key(stability.azoles, clean, framework); k["hold"] = key(hold, clean, framework, ase.__version__); k["grip"] = key(grip, clean, framework)
     k["geometry"] = key(props.geometry, pores.careful, pores.hide, pores.zeo, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
     k["contacts"] = key(props.contacts, warn.acid_groups, channels, framework, hmf, channels.TH)
-    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["on_metals"] = key(warn.on_metals, warn.GASES, warn.ENERGETIC, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.limits()["widest_image_A"])
+    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["on_metals"] = key(warn.on_metals, warn.GASES, warn.ENERGETIC, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.grid_points, heavy.limits()["widest_image_A"])
     k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
     k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(eqeq, eqeq.SRC, *eqeq.TABLES)
     w = key(props.water, props.lj, props.UFF, insert, insert.SRC, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])

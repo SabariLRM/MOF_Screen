@@ -147,8 +147,9 @@ UMA may take 0.6 of the graphics memory that macOS recommends as the most. Witho
 that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that needs more than the cap is recorded as not possible.
 Keeping only the atoms near the molecule is no way round this: in a test the energies came out 5 to 35 kJ/mol too strong (`dev/uma_cut_test.py`).
 
-CP2K needs about 1.7 GiB for every 1,000 cubic A of the cell, because its density grid covers the pores as well. `heavy.memory` estimates the need from the cell. A cell that would take more than 14.4 GiB, or that holds
-more than 320 atoms with the molecule, is recorded as not possible. Open frameworks with few atoms, such as the zirconium framework ERARUM, fail by the first limit.
+CP2K needs about 0.64 GiB for every million points of its density grid, which covers the pores as well. Every edge of the cell gets as many points as its own length needs, so slanted cells cost more than their volume suggests.
+`heavy.memory` estimates the need from the grid and the atoms. A cell that would take more than 14.4 GiB, or that holds more than 320 atoms with the molecule, is recorded as not possible, unless its runs are already there.
+Open frameworks with few atoms, such as the zirconium framework ERARUM, fail by the first limit.
 
 ## What an answer can be
 
@@ -161,6 +162,47 @@ more than 320 atoms with the molecule, is recorded as not possible. Open framewo
 
 A calculation that fails for one structure is recorded with its reason and the run goes on. The run stops only for the project itself: HMF
 cannot be verified, the pilot's gate does not pass, the lock is held, the disk is full.
+
+## Judgement calls in one list
+
+The brief wants every limit justified by physics or a published value, or marked as a judgement call. These are the ones that are choices. Another choice would move structures.
+
+The first table holds the calls that send something to review. The numbers are from the run of 30 December 2026. Each of the 24,699 structures in review is counted once, under its first reason.
+
+| call | in review | where |
+|---|---|---|
+| An opening up to 1.0 A narrower than HMF goes to review instead of failing | 10,251 | `pore_review_margin` |
+| A file without the ions that its framework needs goes to review. Six signs count, and any one is enough | 6,097 | `Screen.without_ions` |
+| Chains, layers and cages must touch each other, with 1.04 A to spare | 5,340 | `parts_touch` |
+| Hydrogens or loose ions in impossible places are a doubt about the file, not a failure of the framework | 2,105 | `skeleton.py` |
+| A formula that does not balance goes to review if a collection calls the file neutral, or if hydrogens or ions are drawn wrongly in it. Otherwise it fails | 577 | `judge.early` |
+| A framework that is published as one that opens, but was shown only for smaller guests, goes to review | 205 | `flexible_for_smaller_guests` |
+| A file with less than 95 % of the metal atoms of another file of the same crystal holds only a part of it | 70 | `same_content` |
+| A bond is impossible below 0.9 of the shortest usual length. For S-O and Cl-O in groups that can turn this is only a doubt | 54 | `shortest_bond` |
+
+The calls in the second table let something through, or decide which file or rule counts. Where one of them casts doubt on a ranked framework, its row carries a warning.
+
+| call | where |
+|---|---|
+| An oxygen can hold fewer hydrogens the more metals it has. One at the length of a double bond holds none: closer than 1.8 A to vanadium or chromium, closer than 2.0 A to niobium, tantalum, molybdenum, tungsten, rhenium, uranium, neptunium or plutonium | `loose.py` |
+| Which charges a metal usually carries. Rare ones are accepted with a warning, and very low ones only for rhenium, ruthenium, osmium, rhodium and iridium | `loose.highest`, `balance.LOW` |
+| A surplus of positive charge on aluminium, iron, zirconium and similar metals is excused up to one charge for each hydrogen on an oxygen of the node and for each bare place | `balance.py` |
+| A metal is bare if one more ligand would keep 0.9 of the distance that its neighbours keep | `balance.places` |
+| Two files show one structure if their average distances differ by no more than 0.05 A | `same_structure` |
+| Files of one crystal that differ only in a ligand taken off the metal, in disorder or in hydrogens are one framework, and the fullest version stands for it | `evidence.versions` |
+| The file that stands for a framework passes at both pH values if one does. Among those it is the one with the fewest doubts, then the one with the most water on its metals. Organic solvent on the metals counts as two doubts | `Screen.best` |
+| A class that usually survives in water is no evidence for one framework. A class that usually breaks down there is a reason to fail it | `evidence.stable` |
+| A claim of stability in acid that names no pH counts if the framework's class survives acid as well. If the class breaks down there, the evidence is called contested | `config/stability.yaml` |
+| All files of a framework decide its class together. Alkali ions and loose complexes that the framework does not need are left out. A node that holds iron or chromium in two states belongs to no class | `evidence.common_class`, `grip.py` |
+| Up to a million random placements of each shape of HMF; if none fits, the structure fails | `placement` |
+| Zeo++'s quick setting decides where it stays 0.6 A away from every limit | `zeo_shortcuts` |
+| A step that takes too long on one structure is stopped, and the structure is not assessed. The pilot may lose 10 % of its structures in this way | `time_limit`, `gate.FAILURES` |
+| "Near the top whatever is chosen" asks for nine of ten random weightings at the first ten places, and for all of them further down | `order.py` |
+| A metal is scarce below 1 mg per kg of the Earth's crust | `config/risks.yaml` |
+| UMA is tried for cells of up to 1,000 atoms, DFT for up to 320 atoms and 14.4 GiB | `heavy` in `config/screen.yaml` |
+| A relaxed molecule counts as bound to an atom below 1.25 times the sum of their covalent radii, and a hydrogen as shared below 1.5 A | `heavy.py` |
+
+The reasons for most of them follow.
 
 ## Choices that a reader may want to question
 

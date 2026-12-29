@@ -335,7 +335,7 @@ heavy:
   uma_atoms: 1000           # largest cell tried with UMA; graphics_memory decides for the rest
   graphics_memory: {share: 0.6, basis: "judgement_call: 0.6 of the 17.8 GiB that macOS recommends as the most for graphics on this computer, 10.7 GiB, so that the user's other programs keep theirs. Measured peaks: ZIF-8 with 153 atoms 4.3 GiB, NU-1000 with 573 atoms 6.5 GiB; a job that needs more is recorded as not possible"}
   dft_atoms: 320            # largest cell for CP2K, molecule included. A judgement about time: each of a job's three runs took 350 s with 259 atoms, and the time grows with up to the cube of the size, so 320 atoms need about half an hour
-  dft_memory_GiB: 14.4      # judgement_call: 0.6 of this computer's 24 GiB, so that the user's other programs keep the rest. heavy.memory() estimates the need from the cell; empty pores cost as much as full ones
+  dft_memory_GiB: 14.4      # judgement_call: 0.6 of this computer's 24 GiB, so that the user's other programs keep the rest. heavy.memory() estimates the need from the atoms and the density grid; empty pores cost as much as full ones
   force_eV_A: 0.05
   steps: 150
   job_hours: 2.0

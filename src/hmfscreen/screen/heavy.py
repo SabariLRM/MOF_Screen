@@ -27,6 +27,7 @@ from .settings import cfg, key, say
 
 GUESTS = ("HMF", "levulinic_acid", "water")
 LABEL = "UNVALIDATED BINDING ESTIMATE"
+CUTOFF_RY = 500          # plane-wave cutoff of the inputs that dft.cp2k() writes
 WHY_NOT = {"levulinate": "At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions."}
 
 
@@ -54,7 +55,7 @@ def tasks() -> list: return [("bind", g) for g in GUESTS] + [("dft", g) for g in
 def keys(s) -> dict:
     """What a stored heavy result depends on besides the structure."""
     g, l = prov.sha256(prov.ROOT / "results/guests.json"), limits(); b = key(bind, start, box, sampling, sampling.SRC, widom, widom.SRC, props.lj, props.UFF, raspa.framework_lj, raspa.spce, prov.sha256(prov.ROOT / "bin/uma_run.py"), prov.cfg("uma")["sha256"], prov.cfg("uma")["task"], g, l["widest_image_A"], l["uma_atoms"], s.key["pacman"])
-    return {("bind", x): b for x in GUESTS} | {("dft", x): key(b, single_points, dft.cp2k, dft.parse, too_big, memory, l["dft_atoms"], l["dft_memory_GiB"], sorted(dft.CLOSED_SHELL)) for x in GUESTS}
+    return {("bind", x): b for x in GUESTS} | {("dft", x): key(b, single_points, dft.cp2k, dft.parse, too_big, memory, grid_points, l["dft_atoms"], l["dft_memory_GiB"], sorted(dft.CLOSED_SHELL)) for x in GUESTS}
 
 
 def box(f, q) -> tuple:
@@ -112,28 +113,46 @@ def touching(b) -> str | None:
     return "; ".join(t for _, t in sorted(out)[:3]) or None
 
 
-def memory(atoms, volume) -> float:
-    """GiB that one CP2K run of the queue needs at its peak. Measured with these settings: 0.99, 2.34 and 4.69 GiB for 3 atoms in 512, 1,331 and 2,744 cubic A, 2.68 GiB for 81 atoms in
-    1,331 cubic A and 11.0 GiB for 255 atoms in 4,859 cubic A. The density grid takes most of it, and it covers the pores as well. The rest are matrices."""
-    return 0.14 + 0.00166 * volume + 4.35e-5 * atoms ** 2
+def grid_points(cell) -> int:
+    """Points of CP2K's finest density grid. Every edge gets as many as its own length needs, whatever the angles, so a slanted cell needs more of them than its volume suggests.
+    Reproduces the grids that CP2K printed for six cells of this project."""
+    G = math.sqrt(CUTOFF_RY) / 0.529177210903          # largest wave number, 1/A
+    def fast(n):
+        """The next number that a fast Fourier transform likes: no prime factor above 5."""
+        while True:
+            k = n
+            for p in (2, 3, 5):
+                while k % p == 0: k //= p
+            if k == 1: return n
+            n += 1
+    return math.prod(fast(2 * int(float(e) * G / (2 * math.pi)) + 1) for e in np.linalg.norm(np.array(cell, float), axis=1))
 
 
-def too_big(atoms, volume) -> str | None:
+def memory(atoms, points) -> float:
+    """GiB that one CP2K run of the queue needs at its peak. Fitted to five runs with these settings: 0.99, 2.34 and 4.69 GiB for 3 atoms on 1.26, 3.38 and 7.08 million grid points,
+    2.68 GiB for 81 atoms on 3.38 million and 11.0 GiB for 255 atoms on 13.8 million. A run that was not fitted, 177 atoms on 27 million, took 18 to 19; the formula gives 18.5.
+    The density grid takes most of it, and it covers the pores as well. The rest are matrices."""
+    return 0.194 + 0.639e-6 * points + 3.37e-5 * atoms ** 2
+
+
+def too_big(atoms, points) -> str | None:
     """Why CP2K cannot treat a cell on this computer, if so. atoms: molecule included."""
-    L = limits(); g = memory(atoms, volume or 0)
+    L = limits(); g = memory(atoms, points or 0)
     if atoms > L["dft_atoms"]: return f"{atoms:,} atoms with the molecule, more than the {L['dft_atoms']} that CP2K handles here in reasonable time"
-    return f"about {g:.0f} GiB of memory for a cell of {volume:,.0f} cubic A, more than the {L['dft_memory_GiB']:g} that CP2K may take here" if g > L["dft_memory_GiB"] else None
+    return f"about {g:.0f} GiB of memory for {points / 1e6:.0f} million grid points, more than the {L['dft_memory_GiB']:g} that CP2K may take here" if g > L["dft_memory_GiB"] else None
 
 
 def single_points(name, b, folder, seconds) -> dict:
     """Counterpoise-corrected PBE-D3(BJ) interaction energy at the geometry of a binding estimate. Each of the three runs is a checkpoint of its own."""
     odd = sorted(set(b["symbols"][:b["n_host"]]) - dft.CLOSED_SHELL - {"H", "B", "C", "N", "O", "F", "P", "S", "Cl", "Br", "I", "Si"})
     if odd: raise NotPossible(f"{', '.join(odd)}: a metal whose spin state or basis set would have to be settled first")
-    if why := too_big(len(b["symbols"]), abs(np.linalg.det(cellpar_to_cell(b["cell"])))): raise NotPossible(why)
-    J = {t: x for t, x in ml.cp2k_jobs({name: dict(symbols=b["symbols"], xyz=b["xyz"], n_host=b["n_host"], cell=b["cell"])}).items() if t.endswith(("complex", "full_basis"))}; folder.mkdir(parents=True, exist_ok=True); E, D, runs = {}, {}, {}
+    J = {t: x for t, x in ml.cp2k_jobs({name: dict(symbols=b["symbols"], xyz=b["xyz"], n_host=b["n_host"], cell=b["cell"])}).items() if t.endswith(("complex", "full_basis"))}; E, D, runs = {}, {}, {}
+    there = lambda t: (i := folder / f"{t}.inp").exists() and i.read_text() == J[t] and (o := folder / f"{t}.out").exists() and dft.parse(o.read_text(errors="replace"))["converged"]
+    if not all(map(there, J)) and (why := too_big(len(b["symbols"]), grid_points(cellpar_to_cell(b["cell"])))): raise NotPossible(why)          # finished runs are read whatever the estimate says now
+    folder.mkdir(parents=True, exist_ok=True)
     for t, x in J.items():
         i, o = folder / f"{t}.inp", folder / f"{t}.out"
-        if not (i.exists() and i.read_text() == x and o.exists() and dft.parse(o.read_text(errors="replace"))["converged"]):
+        if not there(t):
             o.unlink(missing_ok=True); i.write_text(x); subprocess.run([ml.CP2K, "-i", i.name, "-o", o.name], cwd=folder, env={**os.environ, "OMP_NUM_THREADS": str(dft.THREADS)}, capture_output=True, text=True, timeout=seconds)
             for w in folder.glob(f"{t}-RESTART.wfn*"): w.unlink()
         r = dft.parse(o.read_text(errors="replace")) if o.exists() else dict(converged=False, reason="CP2K wrote nothing")
@@ -164,7 +183,7 @@ def job(s, i, task, guest) -> dict:
 
 def size(text) -> dict:
     """Atoms in the cell that keeps a molecule away from its own images."""
-    f = pores.load(text); a = box(f, np.zeros(f.n))[0]; return dict(atoms=len(a), volume_A3=float(a.get_volume()))
+    f = pores.load(text); a = box(f, np.zeros(f.n))[0]; return dict(atoms=len(a), volume_A3=float(a.get_volume()), grid_points=grid_points(a.cell))
 
 
 def hopeless(s, i, task="bind") -> str | None:
@@ -173,7 +192,7 @@ def hopeless(s, i, task="bind") -> str | None:
     if i not in s.heavy_size: return None
     n, L = s.heavy_size[i]["atoms"], limits()
     if n > L["uma_atoms"]: return f"{n:,} atoms in the cell that keeps a molecule away from its images, more than the {L['uma_atoms']:,} this computer's memory takes"
-    if task == "dft" and (why := too_big(n + 3, s.heavy_size[i].get("volume_A3"))): return why          # water has three atoms, the other two more
+    if task == "dft" and (why := too_big(n + 3, s.heavy_size[i].get("grid_points"))): return why          # water has three atoms, the other two more
     odd = sorted(set(s.fact(i)["metals"]) - dft.CLOSED_SHELL) if task == "dft" else []; return f"{', '.join(odd)}: a metal whose spin state or basis set would have to be settled first" if odd else None
 
 

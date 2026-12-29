@@ -2,7 +2,7 @@
 corrections:
   - what: Two hydrogens instead of one on some benzene rings
     was: "Where a file has no hydrogens, the cleaning adds those on carbon from the geometry. It takes a carbon with bonds longer than 1.44 A for a saturated one and gives it two. In a few files benzene rings are drawn that long"
-    now: "The rule is unchanged, because its error decides nothing. The 30 structures concerned were checked again with one hydrogen each, and the only framework that it doubled, MIL-100(Fe), is joined by hand"
+    now: "The rule is unchanged, because its error decides nothing. The 30 structures concerned were checked again with one hydrogen for each such carbon. The 14 that get past check B keep their verdicts, and the 16 that stop there keep the fault that stops them. The only framework that was doubled by it, MIL-100(Fe), is joined by hand"
     effect: "No verdict changes. MIL-100(Fe) no longer stands in the ranking twice, at ranks 189 and 435"
   - what: Iron(III) carboxylates near pH 7
     was: "MIL-100(Fe) and MIL-53(Fe) passed at pH 7 with unknown stability, because their class usually survives there"
@@ -252,6 +252,10 @@ corrections:
     was: "Counted as a carboxylate and kept as an anion, because the valence rules look only at which atoms are bound"
     now: "If its three atoms lie on a line it is carbon dioxide, and it is removed like any other gas"
     effect: "15 structures, found before the full run had finished. No verdict changes, but their pores are now measured empty."
+  - what: The memory that a DFT check needs
+    was: "Estimated from the volume of the cell: 14.0 GiB for TUDPUH, just under the limit of 14.4"
+    now: "Estimated from the points of the density grid. TUDPUH's cell is slanted and needs 27 million of them, as many as a cube with 1.4 times its volume. The formula gives 18.5 GiB, and 18 to 19 were seen"
+    effect: "The computer moved memory to disk, free disk fell to 7 GiB, and the queue stopped at rank 12. TUDPUH keeps its DFT value for HMF, which was finished, and gets none for levulinic acid and water. No verdict or rank depends on it."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

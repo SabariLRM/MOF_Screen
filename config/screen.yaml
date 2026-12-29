@@ -109,6 +109,61 @@ no_proof_of_synthesis:
 # Collections made by the same people, or that share their file names. Two of them do not confirm each other.
 same_makers: [[coremof2024, CSD-modified, SI], [CSD_MOF_Collection, CSD_MOF_Collection-2]]
 
+# Papers whose abstract gives ions in the pores, while the file of the same framework holds none. Read among the abstracts of ranked frameworks that speak of ions, charged frameworks or salts.
+ions_in_papers:
+  - {doi: 10.1002/advs.201802056, formula: [C24H12Cu6N12O26Yb3], ions: "nitrate ions"}
+  - {doi: 10.1002/chem.201603487, formula: [C33H26O13Zn2], ions: "dimethylammonium ions"}
+  - {doi: 10.1002/zaac.199762301109, formula: [CCu2I2NS], ions: "tetraethylammonium ions"}
+  - {doi: 10.1002/zaac.201600356, formula: [C18H6O13Zn3], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acs.cgd.8b00246, formula: [C39H24NO6U], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acs.cgd.9b00546, formula: [C6H3O6U], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acs.inorgchem.1c02262, formula: [C30H11InNO13Zn], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acs.inorgchem.3c01351, formula: [C14H8O5Yb], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1021/acs.inorgchem.7b02443, formula: [C13H4N2O8PZn2], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acs.inorgchem.8b00168, formula: [C21H27N6O6U], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acs.inorgchem.8b02696, formula: [C27H17O6SiU], ions: "oxonium, ammonium or protonated amine ions"}
+  - {doi: 10.1021/acs.inorgchem.9b00169, formula: [C220H122Eu7O48], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acsami.0c07061, formula: [C58H24InN2O24Tb2], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acsami.0c18267, formula: [C32H9CaNO13Zn], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/acsami.8b22327, formula: [C66H30In3N3O13], ions: "nitrate ions"}
+  - {doi: 10.1021/acsami.9b15179, formula: [C50H34N12Ni2O5], ions: "nitrate ions"}
+  - {doi: 10.1021/cg3006103, formula: [C56H32Eu3O16Si2], ions: "nitrate ions"}
+  - {doi: 10.1021/cg300903w, formula: [C4H9O14P4U2Zn], ions: "protonated organic templates"}
+  - {doi: 10.1021/ic0624773, formula: [C50H24N6O15Zn3], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/ic301183h, formula: [C4H8O14P4U3], ions: "oxonium or protonated bipyridine ions"}
+  - {doi: 10.1021/ic3019502, formula: [C50H24MnN4O12Zn2], ions: "dimethylammonium ions"}
+  - {doi: 10.1021/ja303092m, formula: [C22H16MnO8], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1021/ja905009e, formula: [C16H8Mo12O36PZn4], ions: "tetrabutylammonium ions"}
+  - {doi: 10.1021/jacs.7b04532, formula: [C6H6GdN3O4, C40H31N7O10Yb2, C21H15N3O8Tb, C14H11DyN3O5], ions: "anions, which its abstract does not name,"}
+  - {doi: 10.1021/jacs.7b08632, formula: [C38H28N8NiO2], ions: "anions, which its abstract does not name,"}
+  - {doi: 10.1021/jacs.9b05580, formula: [C312H160N20O60Zn21], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/b600188m, formula: [C10H2InN4O8], ions: "organic cations"}
+  - {doi: 10.1039/c001067g, formula: [C6CrMnO12], ions: "iron(III) complex cations"}
+  - {doi: 10.1039/c003032e, formula: [C32H16Co3O16], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/c1cc13297k, formula: [C24H8ClNd3O16S4], ions: "1-ethyl-3-methylimidazolium ions"}
+  - {doi: 10.1039/c2cc30519d, formula: [CH2O6P2U], ions: "protonated ethylenediamine ions"}
+  - {doi: 10.1039/c2cc32347h, formula: [C66H42In3O16], ions: "anions, which its abstract does not name,"}
+  - {doi: 10.1039/c2cc32347h, formula: [C66H43Mn3O16], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1039/c4ta05391e, formula: [C30H15Mn3O16], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1039/c5cc07004j, formula: [C92H51N5O32Zn8, C46H25N3O17Zn4], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1039/c5dt02337h, formula: [C21H12O7PU], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/c5dt03091a, formula: [C57H46N3O20Yb4], ions: "nitrate ions"}
+  - {doi: 10.1039/c5ta04551g, formula: [C88H60Cd2O24Pr], ions: "cations, which its abstract does not name,"}
+  - {doi: 10.1039/c6ce02351g, formula: [C43H31Cu3N9O9], ions: "nitrate ions"}
+  - {doi: 10.1039/c7cc07853f, formula: [C75H12Co2In3N12O36], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/c7ce00236j, formula: [C13H5N3O5Zn], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/c7dt00192d, formula: [C38H22Cu5N2O21S3], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/c7dt00582b, formula: [C48H12Cu5F36N12], ions: "copper(I), potassium, caesium or calcium ions"}
+  - {doi: 10.1039/c7dt01306j, formula: [C42H27Cd2N6O8], ions: "nitrate ions"}
+  - {doi: 10.1039/c7dt03452k, formula: [C21H11Mo12O34PZn4], ions: "tetrabutylammonium or tetrapropylammonium ions"}
+  - {doi: 10.1039/c8dt00502h, formula: [C11H5N3O4Zn], ions: "dimethylammonium ions"}
+  - {doi: 10.1039/c9dt00249a, formula: [C35H26N6NiO5P], ions: "nitrate ions"}
+  - {doi: 10.1039/c9qm00644c, formula: [C48H30In3N12O16], ions: "anions, which its abstract does not name,"}
+  - {doi: 10.1039/d0dt04252h, formula: [C50H60ClCu3N4O10], ions: "chloride ions"}
+  - {doi: 10.1039/d1dt00764e, formula: [C56H55Cu4InN8O12], ions: "anions, which its abstract does not name,"}
+  - {doi: 10.1039/d2sc01041k, formula: [C17H13CuN2O4], ions: "tetrafluoroborate ions"}
+  - {doi: 10.1071/ch9792757, formula: [C3Cu2N3S3], ions: "pyridinium ions"}
+
 # Papers behind files that carry only a CSD refcode, looked up one by one for frameworks that rank high.
 papers_of_refcodes:
   AVAJUE: {doi: 10.1039/c6ce01513a, how: "Crystallography Open Database 7226232 has the same cell, metal and formula apart from hydrogens"}

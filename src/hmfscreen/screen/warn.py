@@ -8,8 +8,7 @@ from ase.geometry import find_mic
 from pymatgen.core import Element
 from .. import prov
 from ..framework import NONMETAL
-from . import clean, ends, pores
-from .balance import LOW
+from . import clean, ends, loose, pores
 
 LEWIS = "may bind levulinic or formic acid instead of HMF"
 AQUA = {"water", "hydroxide", "oxygen without hydrogens"}
@@ -20,17 +19,15 @@ CHARGE = dict(undetermined="its charge balance could not be determined", node_pr
 
 
 def states(c) -> str | None:
-    """Which metal charges a formula asks for that are hardly ever met. More than the common ones means that something positive is missing from the file. Less than +3 on the metals listed in config/risks.yaml
-    means that something negative is missing, or that the metal gives electrons away."""
-    q, m, red = c["charge"], c["metals"], prov.cfg("risks")["reducing"]
-    if q["verdict"] != "balanced" or q.get("metal_charge_required") is None: return None
-    need, seen = q["metal_charge_required"], {e: [int(o) for o in Element(e).icsd_oxidation_states or Element(e).oxidation_states if o > 0] for e in m}; top = {e: max(Element(e).common_oxidation_states) for e in m}
-    if need > sum(n * top[e] for e, n in m.items()):
-        return "its formula balances only with " + " or ".join(f"{e} above +{top[e]}" for e in sorted(m) if max(seen[e]) > top[e]) + ", which is rare: a proton or a loose cation is probably missing from the file"
-    if need < sum(n * (3 if e in red["volts"] else 1 if e in LOW else min(seen[e])) for e, n in m.items()):
-        r = sorted(e for e in m if e in red["volts"]); v = ", ".join(f"{red['volts'][e]:g} V for {e}" for e in r)
-        return f"its formula balances only with {' or '.join(r)} below +3: either an anion such as hydroxide is missing from the file, or the metal gives its electron to air and, in acid, to the water (standard potentials of the free ions {v}, {red['doi']})"
-    return None
+    """Which metal charges a formula asks for that are hardly ever met, and what is probably missing from the file instead (loose.py). The metals listed in config/risks.yaml may also carry +2, and then give electrons away."""
+    q, m, red = c["charge"], c["metals"], prov.cfg("risks")["reducing"]; lacks = q.get("lacks")
+    if q["verdict"] != "balanced" or not lacks: return None
+    if lacks in ("hydrogens", "cations"):
+        return "its formula balances only with " + " or ".join(f"{e} above +{loose.top(e)}" for e in sorted(m) if max(loose.states(e)) > loose.top(e)) + ", which is rare: " + (
+            "hydrogens on the oxygens of its metals are probably missing from the file" if lacks == "hydrogens" else "a loose cation is probably missing from the file, because its oxygens and nitrogens have no room for that many hydrogens")
+    r, o = (sorted(e for e in m if (e in red["volts"]) == x and min(loose.states(e)) < loose.least(e)) for x in (True, False)); v = ", ".join(f"{red['volts'][e]:g} V for {e}" for e in r)
+    first = "its formula balances only with " + " or ".join(f"{e} below +{loose.least(e)}" for e in r + o); gone = "hydroxide on its metals is probably missing from the file or drawn as water" if lacks == "hydroxide" else "a loose anion such as nitrate or a halide is probably missing from the file"
+    return first + (f": either an anion such as hydroxide is missing from the file, or the metal gives its electron to air and, in acid, to the water (standard potentials of the free ions {v}, {red['doi']})" if r else f", which is hardly ever met: {gone}")
 
 
 def surface_charge(c, acid, amine) -> tuple:

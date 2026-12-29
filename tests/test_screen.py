@@ -10,7 +10,7 @@ from ase.data import atomic_numbers
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import balance, baseline, clean, discover, ends, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, lattice, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
+from hmfscreen.screen import balance, baseline, clean, discover, ends, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, lattice, loose, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -217,24 +217,50 @@ def test_11_files_without_their_ions(screen):
     v = judge.verdict(c, wide, fits); assert v["status"] == judge.PASS and not v["missing"] and judge.verdict(c, narrow, lost=("ions missing", "x"))["status"] == judge.FAIL          # too narrow even without them
     q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q, "charged", ("ions missing", "x"))[-1][:2] == ("C", judge.FAIL)
     s = screen; s.read(s.files); s.group(s.files); i, j, k = [x for x in s.of if x[0] == "S"][:3]; old = dict(s.of), dict(s.facts); row = lambda x, ref, label=None: [dict(old[0][x][0], ref=ref, label=label, name=ref + ".cif")]
-    def case(label, ref="ABCDEF", flags=(), charge="balanced", core="g", named=None, more=()):
-        s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", label) + [x for q in more for x in row(i, *q)], j: row(j, ref, named), k: row(k, "GHIJKL")})
-        for x, f, g, h in ((i, flags, charge, "g"), (j, ("counterions",), "balanced", core), (k, (), "balanced", "g")): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=list(f), core=h, nets=1, charge=dict(verdict=g))
+    def case(label, ref="ABCDEF", flags=(), charge="balanced", core="g", named=None, more=(), need=8, doi=None, **q):
+        s.of.clear(); s.of.update({i: [dict(x, doi=doi) for x in row(i, "ABCDEF_FSR_pacman", label)] + [x for y in more for x in row(i, *y)], j: row(j, ref, named), k: row(k, "GHIJKL")})
+        for x, f, g, h in ((i, flags, charge, "g"), (j, ("counterions",), "balanced", core), (k, (), "balanced", "g")):
+            s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=list(f), core=h, nets=1, formula="C6CrMnO12", metals={"Cu": 4}, charge=dict(verdict=g, metal_charge_required=need if x == i else 8) | (q if x == i else {}))
         return s.without_ions()
     try:
         assert set(case("charged;x")) == {i} and "ABCDEF.cif holds" in case("charged;x")[i] and "missing" in case("charged;x", "OTHERS")[i]
         assert "same crystal" in case(None)[i] and case("neutral;x") == {} and case(None, "OTHERS") == {} and case(None, core="h") == {} and case(None, flags=("counterions",)) == {}
-        assert case("charged;x", "OTHERS", charge="node_protons_missing") == {} and set(case("charged;x", charge="node_protons_missing")) == {i}
+        assert set(case("charged;x", "OTHERS", core="h", charge="node_protons_missing")) == {i} and case(None, "OTHERS", core="h", charge="node_protons_missing") == {}          # that hydrogens may be missing does not weaken the word of the collection
         assert set(case("charged;x", "OTHERS", charge="node_hydroxide_unclear")) == {i}          # too much positive charge and a collection that says so: an anion is missing, not a proton too many
         assert "no ion was found" in case("framework charged;x", "OTHERS")[i] and case("framework charged;x", "OTHERS", flags=("counterions",)) == {}          # a collection that keeps the ions
         assert "this file holds no ion. Another collection calls it neutral" in case("neutral;x", named="framework charged;x")[i] and case("neutral;x", "OTHERS", named="framework charged;x") == {} and case("neutral;x", core="h", named="framework charged;x") == {}          # what it says of one file holds for the others of that crystal
         assert set(case(None, flags=("counterions",), named="framework charged;x")) == set() and case("framework charged;x", "OTHERS") and case("framework charged;x", "OTHERS", more=[("QRSTUV", "framework uncharged;x")]) == {}          # another crystal shows the same framework without a charge
+        out = case(None, "OTHERS", charge="node_protons_missing", protons_missing_at_least=12, lacks="loose cations", room_for_hydrogens=5); assert "lacks 12 positive charges" in out[i] and "only 5" in out[i]          # more is missing than hydrogens can make up for
+        assert "iron(III) complex cations" in case(None, core="h", doi="10.1039/c001067g")[i] and "10.1039/c001067g" in case("neutral;x", core="h", doi="10.1039/c001067g")[i] and case(None, core="h", doi="10.1/y") == {}          # its own paper names the ions
+        assert "1 of the 1 crystals" in case(None, "OTHERS", need=9)[i] and "Another collection calls it neutral" in case("neutral;x", "OTHERS", need=9, more=[("OTHERS2", "framework charged;x")])[i]          # most crystals of the framework are charged, and the formula does not show otherwise
+        assert case(None, "OTHERS", need=9, more=[("QRSTUV", "neutral;x")]) == {} and case("neutral;x", need=9) == {} and case(None, "OTHERS", core="h", need=9) == {}
         s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", "charged;x"), j: row(j, "ABCDEF", "metal replaced by computer")})          # a computer model of the same crystal lacks the same ions
-        for x, m in ((i, {"Zn": 4}), (j, {"Zn": 2, "Cd": 2})): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=[], core="g", nets=1, n=99, elements=sorted({"C", "O", *m}), metals=m, volume=900.0, charge=dict(verdict="balanced"))
+        for x, m, g in ((i, {"Zn": 4}, "g"), (j, {"Zn": 2, "Cd": 2}, "h")): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=[], core=g, nets=1, n=99, elements=sorted({"C", "O", *m}), metals=m, volume=900.0, charge=dict(verdict="balanced"))
         out = s.incomplete(); assert set(out) == {i, j} and out[j][0] == "ions missing" and "computer model made from" in out[j][1]
         s.facts[s.sha_of[j]]["n"] = 98; assert set(s.incomplete()) == {i}
     finally: s.of.clear(); s.of.update(old[0]); s.facts.update(old[1])
     assert [evidence.crystal(x) for x in ("d0cc03472j2_4_FSR_pacman", "c8ce01015c2_3_ion_pacman", "ABCDEF01", None)] == ["d0cc03472j2_4", "c8ce01015c2_3", "ABCDEF01", ""]
+
+
+def test_11_room_for_the_hydrogens_that_a_file_does_not_show(screen):
+    """An oxygen forms at most four bonds, so not every missing charge can be a missing hydrogen."""
+    def takes(metal, places, d, h=0):
+        f = Graph(Atoms(f"O{metal}{len(places)}" + "H" * h, positions=[(0, 0, 0), *(d * np.array(p) / np.linalg.norm(p) for p in places), *[(0, 0, 0.97)] * h], cell=[20] * 3, pbc=True)); return loose.takes(f, 0)
+    flat = [(np.cos(t), np.sin(t), -0.1) for t in np.radians((0, 120, 240))]; square = [(1, 1, -0.5), (1, -1, -0.5), (-1, 1, -0.5), (-1, -1, -0.5)]; around_it = [(1, 1, 1), (1, -1, -1), (-1, 1, -1), (-1, -1, 1)]
+    assert [takes("Zn", around_it, 1.95), takes("Ni", square, 2.1), takes("Zr", flat, 2.2), takes("Zr", [(0, 0, -1)], 2.1), takes("U", [(0, 0, -1)], 1.77), takes("U", [(0, 0, -1)], 2.4), takes("V", [(0, 0, -1)], 1.6)] == [0, 2, 1, 2, 0, 2, 0]
+    q = lambda need, verdict="balanced": dict(verdict=verdict, metal_charge_required=need, protons_missing_at_least=need); r = dict(high=12, low=12, room={"oxygen on metals": 2}, spots=1); go = lambda need, v="balanced", n=1: loose.lacks(q(need, v), r, n)
+    assert [go(12), go(14), go(15), go(11), go(10), go(2, "protons_missing"), go(3, "protons_missing"), go(3, "protons_missing", 2)] == [None, "hydrogens", "cations", "hydroxide", "anions", "hydrogens", "loose cations", "hydrogens"]
+    plain = lambda need, **m: loose.plain(dict(metals=m, charge=q(need))); assert plain(8, Zn=4) and not plain(9, Zn=4) and plain(9, Fe=3) and not plain(8, Fe=3) and plain(4, Cu=4) and not plain(6, Cu=4) and not loose.plain(dict(metals={"Zn": 4}, charge=q(8, "undetermined")))
+    want = lambda need, verdict="balanced", **m: loose.wanted(dict(metals=m, charge=q(need, verdict))); assert want(16, Ni=6) and not want(12, Ni=6) and want(3, Cu=1) and not want(8, Fe=3) and not want(2, "undetermined", Zr=1) and want(2, "protons_missing", Zr=1)
+    assert want(36, V=18) and not want(54, V=18) and not want(72, V=18) and want(8, Cr=3) and not want(4, Cr=1, Cu=1) and want(3, Cr=1, Cu=1) and not want(2, Ru=1) and want(11, In=4) and want(23, Zr=6)
+    def says(p): t = clean.process((prov.ROOT / "dataset" / p).read_bytes()); t = t["calc"] or t["cif"]; return loose.lacks(balance.structure(t), loose.look(t))
+    assert [says(p) for p in ("SI/CR/ja9b05580_si_002_ASR_pacman.cif", "CSD_MOF_Collection-2/didqug_P1_H.cif", "SI/NCR/s42256-020-00271-1_5_ASR_pacman.cif", "CSD-modified/cifs/NCR/HAFTOZ_ASR_pacman.cif")] == ["loose cations", "loose cations", "hydrogens", "hydrogens"]
+    # PCN-137, whose paper names the cations; a europium cluster with two charges too many; a zirconium node drawn without the hydrogens of its hydroxide; Ni8(OH)4(OH2)2 clusters, whose oxygens sit between four metals and hold hydroxide or water
+    s = screen; s.read(s.files); s.group(s.files); i = next(i for i in s.of if i[0] == "S"); old = s.facts[s.sha_of[i]]
+    try:
+        s.facts[s.sha_of[i]] = dict(old, cells=2, metals={"Zr": 2}, charge=dict(verdict="node_protons_missing", metal_charge_required=20, protons_missing_at_least=12, reachable=[8, 8])); s.st.put("loose", [(i, s.key["loose"], dict(high=4, low=4, room={"oxygen on metals": 5}, spots=0))])
+        s.lacking(); assert s.fact(i)["charge"]["lacks"] == "loose cations" and s.fact(i)["charge"]["room_for_hydrogens"] == 10 and i in s.without_ions()
+    finally: s.facts[s.sha_of[i]] = old
 
 
 def chains(a, n=6): return Atoms(f"C{n}", positions=[(0, 0, 1.54 * k) for k in range(n)], cell=[a, a, 1.54 * n], pbc=True)
@@ -703,10 +729,11 @@ def test_bound_solvent_and_gas_do_not_make_another_framework(screen):
 
 
 def test_metal_charges_that_are_hardly_ever_met_are_named():
-    say = lambda need, verdict="balanced", **m: warn.states(dict(metals=m, charge=dict(verdict=verdict, metal_charge_required=need)))
-    assert say(12, Ni=6) is None and "Ni above +2" in say(16, Ni=6) and "proton or a loose cation" in say(3, Cu=1) and say(8, Fe=3) is None and say(2, Zr=1, verdict="undetermined") is None
-    assert "V below +3" in say(36, V=18) and "-0.255 V for V, 10.1063/1.555839" in say(36, V=18) and say(54, V=18) is None and say(72, V=18) is None and "Cr below +3" in say(8, Cr=3) and say(4, Cr=1, Cu=1) is None and "Cr below" in say(3, Cr=1, Cu=1) and say(2, Ru=1) is None
-    c = cleaned(HKUST); assert "charge" not in warn.warnings(c, {}) and "Cu above +2" in warn.warnings(dict(c, charge=dict(c["charge"], metal_charge_required=3 * sum(c["metals"].values()))), {})["charge"]
+    say = lambda lacks, verdict="balanced", **m: warn.states(dict(metals=m, charge=dict(verdict=verdict, metal_charge_required=1, lacks=lacks)))
+    assert say(None, Ni=6) is None and "Ni above +2" in say("cations", Ni=6) and "a loose cation is probably missing" in say("cations", Cu=1) and "hydrogens on the oxygens" in say("hydrogens", Co=3) and say("loose cations", verdict="protons_missing", Zr=1) is None
+    assert "V below +3" in say("anions", V=18) and "-0.255 V for V, 10.1063/1.555839" in say("hydroxide", V=18) and "Cr below +3" in say("anions", Cr=1, Cu=1) and "Cu" not in say("anions", Cr=1, Cu=1)
+    assert "Zr below +4" in say("hydroxide", Zr=6) and "hydroxide on its metals" in say("hydroxide", Zr=6) and "a loose anion such as nitrate" in say("anions", In=3)
+    c = cleaned(HKUST); assert "charge" not in warn.warnings(c, {}) and "Cu above +2" in warn.warnings(dict(c, charge=dict(c["charge"], lacks="cations")), {})["charge"]
 
 
 def test_another_crystal_of_the_framework_can_prove_that_it_was_made(screen):

@@ -1,6 +1,7 @@
 """The words of report/REPORT.md. The records come from report.py; so() there refuses a sentence they do not support."""
 from __future__ import annotations
-import json, math, re
+import csv, json, math, re
+from itertools import islice
 from . import channels, gates, identity, literature, prov, rank, tested
 from .all import ORDER
 from .report import A, ACCESS, B, EVIDENCE, GATE, SOLUTE, evidence, link, md, so, span
@@ -72,7 +73,7 @@ Two cases are ranked. The main one is the feed as it is: taking HMF out early ke
 
 def simulation_line(D) -> str:
     a, b, u = D["validation"]["structures"]["as_measured"], D["validation_zif8"]["models"]["this work's charges"], D["ml_isotherms"]["frameworks"]
-    return so(not a["within_tolerance"] and not b["within_tolerance"] and not D["ml_isotherms"]["validated"], f"- **No uptake or selectivity is predicted by simulation.** The classical model misses both measured isotherms it was tested on: HMF binds {off(a['log10_model_over_experiment'])} in NU-1000 and {off(b['log10_model_over_experiment'])} in ZIF-8. The machine-learned model UMA fails the same test ({off(u['NU-1000']['log10_model_over_experiment'])} in NU-1000, {off(u['ZIF-8']['log10_model_over_experiment'])} in ZIF-8).")
+    return so(not a["within_tolerance"] and not b["within_tolerance"] and not D["ml_isotherms"]["validated"], f"- **No uptake or selectivity is predicted by simulation.** The classical model misses the first slope of both measured isotherms it was tested on: HMF binds {off(a['log10_model_over_experiment'])} in NU-1000 and {off(b['log10_model_over_experiment'])} in ZIF-8. The machine-learned model UMA fails the same test ({off(u['NU-1000']['log10_model_over_experiment'])} in NU-1000, {off(u['ZIF-8']['log10_model_over_experiment'])} in ZIF-8). ") + filled_short(D)
 
 
 # ---------------------------------------------------------------- rankings
@@ -159,6 +160,20 @@ A framework is excluded at the first check it fails, and every one is listed wit
 - **Most likely wrong exclusions:** {names(f"`{i}` ({p:.2f} Å)" for p, i in near)} miss the pore limit by 0.05 Å or less and are not known to fail in acid. For {len(doubt)} others the literature reports uptake of a molecule as large as HMF without showing that it went into the pores. UiO-66 was once rejected this way, and wrongly."""
 
 
+def wider(D) -> str:
+    """What the screen of all supplied files did, and where its own report is."""
+    d = prov.ROOT / "results/screen/all"; c = json.loads((d / "summary.json").read_text()); s = c["status"]; so(c["where"] == "full" and c["frameworks_ranked"] > 0, "the screen of all supplied files is complete")
+    with open(d / "ranking.csv", encoding="utf-8") as f: top = [r for r in islice(csv.DictReader(f), 50) if r["ranked_by"] == "measured HMF uptake"]
+    row = lambda r: [r["rank"], r["name"], f"{float(r['measured_HMF_uptake_low_mg_g']):.0f} to {float(r['measured_HMF_uptake_high_mg_g']):.0f}", r["status_pH_2.2"], r["status_pH_7"], r["original_filename"]]
+    return f"""## The screen of all supplied crystal files
+
+Everything above rests on the released part of CoRE MOF 2024. A second screen, `bin/run.py screen`, took in every crystal file supplied with this project: {n0(c['files'])} files in {len(c['datasets'])} collections, which hold {n0(c['structures'])} different structures. {n0(s['overall']['PASS'])} pass at pH 2.2 or at pH 7, {n0(s['overall']['FAIL'])} fail, {n0(s['overall']['REVIEW'])} need a closer look and {n0(s['overall']['COULD NOT ASSESS'])} could not be judged. The passing ones are {n0(c['frameworks_ranked'])} different frameworks. They stand in a recommended order for testing, which is not a prediction of uptake: the measured ones come first, by their uptake, and the rest by structure alone.
+
+{md(['Place', 'Measured framework', 'Uptake at the feed, mg/g', 'pH 2.2', 'pH 7', 'Crystal used'], [row(r) for r in top])}
+
+Two rules differ from the screen above, as its brief asks: an opening up to 1 Å too narrow is sent to review and not rejected, and a charge that cannot be settled is no reason to fail. Every difference between the two for the CoRE entries is explained one by one. The order, the exclusions with their reasons and the limits of that screen are in [its own report](../results/screen/all/REPORT.md)."""
+
+
 # ---------------------------------------------------------------- selectivity, kinetics, regeneration
 
 def selectivity(D) -> str:
@@ -178,7 +193,7 @@ Selectivity is the ratio of uptakes divided by the ratio of concentrations, for 
 
 - **Sugars are the easy part.** {so({'NU-1000', 'UiO-66', 'ZIF-8'} <= set(mof), f"No sugar uptake was detected on {names(mof)}.")} MOF-808 is the exception: it takes fructose and both acids and leaves HMF in solution, so it could polish an HMF stream but not capture HMF.
 - **Furfural** has been measured against HMF only on two zinc azolates, and both prefer furfural (MAF-5 by {1 / alpha(D, 'MAF-5', 'furfural')['alpha']:.0f} to 1, MAF-6 by {1 / alpha(D, 'MAF-6', 'furfural')['alpha']:.1f} to 1; {link('10.1021/acs.iecr.0c01415')}, quoted in another paper).
-- **No selectivity is simulated.** That needs a model that reproduces measured isotherms, and neither model tested here does. The mixture run (HMF, both acids and water at this feed's composition) is written out for one framework and RASPA accepts it: see `results/competition.json`.
+- **No selectivity is simulated.** {'The classical model meets both measured isotherms once the pores are filled, but only for HMF alone. It would first have to reproduce a measured selectivity.' if D['filled_pores']['validated'] else 'That needs a model that reproduces measured isotherms, and neither model tested here does.'} The mixture run (HMF, both acids and water at this feed's composition) is written out for one framework and RASPA accepts it: see `results/competition.json`.
 - All factors, with how each was obtained: [selectivity.csv](selectivity.csv).
 
 ### Does raising the pH help?
@@ -236,14 +251,25 @@ Before a model may predict anything, it has to reproduce two measured HMF isothe
 {uma_words(D)}"""
 
 
+def filled_results(D) -> dict:
+    """How the filled-pore test ended for each framework."""
+    return {n: "no answer" if not r["converged"] else "passes" if r["within_tolerance"] else "fails" for n, r in D["filled_pores"]["frameworks"].items()}
+
+
+def filled_short(D) -> str:
+    """The same in one sentence."""
+    F, how = D["filled_pores"]["frameworks"], filled_results(D); say = {"passes": lambda n: f"passes on {n}", "fails": lambda n: f"fails on {n}, where HMF binds {off(-F[n]['log10_simulated_over_measured'])}", "no answer": lambda n: f"gives no answer for {n}"}
+    return "With the pores filled, as they were in the experiments, the classical model finds the right concentration range in both frameworks, for HMF alone." if D["filled_pores"]["validated"] else "With the pores filled, as they were in the experiments, the classical model " + " and ".join(say[how[n]](n) for n in F) + "."
+
+
 def filled_words(D) -> str:
     """The test with filled pores, in words for each way it can end."""
-    F, C = D["filled_pores"]["frameworks"], D["filled_pores"]["raspa_cross_check"]; f1 = lambda x: "`None`" if x is None else f"{x:.2g}"; rows = []; out = {n: "passes" if r["within_tolerance"] and r["converged"] else "fails" if r["converged"] else "no answer" for n, r in F.items()}
+    F, C = D["filled_pores"]["frameworks"], D["filled_pores"]["raspa_cross_check"]; f1 = lambda x: "`None`" if x is None else f"{x:.2g}"; rows = []; out = filled_results(D)
     for n, r in F.items():
         s = r["simulated_half_g_L"]; d = r["log10_simulated_over_measured"]
         rows.append([n, f"{r['largest_measured_mg_g'] / 2:.0f}", f"{r['measured_half_g_L']:.1f}", f1(s["all"]), f"{f1(s['empty'])} / {f1(s['filled'])}", None if d is None else off(-d), None if r["tolerance_total_log10"] is None else factor(r["tolerance_total_log10"]), f"{r['largest_measured_mg_g']:.0f} / {r['largest_simulated_mg_g']:.0f}" if r["converged"] else None, {"passes": "yes", "fails": "**no**", "no answer": "**no answer**"}[out[n]]])
     good, bad, none = ([n for n in F if out[n] == w] for w in ("passes", "fails", "no answer")); V = D["filled_pores"]["validated"]; so(V == (len(good) == len(F)), "the filled-pore test is passed only if both frameworks pass")
-    end = "Both frameworks pass. With filled pores the classical model gives the right concentration range for HMF alone in water. This does not undo the failed slope test, and it says nothing yet about mixtures or about other frameworks." if V else " ".join(([f"{names(good)} {'passes' if len(good) == 1 else 'pass'}."] if good else []) + [f"{n} fails: HMF is held {off(-F[n]['log10_simulated_over_measured'])} even with the pore filled." for n in bad] + ([f"For {names(none)} the runs from an empty and from a filled pore did not meet within a factor of two, so they give no answer, which counts as a failure."] if none else []) + ["The model is not validated, so simulated mixtures stay `None`."])
+    end = "Both frameworks pass. This does not undo the failed slope test, and it says nothing yet about mixtures or about other frameworks." if V else " ".join(([f"{names(good)} {'passes' if len(good) == 1 else 'pass'}."] if good else []) + [f"{n} fails: HMF is held {off(-F[n]['log10_simulated_over_measured'])} even with the pore filled." for n in bad] + ([f"For {names(none)} the runs from an empty and from a filled pore did not meet within a factor of two, so they give no answer, which counts as a failure."] if none else []) + ["The model is not validated, so simulated mixtures stay `None`."])
     return f"""### The same test with the pores filled
 
 The slope describes an empty pore. The measured points belong to pores that already hold HMF, about one molecule per cage in ZIF-8 at the lowest concentration measured. So a second test was written down after the slope test had failed and before it was run: at which concentration does the framework hold half of the largest uptake measured? The same force field, charges and hydration energies were used in a grand canonical simulation that counts molecules in and out of the pore ({link('10.1063/1.1572463')}), once from an empty pore and once from a full one. The limit is the combined error of the hydration energy, the reading of the plot and the gap between the two starts.
@@ -288,7 +314,15 @@ UMA is Meta's machine-learned energy model. The supplied weights (`{prov.cfg('um
 
 {so(w["published_kJ_mol"] > 50 and w["softer_kJ_mol"] < 0 and w["hydrogen_bond"]["H_to_O_A"] < 2.2, f"**The classical model fails on one hydrogen bond.** In UiO-66, water's oxygen sits {w['hydrogen_bond']['H_to_O_A']:.2f} Å from the hydrogen of a hydroxyl group, a normal distance for such a bond. The classical model gives {w['published_kJ_mol']:+.0f} kJ/mol there, because its published parameter table treats every hydrogen alike and so keeps water away from hydroxyl groups. With DREIDING's own type for hydrogen on oxygen and nitrogen it gives {w['softer_kJ_mol']:+.0f}")}{'.' if g['softer'] is None else f", and the root-mean-square difference over all six geometries goes from {g['published']:.1f} to {g['softer']:.1f} kJ/mol."} This was worked out after the comparison, so it explains the result and does not replace it. {so(all(r["softer_kJ_mol"] == r["published_kJ_mol"] for r in H["rows"] if r["name"].startswith("ZIF-8")), "It does not explain the failed uptake test: ZIF-8 has no such groups, and the model fails there too.")} The computed attraction to water has the same fault, so the ranking counts the softer hydrogen as an error.
 
-**Verdict.** {'UMA cannot predict uptake here. Its energies at the six geometries do agree with DFT within the limit, at a small part of the cost, so it can prepare DFT runs. Whether its geometries agree was not tested.' if ok else 'UMA cannot predict uptake here, and its energies are not close enough to DFT to stand in for it.' if ok is False else 'UMA cannot predict uptake here. Whether it can stand in for DFT is open.'} Nothing from UMA enters the ranking. {so(all(abs(x - y) < min(abs(x), abs(y)) for x, y in pair) and min(pair[0]) > 0 > max(pair[1]), f"UMA and the classical model were built in unrelated ways, yet both bind HMF too strongly in NU-1000 and too weakly in ZIF-8, and they lie closer to each other (factors of {factor(abs(pair[0][0] - pair[0][1]))} and {factor(abs(pair[1][0] - pair[1][1]))}) than to the experiment.")} That suggests the fault lies in what they share: a rigid, dry, nearly empty pore. {so(n[L] * z[L] < 0, "An error in HMF's computed hydration energy cannot be the whole reason, because it would move both frameworks the same way.")} This is a hypothesis; a simulation with moving linkers and water in the pore would test it."""
+**Verdict.** {'UMA cannot predict uptake here. Its energies at the six geometries do agree with DFT within the limit, at a small part of the cost, so it can prepare DFT runs. Whether its geometries agree was not tested.' if ok else 'UMA cannot predict uptake here, and its energies are not close enough to DFT to stand in for it.' if ok is False else 'UMA cannot predict uptake here. Whether it can stand in for DFT is open.'} Nothing from UMA enters the ranking. {so(all(abs(x - y) < min(abs(x), abs(y)) for x, y in pair) and min(pair[0]) > 0 > max(pair[1]), f"UMA and the classical model were built in unrelated ways, yet both bind HMF too strongly in NU-1000 and too weakly in ZIF-8, and they lie closer to each other (factors of {factor(abs(pair[0][0] - pair[0][1]))} and {factor(abs(pair[1][0] - pair[1][1]))}) than to the experiment.")} That suggests the fault lies in what they share: a rigid, dry, nearly empty pore. {so(n[L] * z[L] < 0, "An error in HMF's computed hydration energy cannot be the whole reason, because it would move both frameworks the same way.")} {empty_pore(D)}"""
+
+
+def empty_pore(D) -> str:
+    """What the filled-pore test says about the idea that the empty pore is to blame."""
+    how = filled_results(D); rest = "moving linkers and water in the pore have not been tried"
+    if D["filled_pores"]["validated"]: return f"The test with filled pores supports the last of these: with HMF in the pores the classical model meets both isotherms. For UMA this stays a guess, and {rest}."
+    if set(how.values()) == {"fails"}: return f"The test with filled pores speaks against the last of these: the classical model fails there too. The other two stay a guess, because {rest}."
+    return f"The test with filled pores does not settle it: the classical model {' and '.join({'passes': f'passes on {n}', 'fails': f'fails on {n}', 'no answer': f'gives no answer for {n}'}[v] for n, v in how.items())}. The rest stays a guess, because {rest}."
 
 
 # ---------------------------------------------------------------- benchmark and mechanism
@@ -350,9 +384,9 @@ def decisions(D, R) -> str:
             ["Pore size", "Go, with a band", f"UiO-66 was wrongly rejected at first. {n0(D['geometry']['counts']['band'])} entries sit in the uncertain band and pass with a flag."],
             ["Stability", "Go, with care", f"For the acidic feed {n0(ev['unknown'])} of {n0(sum(ev.values()))} entries have no evidence at all, and most calls rest on the class of metal and linker."],
             ["Contacts and hydrophobicity", "Go as a sorting aid, no-go as a prediction", "They do not explain the uptake of the frameworks that were measured."],
-            ["Classical simulation", "**No-go**", "It misses both measured isotherms."],
+            ["Classical simulation", "**No-go**" if not D["filled_pores"]["validated"] else "**No-go for predictions, go for a test on mixtures**", "It misses the first slope of both measured isotherms. " + filled_short(D)],
             ["UMA", "**No-go for uptake**", so(not u["validated"], "It misses the same test. " + uma_dft_short(d))],
-            ["Simulated competition", "**No-go**", "It needs a model that passes. The inputs are ready."],
+            ["Simulated competition", "**No-go**", "It needs a model that passes. The inputs are ready." if not D["filled_pores"]["validated"] else "The model has been shown right for HMF alone only. The inputs are ready; the first run belongs on a framework with a measured selectivity."],
             ["DFT binding energies", "Not run", f"Inputs for {names(f'`{k}`' for k in D['dft']['frameworks'])} are ready. The three relaxations per framework would take days on this computer."],
             ["Benchmark", "Inconclusive", f"{D['benchmark']['coverage']['in_database']} frameworks are too few to validate a screen."],
             ["Choosing a MOF for the acidic feed", "**No-go**", "No framework has the evidence."],
@@ -367,7 +401,7 @@ def uma_dft_short(d) -> str:
 
 def gaps(D) -> str:
     h = D["henry"]; k = D["dft"]["frameworks"]; first = next(iter(k)) if k else None; hs = h["summary"]
-    rows = [["HMF uptake of every untested framework", "No model reproduces the measured isotherms", "An isotherm in water; or a model that passes `bin/run.py validate` and `bin/run.py validate zif8`"],
+    rows = [["HMF uptake of every untested framework", "No model reproduces the measured isotherms from the empty to the filled pore", "An isotherm in water; or a model that passes `bin/run.py validate`, `bin/run.py validate zif8` and `bin/run.py filled`"],
             ["HMF against levulinic and formic acid for every ranked framework", "Not published; not simulated for the same reason", "One uptake measurement in the full feed; or, once a model passes, the command in `results/competition.json`"],
             ["Selectivity over glucose, fructose and furfural by simulation", "As above, and no molecular models of the sugars or of furfural were built", "Models for them in `src/hmfscreen/guests.py`, then the same run"],
             ["Relaxed binding energies", "Time: three relaxations per framework", f"The commands in `results/dft.json`, for example for `{first}`"],
@@ -445,7 +479,7 @@ What would falsify each claim was written down before the stage ran, except wher
 
 - **One feed.** All conclusions are for the composition at the top. More levulinic acid makes the separation harder.
 - **Isotherms in plain water.** No ranked framework has been measured in acid or beside the feed's other solutes.
-- **Database.** Only the openly released part of CoRE MOF 2024 was screened. Structures that need a CSD licence are missing, among them ZIF-90 and ZIF-93, which were judged on their papers alone.
+- **Database.** The rankings of this report cover the openly released part of CoRE MOF 2024. ZIF-90 and ZIF-93 are not in it and were judged on their papers alone. The screen of all supplied files covers more, but most of those files do not say which paper they come from.
 - **Stability.** {n0(a['metal_linker_class'])} of {n0(sum(a.values()))} calls for the acidic feed rest on the class of metal and linker and {n0(a['none'])} entries have no evidence. {n0(a['this_framework'])} entries were tested themselves.
 - **Water near O-H and N-H groups.** The published force field keeps water too far from them. {so(k["median_log10_ratio"] > 0, f"In the {k['compared']} frameworks with such groups where both values are settled, a softer hydrogen raises the computed attraction to water {10 ** k['median_log10_ratio']:.1f} times in the median one and up to {10 ** k['largest_log10_ratio']:.0f} times (`{k['largest_in']}`).")} The ranking uses the published force field and counts the difference as an error.
 - **Rigid crystals.** Pores were taken as they are in the crystal. Frameworks that breathe or whose linkers turn can behave differently in water.
@@ -472,7 +506,7 @@ Abstracts used for stability and flexibility came from PubMed and OpenAlex; each
 
 
 def write(D, R, checks) -> str:
-    text = "\n\n".join([answer(D, R), acidic(D, R), neutral(D, R), excluded(D), selectivity(D), kinetics(D), regeneration(D), simulation(D), benchmark(D), mechanism(D), decisions(D, R), gaps(D), closing(D, checks)])
+    text = "\n\n".join([answer(D, R), acidic(D, R), neutral(D, R), excluded(D), wider(D), selectivity(D), kinetics(D), regeneration(D), simulation(D), benchmark(D), mechanism(D), decisions(D, R), gaps(D), closing(D, checks)])
     text = re.sub(r"\n{3,}", "\n\n", text)
     for a, b in ((r"(\d) A(?=[\s,.;:)]|$)", r"\1 Å"), (r"(\d) C(?=[\s,.;:)]|$)", r"\1 °C"), (r"\bcm3\b", "cm³")): text = re.sub(a, b, text, flags=re.M)          # the tables in config/ are plain ASCII
     return text

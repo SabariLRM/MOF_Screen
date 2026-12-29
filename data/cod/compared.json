@@ -529,6 +529,342 @@
    "entry_volume_A3": 41591.1,
    "cell_differs_by": 0.0046,
    "looked_up": "2026-12-29"
+  },
+  "HAFTOZ": {
+   "file": "dataset/CSD-modified/cifs/NCR/HAFTOZ_ASR_pacman.cif",
+   "entry": "7106984",
+   "doi": "10.1039/c1cc14594k",
+   "title": "A Robust MOF for the controlled delivery of the non conventional half-sandwich ruthenium(II) metallodrug RAPTA-C",
+   "metals_in_file": 32,
+   "metals_in_entry": 32,
+   "share": 1.0,
+   "entry_volume_A3": 18590.2,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "BOWNUY": {
+   "file": "dataset/CSD-modified/cifs/NCR/BOWNUY_ASR_pacman.cif",
+   "entry": "7219633",
+   "doi": "10.1039/c4ra16350h",
+   "title": "Solvent-Free Heterogeneous Catalysis for Cyanosilylation in a Modified Sodalite-typed Cu(II)-MOF",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 6459.1,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "OGEBAF01": {
+   "file": "dataset/CSD-modified/cifs/NCR/OGEBAF01_ASR_pacman.cif",
+   "entry": "4336263",
+   "doi": "10.1021/ic4017189",
+   "title": "Design and Synthesis of Two Porous Metal-Organic Frameworks with nboandagw Topologies Showing High CO2 Adsorption Capacity",
+   "metals_in_file": 18,
+   "metals_in_entry": 18,
+   "share": 1.0,
+   "entry_volume_A3": 15885.5,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "OKABAE": {
+   "file": "dataset/CSD-modified/cifs/NCR/OKABAE_ASR_pacman.cif",
+   "entry": "7105889",
+   "doi": "10.1039/c0cc03482g",
+   "title": "Gas and Liquid Phase Adsorption in Isostructural Cu3[biaryltricarboxylate]2 Microporous Coordination Polymers",
+   "metals_in_file": 18,
+   "metals_in_entry": 18,
+   "share": 1.0,
+   "entry_volume_A3": 11649.8,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "OWITOE": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OWITOE.cif",
+   "entry": "4500994",
+   "doi": "10.1021/cg2005908",
+   "title": "Coordination Polymers of 2,5-Dihydroxybenzoquinone and Chloranilic Acid with the (10,3)-aTopology",
+   "metals_in_file": 16,
+   "metals_in_entry": 16,
+   "share": 1.0,
+   "entry_volume_A3": 10795.9,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "PODGEW": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/PODGEW.cif",
+   "entry": "7235738",
+   "doi": "10.1039/c4ta00963k",
+   "title": "A channel-type mesoporous In(iii)\u2012carboxylate coordination framework with high physicochemical stability for use as an electrode material in supercapacitors",
+   "metals_in_file": 6,
+   "metals_in_entry": 6,
+   "share": 1.0,
+   "entry_volume_A3": 6569.4,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "OWITIY": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OWITIY.cif",
+   "entry": "4500993",
+   "doi": "10.1021/cg2005908",
+   "title": "Coordination Polymers of 2,5-Dihydroxybenzoquinone and Chloranilic Acid with the (10,3)-aTopology",
+   "metals_in_file": 16,
+   "metals_in_entry": 16,
+   "share": 1.0,
+   "entry_volume_A3": 11702.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "TEYKOA": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/TEYKOA.cif",
+   "entry": "1552894",
+   "doi": "10.1039/c8sc00971f",
+   "title": "An experimental and computational study of CO<sub>2</sub> adsorption in the sodalite-type M-BTT (M = Cr, Mn, Fe, Cu) metal-organic frameworks featuring open metal sites.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 6506.63,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ROLZAV": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ROLZAV.cif",
+   "entry": "7218420",
+   "doi": "10.1039/c4ce01400f",
+   "title": "Copolymerisation at work: the first example of a highly porous MOF comprising a triarylborane-based linker",
+   "metals_in_file": 24,
+   "metals_in_entry": 24,
+   "share": 1.0,
+   "entry_volume_A3": 18631.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "QUSROO": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/QUSROO.cif",
+   "entry": "1558902",
+   "doi": "10.1039/d0sc03727c",
+   "title": "Engineering micromechanics of soft porous crystals for negative gas adsorption",
+   "metals_in_file": 48,
+   "metals_in_entry": 48,
+   "share": 1.0,
+   "entry_volume_A3": 100221.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "GINHOD": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/GINHOD.cif",
+   "entry": "7122359",
+   "doi": "10.1039/c8cc06997b",
+   "title": "A semiconducting metal-chalcogenide-organic framework with square-planar tetra-coordinated sulfur.",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 3987.4,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "FEVFUJ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/FEVFUJ.cif",
+   "entry": "7022602",
+   "doi": "10.1039/c3dt32302a",
+   "title": "CFA-2 and CFA-3 (Coordination Framework Augsburg University-2 and -3); novel MOFs assembled from trinuclear Cu(I)/Ag(I) secondary building units and 3,3',5,5'-tetraphenyl-bipyrazolate ligands.",
+   "metals_in_file": 48,
+   "metals_in_entry": 48,
+   "share": 1.0,
+   "entry_volume_A3": 27864.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "SERKEG": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SERKEG.cif",
+   "entry": "4350522",
+   "doi": "10.1021/ic061095u",
+   "title": "Triggered ligand release coupled to framework rearrangement: generating crystalline porous coordination materials.",
+   "metals_in_file": 4,
+   "metals_in_entry": 4,
+   "share": 1.0,
+   "entry_volume_A3": 1703.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ECOLEP": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ECOLEP.cif",
+   "entry": "4500734",
+   "doi": "10.1021/cg2002223",
+   "title": "3D Chiral Microporous (10,3)-a Topology Metal\u2012Organic Framework Containing Large Helical Channels",
+   "metals_in_file": 8,
+   "metals_in_entry": 8,
+   "share": 1.0,
+   "entry_volume_A3": 6476.5,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "RITGUY": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/RITGUY.cif",
+   "entry": "7216855",
+   "doi": "10.1039/c3ce41671b",
+   "title": "Assembly of organometallic networks with multinuclear silver(i)\u2012ethynediide supramolecular synthon, trifluoroacetate and ligands derived from isomeric dicyanobenzenes",
+   "metals_in_file": 16,
+   "metals_in_entry": 16,
+   "share": 1.0,
+   "entry_volume_A3": 2158.4,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "UFORAL": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/UFORAL.cif",
+   "entry": "4132634",
+   "doi": "10.1021/jacs.8b05271",
+   "title": "Impact of Disordered Guest-Framework Interactions on the Crystallography of Metal-Organic Frameworks.",
+   "metals_in_file": 36,
+   "metals_in_entry": 36,
+   "share": 1.0,
+   "entry_volume_A3": 66731.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "XALTIP": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XALTIP.cif",
+   "entry": "7107247",
+   "doi": "10.1039/c2cc16235k",
+   "title": "Reversible gas-phase redox processes catalyzed by Co-exchanged MFU-4l(arge)",
+   "metals_in_file": 40,
+   "metals_in_entry": 40,
+   "share": 1.0,
+   "entry_volume_A3": 29776.6,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "AVAKEP02": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/AVAKEP02.cif",
+   "entry": "7226234",
+   "doi": "10.1039/c6ce01513a",
+   "title": "Topological control of 3,4-connected frameworks based on the Cu2-paddle-wheel node: tbo or pto, and why?",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 44362.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "KUVMIZ": {
+   "file": "dataset/CSD-modified/cifs/NCR/KUVMIZ_ASR_pacman.cif",
+   "entry": "4513233",
+   "doi": "10.1021/acs.cgd.5b00719",
+   "title": "Interpenetrated Frameworks with Anisotropic Pore Structures from a Tetrahedral Pyridine Ligand",
+   "metals_in_file": 8,
+   "metals_in_entry": 8,
+   "share": 1.0,
+   "entry_volume_A3": 29567.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "XALMOO": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XALMOO.cif",
+   "entry": "7107201",
+   "doi": "10.1039/c1cc16261f",
+   "title": "A porous metal-organic framework with helical chain building units exhibiting facile transition from micro- to meso-porosity",
+   "metals_in_file": 16,
+   "metals_in_entry": 16,
+   "share": 1.0,
+   "entry_volume_A3": 27103.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "OLICET": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OLICET.cif",
+   "entry": "4130101",
+   "doi": "10.1021/jacs.6b00248",
+   "title": "Reversible CO Scavenging via Adsorbate-Dependent Spin State Transitions in an Iron(II)-Triazolate Metal-Organic Framework.",
+   "metals_in_file": 96,
+   "metals_in_entry": 96,
+   "share": 1.0,
+   "entry_volume_A3": 51484.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "ZARLEL": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ZARLEL.cif",
+   "entry": "7107520",
+   "doi": "10.1039/c2cc17357c",
+   "title": "Extending the family of Zn-based MOFs: Synthetic approaches to chiral framework structures and MOFs with large pores and channels",
+   "metals_in_file": 12,
+   "metals_in_entry": 12,
+   "share": 1.0,
+   "entry_volume_A3": 16287.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "KAFTIX": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/KAFTIX.cif",
+   "entry": "4500995",
+   "doi": "10.1021/cg2005908",
+   "title": "Coordination Polymers of 2,5-Dihydroxybenzoquinone and Chloranilic Acid with the (10,3)-aTopology",
+   "metals_in_file": 16,
+   "metals_in_entry": 16,
+   "share": 1.0,
+   "entry_volume_A3": 10853.8,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "OWITAQ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/OWITAQ.cif",
+   "entry": "4500991",
+   "doi": "10.1021/cg2005908",
+   "title": "Coordination Polymers of 2,5-Dihydroxybenzoquinone and Chloranilic Acid with the (10,3)-aTopology",
+   "metals_in_file": 16,
+   "metals_in_entry": 16,
+   "share": 1.0,
+   "entry_volume_A3": 11039.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "WOMXED": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/WOMXED.cif",
+   "entry": "1552055",
+   "doi": "10.1038/nchem.1982",
+   "title": "Discovery and introduction of a (3,18)-connected net as an ideal blueprint for the design of metal-organic frameworks",
+   "metals_in_file": 36,
+   "metals_in_entry": 36,
+   "share": 1.0,
+   "entry_volume_A3": 88962.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "SUPQAW": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SUPQAW.cif",
+   "entry": "4104357",
+   "doi": "10.1021/ja901731z",
+   "title": "Interconversion between Molecular Polyhedra and Metal-Organic Frameworks",
+   "metals_in_file": 24,
+   "metals_in_entry": 24,
+   "share": 1.0,
+   "entry_volume_A3": 28518.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "SERKAC": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SERKAC.cif",
+   "entry": "4350523",
+   "doi": "10.1021/ic061095u",
+   "title": "Triggered ligand release coupled to framework rearrangement: generating crystalline porous coordination materials.",
+   "metals_in_file": 4,
+   "metals_in_entry": 4,
+   "share": 1.0,
+   "entry_volume_A3": 1689.6,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
+  },
+  "YODWUL": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/YODWUL.cif",
+   "entry": "7217052",
+   "doi": "10.1039/c4ce00017j",
+   "title": "Isoreticular MOFs based on a rhombic dodecahedral MOP as a tertiary building unit",
+   "metals_in_file": 28,
+   "metals_in_entry": 28,
+   "share": 1.0,
+   "entry_volume_A3": 30086.0,
+   "cell_differs_by": 0.0,
+   "looked_up": "2026-12-29"
   }
  },
  "no_entry": {
@@ -1265,6 +1601,201 @@
   "IXEGIE": {
    "file": "dataset/CSD_MOF_Collection-2/ixegie_P1_H.cif",
    "volume_A3": 32196.9,
+   "looked_up": "2026-12-29"
+  },
+  "LIKDOA": {
+   "file": "dataset/CSD-modified/cifs/NCR/LIKDOA_ASR_pacman.cif",
+   "volume_A3": 37989.7,
+   "looked_up": "2026-12-29"
+  },
+  "POSWUS": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/POSWUS.cif",
+   "volume_A3": 10527.1,
+   "looked_up": "2026-12-29"
+  },
+  "POSXAZ": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/POSXAZ.cif",
+   "volume_A3": 10494.9,
+   "looked_up": "2026-12-29"
+  },
+  "HAYZEP": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/HAYZEP.cif",
+   "volume_A3": 10041.4,
+   "looked_up": "2026-12-29"
+  },
+  "DANWAS": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/DANWAS.cif",
+   "volume_A3": 3302.4,
+   "looked_up": "2026-12-29"
+  },
+  "TOFTIT": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/TOFTIT.cif",
+   "volume_A3": 44541.4,
+   "looked_up": "2026-12-29"
+  },
+  "VABKER": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/VABKER.cif",
+   "volume_A3": 37563.5,
+   "looked_up": "2026-12-29"
+  },
+  "REZXOK": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/REZXOK.cif",
+   "volume_A3": 11416.3,
+   "looked_up": "2026-12-29"
+  },
+  "XEPRAO": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/XEPRAO.cif",
+   "volume_A3": 10377.8,
+   "looked_up": "2026-12-29"
+  },
+  "MOSJAI": {
+   "file": "dataset/CSD-modified/cifs/NCR/MOSJAI_ASR_pacman.cif",
+   "volume_A3": 16614.8,
+   "looked_up": "2026-12-29"
+  },
+  "MIVFII": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/MIVFII.cif",
+   "volume_A3": 6882.6,
+   "looked_up": "2026-12-29"
+  },
+  "MOFQAZ": {
+   "file": "dataset/litmof_db_ccdc/missing/metal_substitution/MOFQAZ_Mn2Ni.cif",
+   "volume_A3": 3627.4,
+   "looked_up": "2026-12-29"
+  },
+  "YORCIT": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/YORCIT.cif",
+   "volume_A3": 12601.0,
+   "looked_up": "2026-12-29"
+  },
+  "GUNFAW01": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/GUNFAW01.cif",
+   "volume_A3": 3716.7,
+   "looked_up": "2026-12-29"
+  },
+  "SIJYUJ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/SIJYUJ.cif",
+   "volume_A3": 6980.2,
+   "looked_up": "2026-12-29"
+  },
+  "CEHYUK": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/CEHYUK.cif",
+   "volume_A3": 4185.3,
+   "looked_up": "2026-12-29"
+  },
+  "BAQKUD": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/BAQKUD.cif",
+   "volume_A3": 7433.4,
+   "looked_up": "2026-12-29"
+  },
+  "LATBUG": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/LATBUG.cif",
+   "volume_A3": 47134.3,
+   "looked_up": "2026-12-29"
+  },
+  "BIBXOB": {
+   "file": "dataset/CSD-modified/cifs/NCR/BIBXOB_ASR_pacman.cif",
+   "volume_A3": 34207.0,
+   "looked_up": "2026-12-29"
+  },
+  "XERJOV01": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/XERJOV01.cif",
+   "volume_A3": 3514.8,
+   "looked_up": "2026-12-29"
+  },
+  "FOMNAZ": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/FOMNAZ.cif",
+   "volume_A3": 15682.9,
+   "looked_up": "2026-12-29"
+  },
+  "SAXKUB": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/SAXKUB.cif",
+   "volume_A3": 5468.6,
+   "looked_up": "2026-12-29"
+  },
+  "UXOHOG": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/UXOHOG.cif",
+   "volume_A3": 31457.6,
+   "looked_up": "2026-12-29"
+  },
+  "JOJKOK": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/JOJKOK.cif",
+   "volume_A3": 29847.5,
+   "looked_up": "2026-12-29"
+  },
+  "FIBKEI": {
+   "file": "dataset/CSD-modified/cifs/NCR/FIBKEI_ASR_pacman.cif",
+   "volume_A3": 15298.1,
+   "looked_up": "2026-12-29"
+  },
+  "QIYDIN": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/QIYDIN.cif",
+   "volume_A3": 40516.2,
+   "looked_up": "2026-12-29"
+  },
+  "NECJIS": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/NECJIS.cif",
+   "volume_A3": 17706.2,
+   "looked_up": "2026-12-29"
+  },
+  "JOWKUE": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/JOWKUE.cif",
+   "volume_A3": 57477.3,
+   "looked_up": "2026-12-29"
+  },
+  "LUTZEH": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/LUTZEH.cif",
+   "volume_A3": 105998.4,
+   "looked_up": "2026-12-29"
+  },
+  "NECGOV": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/NECGOV.cif",
+   "volume_A3": 35589.2,
+   "looked_up": "2026-12-29"
+  },
+  "WOHQIX": {
+   "file": "dataset/CSD_MOF_Collection-2/wohqix_P1_charged.cif",
+   "volume_A3": 16724.2,
+   "looked_up": "2026-12-29"
+  },
+  "JOWLAL": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/JOWLAL.cif",
+   "volume_A3": 85254.4,
+   "looked_up": "2026-12-29"
+  },
+  "ZITFAM": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/ZITFAM.cif",
+   "volume_A3": 16766.5,
+   "looked_up": "2026-12-29"
+  },
+  "VORFOA": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/VORFOA.cif",
+   "volume_A3": 19110.8,
+   "looked_up": "2026-12-29"
+  },
+  "LATCAN": {
+   "file": "dataset/litmof_db_ccdc/BSR/neutral/LATCAN.cif",
+   "volume_A3": 45862.7,
+   "looked_up": "2026-12-29"
+  },
+  "VEJZIU": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/VEJZIU.cif",
+   "volume_A3": 14210.8,
+   "looked_up": "2026-12-29"
+  },
+  "ZIYWUC": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ZIYWUC.cif",
+   "volume_A3": 201178.6,
+   "looked_up": "2026-12-29"
+  },
+  "LOVVEB": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/LOVVEB.cif",
+   "volume_A3": 29511.4,
+   "looked_up": "2026-12-29"
+  },
+  "ADATAC": {
+   "file": "dataset/litmof_db_ccdc/FSR/neutral/ADATAC.cif",
+   "volume_A3": 91615.5,
    "looked_up": "2026-12-29"
   }
  }

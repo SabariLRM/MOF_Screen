@@ -1,7 +1,10 @@
 """Warnings on a framework that passed. They inform; none changes a verdict or a rank."""
 from __future__ import annotations
 import re
+from collections import Counter
+import numpy as np
 from ase.data import atomic_numbers
+from ase.geometry import find_mic
 from .. import prov
 from ..framework import NONMETAL
 from . import clean, pores
@@ -39,6 +42,22 @@ def without_metal(text) -> dict:
     f = pores.load(text); return dict(rank=max((p["rank"] for p in clean.components(clean.Graph(f.atoms[~f.metal]))), default=0))
 
 
+GASES = {"CO": "carbon monoxide", "N2": "nitrogen", "NO": "nitric oxide", "CO2": "carbon dioxide", "O2S": "sulfur dioxide", "H2S": "hydrogen sulfide"}
+
+
+def on_metals(text) -> dict:
+    """Gas molecules that one metal atom holds, as in a crystal measured under a gas, and hydrogen atoms whose nearest neighbour is a metal: {gas: {name: {metal: n}}, hydride: {metal: n}}."""
+    f = pores.load(text); gas, hydride = {}, Counter()
+    for c in f.fragments:
+        if len(c) > 3: continue
+        m = {j for a in c for j, _ in f.nb[a] if f.metal[j]}; name = GASES.get(clean.formula([str(f.sym[a]) for a in c])); a = next(iter(c))
+        if name and len(m) == 1: gas.setdefault(name, Counter())[str(f.sym[m.pop()])] += 1
+        elif len(c) == 1 and f.sym[a] == "H":
+            _, r = find_mic(f.pos - f.pos[a], f.cell); r[a] = np.inf; j = int(r.argmin())
+            if f.metal[j]: hydride[str(f.sym[j])] += 1
+    return dict(gas={k: dict(v) for k, v in gas.items()}, hydride=dict(hydride))
+
+
 def stripped(c, label, sibling) -> str | None:
     """Why the metals seem to have lost bound water or solvent. sibling: another file of the same crystal that still has it."""
     if not c["open_metals"]: return None
@@ -60,9 +79,12 @@ def warnings(c, props, label=None, sibling=None, made="unknown", second="not loo
     if t := sorted(metals & set(r["radioactive"]["elements"])): w["radioactive"] = "radioactive: " + ", ".join(t)
     if t := [f"{m} {v:g} mg/kg" for m, v in r["scarce"]["mg_per_kg"].items() if m in metals]: w["scarce"] = "scarce in the Earth's crust: " + ", ".join(t)
     if second is None: w["one_source"] = "no second source confirms that the file holds the whole crystal; if a net or a cluster is missing from it, the pores are narrower than calculated"
-    if made == "hypothetical": w["hypothetical"] = "never made as far as its source says"
+    if made == "hypothetical": w["hypothetical"] = "its source describes it as a computer-made structure and says nothing of a synthesis"
     if c["rank"] < 3: w["low_dimensional"] = f"{('separate molecules', 'chains', 'layers')[c['rank']]} held together by weak forces: the pores exist only as long as the packing does"
     if (props.get("without_metal") or {}).get("rank") == c["rank"] > 0: w["covalent"] = "the framework holds together without its metals: a covalent organic framework that carries metal, not a metal-organic framework in the strict sense"
+    on = props.get("on_metals") or {}
+    if g := on.get("gas"): w["gas_loaded"] = " and ".join(f"{k} sits on its {', '.join(sorted(m))} atoms" for k, m in g.items()) + " in this file. If the crystal was measured under that gas, these sites are bare or hold water in use"
+    if h := on.get("hydride"): w["hydride"] = f"hydrogen atoms that only {', '.join(sorted(h))} holds, as in a metal hydride, which water can turn into a hydroxide"
     if q := CHARGE.get(c["charge"]["verdict"]): w["charge"] = q
     if x := [v for k, v in QUALITY.items() if k in c["flags"]]: w["structure"] = "; ".join(x)
     if x := [n for n in c["coordinated"] if n not in ("water", "hydroxide", "oxygen without hydrogens")]: w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water would replace"

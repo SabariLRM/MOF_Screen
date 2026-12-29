@@ -23,6 +23,7 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | molecules and feeds | `feed.py` | PubChem 3D records, `config/operating.yaml` | InChIKey check, conformers, `operating_pH_2.2.yaml`, `operating_pH_7.yaml` |
 | cleaning | `clean.py`, `ions.py` | a file's bytes | facts and audit trail (`clean`, by file hash), cleaned structure (`structure`, by structure hash) |
 | duplicates | `main.Screen.group` | cleaning | which files are the same crystal |
+| shared papers | `lattice.py` | cleaning | the paper of another file that shows the same crystal, for structures without one |
 | sound framework | `skeleton.py` | check B found something that cannot be | whether the framework is sound without its hydrogens and loose ions: `skeleton` |
 | charge balance | `balance.py` | cleaning | the formula's balance, counted again with corrected linker charges: `balance` |
 | A to C | `judge.early` | cleaning | elements, overlaps and bonds, formula and charge |
@@ -34,7 +35,7 @@ packing, water's affinity and charges, so both compute the same quantities the s
 | G | `evidence.py`, `config/stability.yaml` | the framework's identity | one call per feed, not stored: it is a table lookup |
 | verdict | `judge.verdict` | all of the above | recomputed each time from stored results |
 | bare metals | `balance.places` | a passing structure | metals with room for one more ligand, for the warnings: `bare` |
-| properties | `props.py`, `settle.py`, `eqeq.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `water_sites`, `eqeq`, `water_eqeq`, `water_eqeq_sites`, `without_metal` |
+| properties | `props.py`, `settle.py`, `eqeq.py` | a passing framework | `geometry`, `contacts`, `room`, `acid`, `pacman`, `water`, `water_sites`, `eqeq`, `water_eqeq`, `water_eqeq_sites`, `without_metal`, `on_metals` |
 | order | `order.py` | properties, `config/benchmark.yaml` | rank, tier, score and the robustness figures |
 | abstracts | `papers.py` | DOIs of the passing frameworks | `data/abstracts/`; what they mention about water and acid, for a reader to follow up. No verdict uses it |
 | warnings | `warn.py` | cleaning, properties | text beside the ranking |
@@ -191,6 +192,8 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   own paper shows that it survives is judged by that paper.
 - Whether a framework was made is read from the paper behind its file. Files are matched to papers by the collections' tables, by the article number in
   the file name, or for some frameworks that rank high by the entry of the Crystallography Open Database for the same crystal, found by `bin/cod_check.py` (its cell must be the same
-  number for number) or by hand. Papers that only compute structures and retracted ones (`no_proof_of_synthesis` in `config/screen.yaml`) prove nothing. A supporting file of an experimental paper can still be a model; that is not checked.
+  number for number) or by hand. A file that is still without a paper gets that of another supplied file if both show the same crystal (`lattice.py`): the lattice must agree within 1 part in
+  100,000 whatever setting each file is written in, the metals must be the same, and so must the framework or the carbon and nitrogen per metal, unless the lattice is not cubic. In this
+  project 2,276 structures get a paper this way; with every cell made 0.1 % larger, so that only chance is left, 6 would. Papers that only compute structures and retracted ones (`no_proof_of_synthesis` in `config/screen.yaml`) prove nothing. A supporting file of an experimental paper can still be a model; that is not checked.
 - Structure files without a named paper stay `unknown` as to whether they were made, even if they carry a CSD refcode, unless another crystal of the
   same framework is named by a paper.

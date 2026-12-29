@@ -9,7 +9,7 @@ from ase import Atoms
 from scipy.spatial import cKDTree
 from hmfscreen import db, guests, prov, rank, raspa, widom
 from hmfscreen.framework import Framework, read_p1
-from hmfscreen.screen import balance, baseline, clean, discover, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
+from hmfscreen.screen import balance, baseline, clean, discover, eqeq, evidence, feed, gate, heavy, hold, insert, ions, judge, lattice, main, nets, order, outputs, papers, pores, props, protect, report, settings, settle, skeleton, store, warn
 from hmfscreen.screen.clean import Graph
 
 MIL, ZIF, UIO, HKUST = "2019[Al][bpq]3[ASR]3", "2015[Zn][sod]3[ASR]1", "2015[Zr][fcu]3[ASR]1", "2020[Cu][tbo]3[ASR]1"
@@ -491,8 +491,35 @@ def test_covalent_frameworks_are_named():
 
 
 def test_warnings_have_a_source():
-    c = cleaned(HKUST); w = warn.warnings(c, {}, "all solvent removed"); assert {"bare_metal", "stripped_water"} <= set(w) and "toxic" not in w and "Q3D" in warn.warnings(dict(c, metals={"Cd": 1}), {})["toxic"] and "radioactive" in warn.warnings(dict(c, metals={"U": 1}), {}) and "never made" in warn.warnings(c, {}, made="hypothetical")["hypothetical"]
+    c = cleaned(HKUST); w = warn.warnings(c, {}, "all solvent removed"); assert {"bare_metal", "stripped_water"} <= set(w) and "toxic" not in w and "Q3D" in warn.warnings(dict(c, metals={"Cd": 1}), {})["toxic"] and "radioactive" in warn.warnings(dict(c, metals={"U": 1}), {}) and "computer-made" in warn.warnings(c, {}, made="hypothetical")["hypothetical"]
     c = dict(c, audit=[dict(action="kept", what=e, count=1) for e in ("Cu", "Cl")]); assert warn.warnings(c, {})["lone_metal"].startswith("Cu atoms in the pores") and "lone_metal" not in w
+
+
+def test_gas_and_hydrides_on_metals_are_named():
+    """HAYZEP was measured with carbon monoxide on its iron, TUDPUH carries hydrogen atoms on zinc, HKUST-1 neither."""
+    read = lambda n: clean.process((prov.ROOT / f"dataset/CSD_MOF_Collection-2/{n}_P1.cif").read_bytes()); on = lambda d: warn.on_metals(d["calc"] or d["cif"])
+    a, b = read("hayzep"), read("tudpuh"); x, y = on(a), on(b); assert list(x["gas"]) == ["carbon monoxide"] and set(x["gas"]["carbon monoxide"]) == {"Fe"} and not x["hydride"] and set(y["hydride"]) == {"Zn"} and not y["gas"]
+    assert "carbon monoxide sits on its Fe atoms" in warn.warnings(a, dict(on_metals=x))["gas_loaded"] and "only Zn holds" in warn.warnings(b, dict(on_metals=y))["hydride"] and on(cleaned(HKUST)) == dict(gas={}, hydride={})
+
+
+def test_a_lattice_is_recognised_in_any_setting():
+    from ase.geometry import cell_to_cellpar, cellpar_to_cell
+    same = lambda a, b: np.abs(a - b).max() < 1e-9; I = [12.3, 12.3, 12.3, 90, 90, 90]; small = lambda c, m: list(cell_to_cellpar(np.array(m) @ cellpar_to_cell(c)))
+    P = small(I, [[-.5, .5, .5], [.5, -.5, .5], [.5, .5, -.5]]); assert same(lattice.lengths(I, "I"), lattice.lengths(P)) and not same(lattice.lengths(I), lattice.lengths(P)) and lattice.numbers(P) == lattice.numbers(I) == 1
+    M = [20.1, 7.3, 11.9, 90, 103.7, 90]; Q = small(M, [[.5, .5, 0], [.5, -.5, 0], [1, 0, 1]]); assert same(lattice.lengths(M, "C"), lattice.lengths(Q)) and [lattice.numbers(x) for x in (Q, [9, 9, 14, 90, 90, 120], [8, 9, 10, 90, 90, 90], [8, 9, 10, 81, 95, 104])] == [4, 2, 3, 6]
+    f = lambda formula, metal="Zn", core=None: dict(metals={metal: 1}, formula=formula, core=core, nets=1); hit = lambda c, f1, d, f2: lattice.match([("S", c, f1)], [(d, f2, "file")]).get("S", (None, None))
+    assert hit(P, f("C8H10N4Zn"), I, f("C8N4Zn")) == ("the same metals, and as much carbon and nitrogen per metal", "file") and hit(P, f("C8N4Zn", core="x"), I, f("C20N9Zn", core="x"))[1] == "file"
+    assert hit(P, f("C8H10N4Zn"), I, f("C8H4O4Zn")) == (None, None) == hit(P, f("C8N4Co", "Co"), I, f("C8N4Zn"))          # one number agrees too easily; other metals are another compound
+    assert "rarely agrees by chance" in hit(Q, f("C8H10N4Zn"), M, f("C30H4O9Zn"))[0] and hit([x * 1.00003 for x in Q[:3]] + Q[3:], f("C8N4Zn"), M, f("C8N4Zn")) == (None, None)
+
+
+def test_a_structure_gets_the_paper_of_another_file_of_the_same_crystal(tmp_path):
+    """LACZAU carries no paper; the supporting file of 10.1039/d0ra09305j holds the same crystal with more in its pores."""
+    r = tmp_path / "given"; r.mkdir(); (r / "LACZAU.cif").write_bytes((prov.ROOT / "dataset/litmof_db_ccdc/FSR/neutral/LACZAU.cif").read_bytes()); (r / "d0ra09305j2_FSR_pacman.cif").write_bytes((prov.ROOT / "data/coremof2024/SI/NCR/both/d0ra09305j2_FSR_pacman.cif").read_bytes()); (r / "zif.cif").write_text(cif(atoms(ZIF)))
+    s = main.Screen(r, tmp_path / "out", 2); s.inventory(); s.read(s.files); row = lambda: next(x for x in s.files if x["name"] == "LACZAU.cif"); old = {k: row()[k] for k in ("doi", "made", "evidence")}; assert old["doi"] is None and old["made"] == "unknown"
+    s.group(s.files); x = row(); assert x["doi"] == "10.1039/d0ra09305j" and x["made"] == "made" and "d0ra09305j2_FSR_pacman.cif" in x["evidence"] and list(s.shared) == [s.rep[x["sha"]]] and next(x for x in s.files if x["name"] == "zif.cif")["doi"] is None
+    s.group([x]); assert {k: x[k] for k in old} == old and not s.shared          # without the other file there is nothing to go by, and what an earlier set of files had shown is gone
+    x["label"] = "metal replaced by a computer"; s.group(s.files); assert x["doi"] is None
 
 
 # ---- further checks on what the numbers rest on

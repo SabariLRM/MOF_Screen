@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 import ase, gemmi, numpy as np
 from .. import channels, framework, guests, henry, identity, packing, prov, raspa, sampling, stability, widom
-from . import balance, clean, discover, eqeq, evidence, feed, heavy, hold, insert, ions, judge, nets, order, papers, pores, props, settle, skeleton, store, warn
+from . import balance, clean, discover, eqeq, evidence, feed, heavy, hold, insert, ions, judge, lattice, nets, order, papers, pores, props, settle, skeleton, store, warn
 from .settings import cfg, key, limit, say
 
 CLEAN_FACTS = ("reason", "unreadable", "not_assessed", "n", "elements", "formula", "metals", "rank", "nets", "defects", "charge", "linkages", "open_metals", "coordinated", "hydrogens_missing", "carboxylate_oxygens_per_metal", "signature", "core", "flags", "cid", "n_calc", "volume")
@@ -32,7 +32,7 @@ def keys() -> dict:
     k["net"] = key(nets, clean, framework, identity.signature); k["rings"] = key(stability.azoles, clean, framework); k["hold"] = key(hold, clean, framework, ase.__version__)
     k["geometry"] = key(props.geometry, pores.careful, pores.hide, pores.zeo, z, cfg()["probe_nitrogen_A"], cfg()["zeo_samples"])
     k["contacts"] = key(props.contacts, warn.acid_groups, channels, framework, hmf, channels.TH)
-    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.limits()["widest_image_A"])
+    k["room"] = key(props.room, packing, packing.SRC, hmf); k["without_metal"] = key(warn.without_metal, clean, framework); k["on_metals"] = key(warn.on_metals, warn.GASES, clean, framework); k["heavy_size"] = key(heavy.size, heavy.box, heavy.limits()["widest_image_A"])
     k["acid"] = key(props.acid, props.covered, pores.search, pores.SRC, g, over, props.WANT, props.MOST)
     k["pacman"] = key(props.charge, prov.ROOT / "bin/pacman_run.py", cfg()["pacman_seed"]); k["eqeq"] = key(eqeq, eqeq.SRC, *eqeq.TABLES)
     w = key(props.water, props.lj, props.UFF, insert, insert.SRC, widom, widom.SRC, raspa.framework_lj, raspa.spce, henry.SHORT, henry.LONG, props.T); k["water"] = key(w, k["pacman"], g); k["water_eqeq"] = key(w, k["eqeq"])
@@ -72,6 +72,7 @@ def do_geometry(job): return props.geometry(store.reader(job[0]).cif(job[1]))
 def do_contacts(job): return props.contacts(store.reader(job[0]).cif(job[1]))
 def do_room(job): return props.room(store.reader(job[0]).cif(job[1]))
 def do_without_metal(job): return warn.without_metal(store.reader(job[0]).cif(job[1]))
+def do_on_metals(job): return warn.on_metals(store.reader(job[0]).cif(job[1]))
 def do_heavy_size(job): return heavy.size(store.reader(job[0]).cif(job[1]))
 def do_acid(job): return props.acid(store.reader(job[0]).cif(job[1]))
 
@@ -95,7 +96,7 @@ class Screen:
     def inventory(self) -> dict:
         """Find and hash every source file, write the manifest, and check the molecules, before anything is computed."""
         from . import outputs
-        found = discover.find(self.root); diff = discover.changes(self.st.files(), found["files"]); self.st.set_files(found["files"]); self.files, self.registry = self.st.files(), found["datasets"]
+        found = discover.find(self.root); self.log = found["log"]; diff = discover.changes(self.st.files(), found["files"]); self.st.set_files(found["files"]); self.files, self.registry = self.st.files(), found["datasets"]
         found["log"]["since_last_run"] = {k: len(v) for k, v in diff.items()} | {f"{k}_first": v[:20] for k, v in diff.items()}; outputs.manifest(self, found["log"]); say(f"{len(self.files):,} CIFs in {len(self.registry)} collections; since the last run: " + ", ".join(f"{len(v):,} {k}" for k, v in diff.items()))
         self.molecules = feed.write(self.out); self.unavailable = {n for n, v in self.molecules.items() if not v["verified"]}
         if "HMF" in self.unavailable: raise SystemExit(f"HMF could not be verified, so nothing can be screened for it: {self.molecules['HMF'].get('reason') or 'its InChIKeys differ'}")
@@ -146,6 +147,19 @@ class Screen:
         self.sha_of = {}
         for s, i in self.rep.items():
             if self.facts[s].get("cid") == i or i[0] == "U": self.sha_of.setdefault(i, s)
+        self.share_papers()
+
+    def share_papers(self):
+        """Give a structure without a paper the paper of another supplied file that shows the same crystal, see lattice.py. Computer-made structures neither give nor get one."""
+        for R in self.of.values():
+            for r in R: r.update(r.pop("before", {}))          # what a smaller set of files, such as the pilot's, had found
+        real = lambda r: r["made"] != "hypothetical" and not (r["label"] or "").startswith("metal replaced"); known = [r for R in self.of.values() for r in R if r["doi"] and r["made"] == "made" and real(r) and self.facts[r["sha"]].get("metals")]
+        lost = [i for i, R in self.of.items() if self.fact(i).get("metals") and all(real(r) and not r["doi"] for r in R)]; self.shared = {}
+        if not (known and lost): return
+        hit = lattice.match([(i, c, self.fact(i)) for i in lost if (c := lattice.cell(self.st.cif(i)))], [(c, self.facts[r["sha"]], r) for r in known if (c := lattice.stated(self.root / r["path"]))])
+        for i, (why, q) in hit.items():
+            self.shared[i] = q["path"]
+            for r in self.of[i]: r.update(before={k: r[k] for k in ("doi", "made", "evidence")}, doi=q["doi"], made="made", evidence=f"The crystal structure was reported in {q['doi']}: {self.place(q)}, a file of that paper, has the same lattice number for number and {why}.")
 
     def fact(self, i) -> dict: return self.facts[self.sha_of[i]]
     def label(self, i): L = [r["label"] or "" for r in self.of[i]]; return "neutral" if any(x.startswith("neutral") for x in L) and not any(x.startswith("charged") for x in L) else "charged" if any(x.startswith("charged") for x in L) else None
@@ -336,11 +350,11 @@ class Screen:
             if "water" in self.unavailable: continue
             self.charges(ids) if tool == "pacman" else self.compute("eqeq", ids, do_eqeq, s); self.compute(stage, ids, do_water, s, (tool,)); self.compute(f"{stage}_sites", [i for i, r in self.st.all(stage, set(ids)) if r.get("converged") is False], do_settle, s, (tool,))
         if "levulinic_acid" not in self.unavailable: self.compute("acid", ids, do_acid, s)
-        self.compute("geometry", ids, do_geometry, s); self.compute("without_metal", ids, do_without_metal, s); self.compute("heavy_size", ids, do_heavy_size, s); vars(self).pop("heavy_size", None)
+        self.compute("geometry", ids, do_geometry, s); self.compute("without_metal", ids, do_without_metal, s); self.compute("on_metals", ids, do_on_metals, s); self.compute("heavy_size", ids, do_heavy_size, s); vars(self).pop("heavy_size", None)
 
     def rows(self, best) -> list:
         """One row per passing framework with the values it is ordered by."""
-        want = {v[0] for v in best.values()}; P = {s: dict(self.st.all(s, want)) for s in ("geometry", "contacts", "room", "acid", "water", "water_eqeq", "without_metal")}; seen = order.measured(); R = []
+        want = {v[0] for v in best.values()}; P = {s: dict(self.st.all(s, want)) for s in ("geometry", "contacts", "room", "acid", "water", "water_eqeq", "without_metal", "on_metals")}; seen = order.measured(); R = []
         for s in ("water", "water_eqeq"):          # where uniform insertion did not settle, the value from placements around the strong sites
             P[s] = {i: r | dict(found_by="uniform insertion") for i, r in P[s].items()} | {i: P[s][i] | r | dict(found_by="insertion around the strong sites") for i, r in self.st.all(f"{s}_sites", want) if P[s].get(i, {}).get("converged") is False}
         for k, v in best.items():
@@ -364,7 +378,9 @@ class Screen:
     def run(self, rows, where):
         """All checks, properties and outputs for a set of source files."""
         from . import outputs
-        self.read(rows); self.group(rows); self.evidence(); self.check(); self.abstracts(); self.rank(); return outputs.write(self, rows, self.out if where == "full" else self.out / where, where)
+        self.read(rows); self.group(rows)
+        if where == "full" and self.shared: say(f"papers: {len(self.shared):,} structures belong to the paper of another file that shows the same crystal"); outputs.manifest(self, self.log | dict(papers_from_the_same_crystal=len(self.shared)))
+        self.evidence(); self.check(); self.abstracts(); self.rank(); return outputs.write(self, rows, self.out if where == "full" else self.out / where, where)
 
 
 def choose(files, n, seed) -> list:

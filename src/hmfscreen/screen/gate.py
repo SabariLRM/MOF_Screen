@@ -53,7 +53,7 @@ def again(s, n=3) -> tuple:
     from . import main
     bad, done = [], Counter()
     for stage, work in (("opening", main.do_opening), ("net", main.do_net), ("fit", main.do_fit), ("hold", main.do_hold), ("contacts", main.do_contacts), ("room", main.do_room), ("acid", main.do_acid), ("geometry", main.do_geometry),
-                        ("rings", main.do_rings), ("skeleton", main.do_skeleton), ("balance", main.do_balance), ("bare", main.do_bare), ("bare_oxygens", main.do_bare_oxygens), ("without_metal", main.do_without_metal), ("eqeq", main.do_eqeq), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
+                        ("rings", main.do_rings), ("skeleton", main.do_skeleton), ("balance", main.do_balance), ("bare", main.do_bare), ("bare_oxygens", main.do_bare_oxygens), ("without_metal", main.do_without_metal), ("on_metals", main.do_on_metals), ("eqeq", main.do_eqeq), ("water_sites", lambda j: main.do_settle((*j, "pacman")))):
         have = s.st.keys(stage)
         for i in [i for i in sorted(s.fits) if i in have][:n]:
             a = s.st.get(stage, i)
@@ -83,7 +83,7 @@ def state(s) -> str:
     """What the pilot's verdict rests on: every stage's key, the checks' own code, the settings, and the files drawn."""
     from .. import stability
     from . import clean, main, order, outputs as o, props, warn
-    return key(s.key, judge, evidence, stability, order, warn, main, o, props, clean, baseline, cfg(), evidence.compared(), prov.cfg("stability"), prov.cfg("benchmark"), [r["sha"] for r in main.choose(s.files, cfg()["pilot"]["structures"], cfg()["pilot"]["seed"])[:40]])
+    return key(s.key, judge, evidence, stability, order, warn, main, main.lattice, o, props, clean, baseline, cfg(), evidence.compared(), prov.cfg("stability"), prov.cfg("benchmark"), [r["sha"] for r in main.choose(s.files, cfg()["pilot"]["structures"], cfg()["pilot"]["seed"])[:40]])
 
 
 def validation(s) -> dict | None:

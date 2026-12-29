@@ -303,6 +303,7 @@ screen_papers:
   - {doi: "10.1039/c4cc06588c", scope: same, pH: water, A: null, B: supported, note: "A copper biphenyldicarboxylate; called water stable."}
   - {doi: "10.1039/c4dt02338b", scope: same, pH: sulfuric acid, A: contested, B: null, note: "The second compound of the paper, called acid-unstable. The strength of the acid is not in the abstract, so it may have been far stronger than the feed."}
   - {doi: "10.1039/c4dt03502j", scope: same, pH: boiling water, T: "100 C", A: null, B: supported, note: "InPCF-1, an indium phosphonate."}
+  - {doi: "10.1039/c4ta00963k", scope: same, pH: water, T: boiling, metals: [In], A: null, B: supported, note: "An indium carboxylate with 3 nm channels; its porosity is best after heating in boiling water, from which its survival is inferred. No separate test and no pH are named."}
   - {doi: "10.1039/c5cc02596f", scope: same, pH: [2, 12], A: supported, B: supported, note: "A europium framework used as a sensor for phosphate."}
   - {doi: "10.1039/c5ce01320h", scope: same, pH: water, A: null, B: supported, note: "A zinc framework for gas cleaning; called water-stable."}
   - {doi: "10.1039/c5dt00421g", scope: same, pH: "acid, water and base", A: supported, B: degrades, note: "Zirconium tetrakis(carboxyphenyl)silane; stable in acid but unstable in water and in base. No pH."}

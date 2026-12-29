@@ -3,11 +3,11 @@ corrections:
   - what: Warnings built from outdated facts
     was: "The columns with warnings and with the likely surface charge were filled from the first cleaning of a file. What later stages had corrected did not reach them: the charge balance, metals with an empty site, solvent bound to metals"
     now: "They are built from the same corrected facts as the checks"
-    effect: "Of 12,295 ranked frameworks 1,810 lacked a warning about a bare metal and 497 carried a wrong one, 605 had an outdated or missing note on their charge, and up to 232 did not name the solvent on their metals. Verdicts and places never depended on this column"
+    effect: "In the ranking of 12,286 frameworks 1,695 gained a warning about a bare metal and 459 lost one, 791 gained a note on their charge and 171 lost one, 182 now name the solvent on their metals, and 1,659 got another surface class. Verdicts and places never depended on these columns"
   - what: More files that lack their ions
     was: "A file without ions passed if nobody had called it charged, or if its formula could be balanced by hydrogens that might be missing"
     now: "A formula is balanced by missing hydrogens only where the atoms have room for them. The papers' abstracts, the names given by the CSD MOF Collection and the other crystals of the framework count as well. That hydrogens may be missing no longer weakens a collection's word that a file is charged"
-    effect: "About 260 structures move from pass to review, 160 of them had stood in the ranking, among them PCN-137, a manganese-chromium oxalate, three frameworks of the M-BTT series and a manganese TCNQ framework"
+    effect: "272 structures move from pass to review, 179 of them had stood in the ranking, among them PCN-137, a manganese-chromium oxalate, three frameworks of the M-BTT series and a manganese TCNQ framework"
   - what: Frameworks that passed only because their ions had been taken out
     was: "A file whose collection had removed the ions that balance its framework could pass every check"
     now: "Such a file goes to review. The file of the same crystal that kept its ions is judged by itself"

@@ -104,5 +104,5 @@ def warnings(c, props, label=None, sibling=None, made="unknown", second="not loo
     if e := on.get("energetic"): w["energetic"] = "; ".join(r["energetic"]["groups"][k] for k in sorted(e))
     if q := CHARGE.get(c["charge"]["verdict"]) or states(c): w["charge"] = q
     if x := [v for k, v in QUALITY.items() if k in c["flags"]]: w["structure"] = "; ".join(x)
-    if x := sorted(set(c["coordinated"]) - AQUA - set(ends.GAS.values())): w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water would replace"
+    if x := sorted(set(c["coordinated"]) - AQUA - set(ends.GAS.values())): w["bound_solvent"] = f"the crystal holds {', '.join(x)} on its metals, which water may replace"
     return w

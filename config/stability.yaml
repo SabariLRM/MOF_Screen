@@ -160,7 +160,7 @@ papers:
   - {doi: "10.1021/acsami.7b04265", scope: series, pH: "boiling solvent, acid and base", A: contested, B: supported, note: "One of a family of zinc frameworks with installed dividers; stable in acid and base without a pH, while its class degrades in acid."}
   - {doi: "10.1021/acsami.8b06339", scope: same, pH: acid and base, A: contested, B: supported, note: "A cadmium framework; stable in aqueous acid and base by diffraction. No pH, and its class degrades in acid."}
   - {doi: "10.1021/cg400183s", scope: same, pH: water, A: null, B: supported, note: "Three zinc frameworks; good water stability by diffraction."}
-  - {doi: "10.1021/jacs.0c05074", scope: same, pH: "4 M NaOH", A: null, B: supported, note: "BUT-33, a nickel pyrazolate; acid was not tested."}
+  - {doi: "10.1021/jacs.0c05074", scope: same, pH: "4 M NaOH", A: null, B: supported, note: "BUT-33, a nickel pyrazolate. The abstract names only 4 M NaOH. That it survives neutral water as well is inferred from that. Acid was not tested."}
   - {doi: "10.1021/jacs.6b10455", scope: same, pH: steam and humid air, time: "7 days of steam, 6 months of air", A: null, B: supported, note: "Nickel isonicotinate; carbon dioxide uptake unchanged."}
   - {doi: "10.1021/jacs.8b07290", scope: series, pH: water, A: null, B: supported, note: "CMOM-3S and its variants, cobalt or zinc mandelates; called hydrolytically stable."}
   - {doi: "10.1039/c7dt02697h", scope: same, pH: water, A: degrades, B: degrades, note: "A layered cadmium framework; dissolves in water, from which other compounds crystallise."}

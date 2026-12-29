@@ -1,5 +1,9 @@
 # Written by hand: what was found wrong, why each rejected benchmark positive was rejected, and what was decided when.
 corrections:
+  - what: Frameworks that passed only because their ions had been taken out
+    was: "A file whose collection had removed the ions that balance its framework could pass every check"
+    now: "Such a file goes to review. The file of the same crystal that kept its ions is judged by itself"
+    effect: "In the screen of all supplied files 4,325 structures move from pass to review, and 15,781 instead of 18,185 frameworks pass. For 2,488 of these files the complete one is there too: 1,362 of the complete files fail, 773 pass, 348 are in review and 5 could not be assessed"
   - what: Hypothetical frameworks labelled as made
     was: "Any CIF whose name led to a paper counted as reported and made"
     now: "Papers that only compute structures, and retracted ones, no longer count as proof. Two retracted papers and 12 computational ones were found among the titles and abstracts of 5,961 papers."

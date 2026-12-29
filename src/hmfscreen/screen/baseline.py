@@ -27,6 +27,9 @@ def why(old, new, c, z, fit, pld) -> tuple:
     w = pores.width(); m = limit("pore_review_margin")["value_A"]; o, r = old["failed"], old["reason"] or ""; st, k = new["status"], new["check"]; p = z.get("limiting_A") if z else None
     if o is None and st == judge.PASS: return "same", None
     if o is not None and st == judge.FAIL: return "same", None if (o == "s3_stability") == (k == "G") else f"both reject it, the baseline for {OLD.get(o, o)}, this run at {judge.CHECKS[k]}"
+    if new.get("ions_missing") and k == "C":
+        s, a, b = judge.status(x := [t for t in new["steps"] if tuple(t[:2]) != ("C", judge.REVIEW)]); kind, text = why(old, dict(new, status=s, check=a, reason=b, steps=x, ions_missing=False), c, z, fit, pld)
+        return ("ions missing", new["reason"]) if kind == "same" else (kind, f"{text}. Now in review because {new['reason']}")
     q = c.get("charge", {}); fl = c.get("flags", [])
     turned = "" if p is None or pld is None or abs(p - pld) > limit("zeo_shortcuts")["scatter_A"] else ". The two differ by less than Zeo++'s value changes when the same crystal is written in another cell"
     if k in ("D", "E") and o is None and p is not None and pld >= w > p: return "pore size", f"the table's opening is {pld:.3f} A, Zeo++ gives {p:.3f} A on the cleaned structure, on the other side of HMF's {w:.3f} A{turned}"
@@ -39,6 +42,7 @@ def why(old, new, c, z, fit, pld) -> tuple:
     if o == "s1_sanity" and "occupancy" in r: return "disorder", "the baseline rejected partial occupancy; the cleaning step keeps the most occupied alternative" + (", but alternatives still overlap" if "disorder_unresolved" in fl else "")
     if o == "s1b_mofchecker": return "MOFChecker", f"MOFChecker rejected it: {r}. The new brief names overlaps, bond lengths and neighbour counts as grounds, and none applies"
     if o is None and k == "B": return "structure check", f"now rejected: {new['reason']}"
+    if k == "C" and st == judge.REVIEW: return "charge rule", f"{'the baseline rejected it for its formula too' if o == 's1_sanity' else 'the baseline let the formula pass'}. {new['reason'][:1].upper()}{new['reason'][1:]}. That is a doubt, not a definite failure, so it goes to review"
     if o is None and k == "C": return "charge rule", f"now rejected: {new['reason']}"
     if o == "s2_geometry" and st == judge.PASS: return ("flexibility", "published evidence that it opens") if new.get("flex") else ("pore size", f"the table's opening is {pld:.3f} A, Zeo++ gives {p:.3f} A on the cleaned structure, on the other side of HMF's {w:.3f} A{turned}")
     if (o == "s3_stability") != (k == "G") and (o in ("s3_stability", None) and k in ("G", None)): return "stability", f"baseline: {r or 'not failed'}; now: {new['reason'] or 'no published breakdown at this pH'}"
@@ -46,18 +50,36 @@ def why(old, new, c, z, fit, pld) -> tuple:
     return "unexplained", f"baseline {OLD.get(o, o)} {r}; now {st} at {judge.CHECKS.get(k, k)}: {new['reason']}"
 
 
-def compare(s, out) -> dict:
-    """Screen the baseline's entries again and compare. s has been given exactly those files."""
-    from . import main, outputs, store
-    E, by = entries(), {r["path"]: r for r in s.files}; rows, pore, kinds = [], [], {k: Counter() for k in judge.CASE}; at = {i: s.rep[by[p]["sha"]] for i, p in paths().items()}
-    draw = [i for i in random.Random(0).sample(sorted(E), SAMPLE) if E[i]["pld_table_A"] is not None and at[i][0] == "S"]; store.compute(s.st, "diameters", [(i, (s.db, i)) for i in sorted({at[i] for i in draw})], main.do_diameters, diameters_key(), s.workers, s.limits["zeo_s"]); full = dict(s.st.all("diameters", {at[i] for i in draw})); drawn = [(i, float(E[i]["pld_table_A"]), full[at[i]]["limiting_A"]) for i in draw if "limiting_A" in full[at[i]]]
+COLUMNS = ["entry", "operating_case", "baseline", "baseline_reason", "now", "now_check", "now_reason", "kind", "explanation", "opening_in_table_A", "opening_now_A", "zeo_accuracy"]
+def differences(s) -> tuple:
+    """Every entry of the baseline against its verdict in s: (rows that differ, how often each kind occurs, openings beside the table's, how many pass)."""
+    E, by = entries(), {r["path"]: r for r in s.files}; rows, pore, kinds, good = [], [], {k: Counter() for k in judge.CASE}, Counter()
     for i, path in paths().items():
         r = by[path]; j = s.rep[r["sha"]]; v, c, z, f = s.verdicts[j], s.st.get("clean", r["sha"]), s.opening.get(j), s.fits.get(j); e = E[i]; pld = float(e["pld_table_A"]) if e["pld_table_A"] is not None else None
         if z and z.get("accuracy") == "full" and pld is not None: pore.append((i, pld, z["limiting_A"]))
         for k, name in (("A", "A_as_received"), ("B", "B_neutralised")):
-            new = dict(v["cases"][k], flex=v["flexibility_override"], opens=v["opens_for_smaller_guests"]); kind, text = why(e[name], new, c, z, f, pld); kinds[k][kind] += 1
+            new = dict(v["cases"][k], flex=v["flexibility_override"], opens=v["opens_for_smaller_guests"], ions_missing=v["ions_missing"]); kind, text = why(e[name], new, c, z, f, pld); kinds[k][kind] += 1; good[k] += new["status"] == judge.PASS
             if kind != "same" or text: rows.append(dict(entry=i, operating_case=judge.CASE[k], baseline="PASS" if e[name]["failed"] is None else f"FAIL: {OLD.get(e[name]['failed'], e[name]['failed'])}", baseline_reason=e[name]["reason"], now=new["status"], now_check=new["check"] and judge.CHECKS[new["check"]], now_reason=new["reason"], kind=kind, explanation=text, opening_in_table_A=pld, opening_now_A=z.get("limiting_A") if z else None, zeo_accuracy=z.get("accuracy") if z else None))
-    outputs.table(out / "core2024_differences.csv", rows, ["entry", "operating_case", "baseline", "baseline_reason", "now", "now_check", "now_reason", "kind", "explanation", "opening_in_table_A", "opening_now_A", "zeo_accuracy"]); outputs.table(out / "core2024_pore_sizes.csv", [dict(entry=i, chosen_because=w, table_A=a, zeo_now_A=b, difference_A=b - a) for w, L in (("random draw", drawn), ("close to a limit", pore)) for i, a, b in L])
+    return rows, kinds, pore, good
+
+
+def beside(s, out) -> dict:
+    """The same comparison with the verdicts of the full run, where other collections add what they know about the same crystals."""
+    from . import outputs
+    if not set(paths().values()) <= {r["path"] for r in s.files}: return {}
+    rows, kinds, _, good = differences(s); own = json.loads(f.read_text())["passing"] if (f := out / "core2024.json").exists() else None; outputs.table(out / "core2024_full_run_differences.csv", rows, COLUMNS)
+    res = dict(kinds={k: dict(v) for k, v in kinds.items()}, unexplained=sorted({r["entry"] for r in rows if r["kind"] == "unexplained"}), passing=dict(good)); prov.write_json(out / "core2024_full_run.json", res)
+    outputs.text(out / "core2024_full_run.md", "\n".join(["# CoRE MOF 2024 in the full run", "", "**The same entries beside the other collections.** The comparison above judges each entry by its own file. In the full run other collections add what they know about the same crystals, for example that ions were taken out of a file, and files that repeat a structure share one verdict. "
+        f"Then {good['A']} entries pass at pH 2.2 and {good['B']} at pH 7" + (f", against {own['A']['now']} and {own['B']['now']} on their own" if own else "") + f". By reason, at pH 7: {', '.join(f'{k} {v}' for k, v in kinds['B'].most_common() if k != 'same')}. Every difference from the original verdicts is explained in `validation/core2024_full_run_differences.csv`. Unexplained: {', '.join(res['unexplained']) or 'none'}.", ""])); return res
+
+
+def compare(s, out) -> dict:
+    """Screen the baseline's entries again and compare. s has been given exactly those files."""
+    from . import main, outputs, store
+    E, by = entries(), {r["path"]: r for r in s.files}; at = {i: s.rep[by[p]["sha"]] for i, p in paths().items()}
+    draw = [i for i in random.Random(0).sample(sorted(E), SAMPLE) if E[i]["pld_table_A"] is not None and at[i][0] == "S"]; store.compute(s.st, "diameters", [(i, (s.db, i)) for i in sorted({at[i] for i in draw})], main.do_diameters, diameters_key(), s.workers, s.limits["zeo_s"]); full = dict(s.st.all("diameters", {at[i] for i in draw})); drawn = [(i, float(E[i]["pld_table_A"]), full[at[i]]["limiting_A"]) for i in draw if "limiting_A" in full[at[i]]]
+    rows, kinds, pore, _ = differences(s)
+    outputs.table(out / "core2024_differences.csv", rows, COLUMNS); outputs.table(out / "core2024_pore_sizes.csv", [dict(entry=i, chosen_because=w, table_A=a, zeo_now_A=b, difference_A=b - a) for w, L in (("random draw", drawn), ("close to a limit", pore)) for i, a, b in L])
     d = sorted(abs(b - a) for _, a, b in drawn); far = [(i, a, b) for i, a, b in drawn if abs(a - b) > 0.1]; near = sorted(abs(b - a) for _, a, b in pore); n = len(E); P = {k: (sum(E[i][x]["failed"] is None for i in E), sum(s.verdicts[s.rep[by[p]["sha"]]]["cases"][k]["status"] == judge.PASS for p in paths().values())) for k, x in (("A", "A_as_received"), ("B", "B_neutralised"))}
     res = dict(entries=n, kinds={k: dict(v) for k, v in kinds.items()}, unexplained=sorted({r["entry"] for r in rows if r["kind"] == "unexplained"}), pores_compared=len(d), median_difference_A=d[len(d) // 2] if d else None, within_0_01_A=sum(x <= 0.01 for x in d), within_0_1_A=sum(x <= 0.1 for x in d), far=far, near_a_limit=len(near), near_a_limit_within_0_1_A=sum(x <= 0.1 for x in near), passing={k: dict(baseline=a, now=b) for k, (a, b) in P.items()}); prov.write_json(out / "core2024.json", res); outputs.text(out / "core2024.md", words(res)); return res
 

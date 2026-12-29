@@ -120,6 +120,21 @@ class Screen:
     def label(self, i): L = [r["label"] or "" for r in self.of[i]]; return "neutral" if any(x.startswith("neutral") for x in L) and not any(x.startswith("charged") for x in L) else "charged" if any(x.startswith("charged") for x in L) else None
 
     # ---- 3. checks
+    def without_ions(self) -> dict:
+        """{structure: why} for files that lack ions which balance their framework: the collection says that the file carries a net charge, or another file of the same crystal
+        and framework holds ions that this one does not. It does not count if hydrogens missing from the file explain the charge, or if a collection calls the file neutral."""
+        keeps = lambda i: bool({"counterions", "metal_complex_kept"} & set(self.fact(i).get("flags", ()))); full, out = defaultdict(dict), {}; key = lambda i, r: (evidence.crystal(r["ref"]), evidence.loose(self.fact(i))); place = lambda r: "/".join(x for x in (r["dataset"], r["part"], r["name"]) if x)
+        for i in self.of:
+            if keeps(i) and evidence.loose(self.fact(i)):
+                for r in self.of[i]: full[key(i, r)][i] = r
+        for i in self.of:
+            c, label = self.fact(i), self.label(i)
+            if "charge" not in c or label == "neutral" or (label is None and keeps(i)): continue
+            other = min((r for x in self.of[i] for j, r in full.get(key(i, x), {}).items() if j != i), key=self.order_of, default=None)
+            if label == "charged" and (other or c["charge"]["verdict"] not in ("node_protons_missing", "protons_missing")): out[i] = "its collection says that this file carries a net charge, " + (f"and {place(other)} holds the ions that balance it" if other else "so ions that balance the framework are missing from it")
+            elif label is None and other: out[i] = f"{place(other)}, another file of the same crystal, holds ions that this one lacks"
+        return out
+
     def core(self, i):
         """What identifies the framework of a structure: the surroundings of its atoms, the number of nets, and how they close. None where that was not worked out."""
         r = self.net.get(i) or {}; k = (r["core"], r["nets"], r["net"]) if r.get("core") else None; return self.alias.get(k, k)
@@ -135,7 +150,7 @@ class Screen:
 
     def check(self):
         """Checks A to G for every distinct structure, each only for those that got that far."""
-        ids = [i for i in self.of]; self.early = {i: judge.early(self.fact(i), self.label(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
+        ids = [i for i in self.of]; self.lost = self.without_ions(); self.early = {i: judge.early(self.fact(i), self.label(i), self.lost.get(i)) for i in ids}; go = [i for i in ids if judge.status(self.early[i])[0] not in (judge.FAIL, judge.OPEN)]
         self.compute("opening", go, do_opening, self.limits["zeo_s"]); ok = self.key["opening"]; have = self.st.keys("opening"); self.opening = {i: r for i, r in self.st.all("opening", set(go)) if have[i] == ok}
         opens = {i for i in self.of for r in self.of[i] if evidence.opens(r, self.fact(i))}; own = opens | {i for i in self.of for r in self.of[i] if evidence.own(r["doi"], self.fact(i))}; bends = evidence.elements_of_flexible(self.refs); wide = {i for i in go if self.opening[i].get("verdict") in ("pass", "review")}; kin = {evidence.loose(self.fact(i)) for i in wide | opens} - {None}
         named = [i for i in go if i in wide or i in own or evidence.loose(self.fact(i)) in kin or any(e <= set(self.fact(i)["elements"]) for e in bends)]          # the only structures for which it matters which framework they are
@@ -159,7 +174,7 @@ class Screen:
         c = self.fact(i); k = self.core(i); return {a: evidence.stable(c, a, self.names.get(k, []), self.paper.get(k), self.doi(i)) for a in judge.CASE}
 
     def verdict(self, i) -> dict:
-        c = self.fact(i); late = i in self.opening; return judge.verdict(c, self.opening.get(i), self.fits.get(i), self.stability(i) if late else None, self.flex.get(self.core(i)) if late else None, self.label(i), self.opens.get(self.core(i)) if late else None)
+        c = self.fact(i); late = i in self.opening; return judge.verdict(c, self.opening.get(i), self.fits.get(i), self.stability(i) if late else None, self.flex.get(self.core(i)) if late else None, self.label(i), self.opens.get(self.core(i)) if late else None, self.lost.get(i))
 
     # ---- 4. properties and order of the frameworks that pass
     def made(self, i) -> tuple:

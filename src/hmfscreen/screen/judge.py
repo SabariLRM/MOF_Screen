@@ -13,8 +13,8 @@ PASS, FAIL, REVIEW, OPEN = "PASS", "FAIL", "REVIEW", "COULD NOT ASSESS"
 CASE = dict(A="pH 2.2", B="pH 7")
 
 
-def early(c, label=None) -> list:
-    """Checks A to C from the cleaning result: [(check, status, reason)], ending at the first failure."""
+def early(c, label=None, lost=None) -> list:
+    """Checks A to C from the cleaning result: [(check, status, reason)], ending at the first failure. lost: why ions that balance the framework are missing from the file."""
     if "not_assessed" in c: return [("A", OPEN, f"the file could not be processed: {c['not_assessed']}")]
     if "unreadable" in c: return [("A", FAIL, c["unreadable"])]
     if odd := [e for e in c["elements"] if e not in RVDW]: return [("A", FAIL, f"no atomic radius for {', '.join(odd)}")]
@@ -27,7 +27,7 @@ def early(c, label=None) -> list:
     if q["verdict"] == "unbalanced":
         need, (lo, hi) = q["metal_charge_required"], q["reachable"]; why = f"the formula does not balance: the other atoms need {need:+d} from the metals, which can give {lo:+d}" + (f" to {hi:+d}" if hi != lo else "") + ". Counterions or hydrogens are missing or surplus"
         return [*out, ("C", REVIEW, why + "; its collection calls it neutral, so the two disagree") if label == "neutral" else ("C", FAIL, why)]
-    return [*out, ("C", PASS, None)]
+    return [*out, ("C", REVIEW, f"{lost}. Ions in the pores make them narrower, so this file cannot show that HMF fits") if lost else ("C", PASS, None)]
 
 
 ONLY_SMALLER = "though it was shown only for guests smaller than HMF"
@@ -70,13 +70,13 @@ def status(steps) -> tuple:
     return PASS, None, None
 
 
-def verdict(c, z=None, fit=None, stab=None, flex=None, label=None, opens=None) -> dict:
+def verdict(c, z=None, fit=None, stab=None, flex=None, label=None, opens=None, lost=None) -> dict:
     """Everything about one structure. stab: {case: stability call}."""
-    steps = early(c, label)
+    steps = early(c, label, lost)
     if status(steps)[0] not in (FAIL, OPEN): steps += pore(z, fit, flex, opens)
     done = status(steps); cases = {}
     for k in CASE:
         mine = [*steps, stability(stab[k])] if done[0] not in (FAIL, OPEN) and stab else steps; cases[k] = dict(zip(("status", "check", "reason"), status(mine)), steps=mine)
     a, b = cases["A"], cases["B"]; best = min((a, b), key=lambda x: (PASS, REVIEW, OPEN, FAIL).index(x["status"])); differ = a["status"] != b["status"]
     note = "; ".join(f"{CASE[k]}: {x['status']}" + (f" ({CHECKS[x['check']]})" if x["check"] else "") for k, x in cases.items()) if differ else None
-    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps))
+    return dict(status=best["status"], check=best["check"], reason=best["reason"], differs=note, cases=cases, flexibility_override=bool(flex) and any("flexibility_override" in str(s[2]) for s in steps), opens_for_smaller_guests=bool(opens) and any(ONLY_SMALLER in str(s[2]) for s in steps), ions_missing=bool(lost) and any(s[:2] == ("C", REVIEW) for s in steps))

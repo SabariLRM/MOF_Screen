@@ -69,6 +69,11 @@ def proportions(formula) -> tuple:
     return tuple(sorted((e, round(k / m, 3)) for e, k in n.items() if e not in ("H", "O")))
 
 
+def crystal(ref) -> str:
+    """The crystal structure determination a file belongs to: its CSD refcode, or its article's file name without what a collection did to it."""
+    return re.sub(r"(_(ASR|FSR|ION|ion|pacman))+$", "", ref or "")
+
+
 def one_crystal(files, core) -> dict:
     """{core: the core that stands for it}. A file that lacks hydrogens looks like another framework than the complete one. Entries of one CSD refcode family are
     determinations of one compound, so they are one framework if they have the same net, as many nets, and the same elements per metal apart from hydrogen and

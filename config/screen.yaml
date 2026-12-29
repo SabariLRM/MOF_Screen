@@ -107,8 +107,24 @@ no_proof_of_synthesis:
 # Papers behind files that carry only a CSD refcode, looked up one by one for frameworks that rank high.
 papers_of_refcodes:
   AVAJUE: {doi: 10.1039/c6ce01513a, how: "Crystallography Open Database 7226232 has the same cell, metal and formula apart from hydrogens"}
+  AVAKAL: {doi: 10.1039/c6ce01513a, how: "Crystallography Open Database 7226233 has the same cell, metal and formula apart from hydrogens"}
+  BAXLAP: {doi: 10.1021/ic300083k, how: "Crystallography Open Database 4328970 has the same cell, metal and formula apart from hydrogens; the abstract prints the same cell"}
+  BAZFUF: {doi: 10.1021/ic201376t, how: "Crystallography Open Database 4326298 has the same cell, metal and formula apart from hydrogens"}
+  BAZGAM: {doi: 10.1021/ic201376t, how: "its linker, copper and density, 0.126 g/cm3, are those the abstract gives for MOF-399"}
+  CAVPUM: {doi: 10.1039/c2dt12088g, how: "Crystallography Open Database 7018536 has the same cell, metal and formula apart from hydrogens"}
   HEXVEM: {doi: 10.1021/ja066616r, how: "Crystallography Open Database 4111295 has the same cell, metal and formula apart from hydrogens"}
+  HUNCIE: {doi: 10.1021/acs.cgd.5b00675, how: "Crystallography Open Database 4513377 has the same cell, metal and formula apart from hydrogens"}
   KOZQIB: {doi: 10.1039/c4cc07920e, how: "Crystallography Open Database 7116332 has the same cell, metal and formula apart from hydrogens"}
+  NIBHUC: {doi: 10.1021/ja067435s, how: "Crystallography Open Database 4109099 has the same cell, metal and formula apart from hydrogens"}
+  NIBJAK: {doi: 10.1021/ja067435s, how: "Crystallography Open Database 4109100 has the same cell, metal and formula apart from hydrogens"}
+  OPAWOT: {doi: 10.1021/acscatal.6b00424, how: "Crystallography Open Database 4513872 has the same cell, metal and formula apart from hydrogens"}
+  QOTLOD: {doi: 10.1021/acs.chemmater.9b02582, how: "Crystallography Open Database 4002938 has the same cell, metal and formula apart from hydrogens"}
+  QUSRUU: {doi: 10.1039/d0sc03727c, how: "Crystallography Open Database 1558906 has the same cell, metal and formula apart from hydrogens"}
+  QUSSEF: {doi: 10.1039/d0sc03727c, how: "Crystallography Open Database 1558907 has the same cell, metal and formula apart from hydrogens"}
+  RAYMOV: {doi: 10.1039/c2cc32347h, how: "Crystallography Open Database 7107839 has the same cell, metal and formula apart from hydrogens"}
+  TETZEZ: {doi: 10.1039/c2dt31965a, how: "Crystallography Open Database 7022179 has the same cell, metal and formula apart from hydrogens"}
+  XAHPUT: {doi: 10.1038/nchem.738, how: "Crystallography Open Database 1508090 has the same cell, metal and formula apart from hydrogens"}
+  XEQYEA: {doi: 10.1039/c7qm00414a, how: "Crystallography Open Database 1553697 has the same cell, metal and formula apart from hydrogens"}
 
 thresholds:
   pore_review_margin:

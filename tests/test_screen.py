@@ -117,6 +117,24 @@ def test_11_formula_and_charge():
     f = clean.Graph(Atoms("SCN", positions=[(0, 0, 0), (1.63, 0, 0), (2.79, 0, 0)], cell=[20] * 3, pbc=True)); assert f.fragment_charge({0, 1, 2}) == -1
 
 
+def test_11_files_without_their_ions(screen):
+    c = cleaned(MIL); wide = dict(verdict="pass", limiting_A=8.0, largest_cavity_A=9.0, along_a_A=8.0, along_b_A=0.0, along_c_A=0.0, accuracy="full"); narrow = dict(wide, verdict="fail", limiting_A=2.0, along_a_A=0.0); fits = dict(fits=True, attempts=5)
+    v = judge.verdict(c, wide, fits, lost="its ions were taken out"); assert (v["status"], v["check"], v["ions_missing"]) == (judge.REVIEW, "C", True) and "taken out" in v["reason"]
+    v = judge.verdict(c, wide, fits); assert v["status"] == judge.PASS and not v["ions_missing"] and judge.verdict(c, narrow, lost="x")["status"] == judge.FAIL          # too narrow even without them
+    q = dict(c, charge=dict(c["charge"], verdict="unbalanced", metal_charge_required=9, reachable=[3, 3])); assert judge.early(q, "charged", "x")[-1][:2] == ("C", judge.FAIL)
+    s = screen; s.read(s.files); s.group(s.files); i, j, k = [x for x in s.of if x[0] == "S"][:3]; old = dict(s.of), dict(s.facts); row = lambda x, ref, label=None: [dict(old[0][x][0], ref=ref, label=label, name=ref + ".cif")]
+    def case(label, ref="ABCDEF", flags=(), charge="balanced", core="g"):
+        s.of.clear(); s.of.update({i: row(i, "ABCDEF_FSR_pacman", label), j: row(j, ref), k: row(k, "GHIJKL")})
+        for x, f, g, h in ((i, flags, charge, "g"), (j, ("counterions",), "balanced", core), (k, (), "balanced", "g")): s.facts[s.sha_of[x]] = dict(old[1][s.sha_of[x]], flags=list(f), core=h, nets=1, charge=dict(verdict=g))
+        return s.without_ions()
+    try:
+        assert set(case("charged;x")) == {i} and "ABCDEF.cif holds" in case("charged;x")[i] and "missing" in case("charged;x", "OTHERS")[i]
+        assert "same crystal" in case(None)[i] and case("neutral;x") == {} and case(None, "OTHERS") == {} and case(None, core="h") == {} and case(None, flags=("counterions",)) == {}
+        assert case("charged;x", "OTHERS", charge="node_protons_missing") == {} and set(case("charged;x", charge="node_protons_missing")) == {i}
+    finally: s.of.clear(); s.of.update(old[0]); s.facts.update(old[1])
+    assert [evidence.crystal(x) for x in ("d0cc03472j2_4_FSR_pacman", "c8ce01015c2_3_ion_pacman", "ABCDEF01", None)] == ["d0cc03472j2_4", "c8ce01015c2_3", "ABCDEF01", ""]
+
+
 def test_12_opening_against_hmfs_width(): w = pores.width(); assert abs(w - 4.137) < 0.01 and pores.settle(w, 0, 0) == "pass" and pores.settle(w - 0.01, 0, 0) == "review" and pores.settle(w - 0.1, 0, 0.2) is None
 
 

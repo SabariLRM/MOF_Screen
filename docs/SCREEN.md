@@ -113,7 +113,7 @@ that needs 6.5 GiB took 18 and pushed other programs out to disk. A cell that ne
 |---|---|
 | PASS | every check passed in at least one of the two feeds; `status_differs_because` says if the other feed differs |
 | FAIL | a check found a definite reason; the first one is given |
-| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a framework that is published as one that opens but only for smaller guests, or a formula that does not balance although its collection calls it neutral |
+| REVIEW | the answer rests on a judgement: an opening up to 1 A narrower than HMF, a framework that is published as one that opens but only for smaller guests, a formula that does not balance although its collection calls it neutral, or a file from which ions that balance the framework are missing |
 | COULD NOT ASSESS | a tool failed, ran out of time, or the file leaves the atoms' places open; never counted as a failure |
 
 A calculation that fails for one structure is recorded with its reason and the run goes on. The run stops only for the project itself: HMF
@@ -134,6 +134,9 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
 - Water's affinity uses the original pipeline's force field. Elements it lacks (lanthanides, alkaline earths, iodine and others) take UFF's published values.
 - A framework whose metal-linker class usually survives in water is still `unknown`. A class with published breakdown at the feed's pH fails;
   exceptions exist, so an individual framework may be rejected wrongly.
+- Some collections take the ions out of charged frameworks. Such files look more open than the crystal is: by 2.5 A at the median, and in most cases the file that kept its ions fails. They go to
+  review if the collection says that the file carries a net charge, or if another file of the same crystal and framework holds ions that this one lacks
+  (`Screen.without_ions`). A net charge that comes only from hydrogens missing in the file does not count. The file with its ions is judged by itself.
 - Zinc carboxylates with MOF-5's cluster, Zn4O(RCO2)6, are such a class at both pH values: in a comparison in water every zinc framework tested decomposed on extended exposure
   (10.1021/la103234u, abstract). The cluster is recognised by its atoms and bonds. Other low-valent carboxylates, such as copper and zinc paddlewheels, stay `unknown` at pH 7. A framework whose
   own paper shows that it survives is judged by that paper.

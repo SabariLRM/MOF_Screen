@@ -45,6 +45,15 @@ def test_the_weakest_linkage_decides():
     assert group({"Al": {"carboxylate": 4}}) == "aluminium_carboxylate"
 
 
+def test_the_zinc_oxide_cluster_is_a_class_of_its_own():
+    """Zn4O(RCO2)6 is told by its atoms and bonds from a zinc paddlewheel, from a cluster that pyrazolates join and from zinc with loose oxygens."""
+    q = dict(bare_oxygens=1); assert st.zinc_oxide({"Zn": {"carboxylate": 12, "other_O": 4}}, ["Zn"] * 4, q) and st.zinc_oxide({"Zn": {"carboxylate": 11, "other_O": 4}}, ["Zn"] * 4, q)
+    assert not st.zinc_oxide({"Zn": {"carboxylate": 8, "pyridyl": 2}}, ["Zn"] * 2, dict(bare_oxygens=0)) and not st.zinc_oxide({"Zn": {"azolate": 12, "carboxylate": 12, "other_O": 4}}, ["Zn"] * 4, q)
+    assert not st.zinc_oxide({"Zn": {"carboxylate": 12, "other_O": 4}}, ["Zn"] * 5, q) and not st.zinc_oxide({"Zn": {"carboxylate": 12, "other_O": 4}, "Co": {"other_O": 1}}, ["Zn"] * 4 + ["Co"], q)
+    r = st.by_class("zinc_oxide_cluster_carboxylate", C, "B_neutralised"); assert (r["call"], r["evidence"], r["doi"]) == ("degrades", "metal_linker_class", "10.1021/la103234u")
+    assert st.by_class(group(ZN), C, "B_neutralised")["call"] == "unknown"          # a paddlewheel is not judged by it
+
+
 def test_iron_two_is_told_from_iron_three():
     """Paddlewheel Fe2(RCOO)4 needs 4 charges from two irons; an Fe3O node needs 8 from three, one less than 3+ would give, because the database strips its anion."""
     assert st.reduced(["Fe", "Fe"], dict(metal_charge_required=4, bare_oxygens=0), K)

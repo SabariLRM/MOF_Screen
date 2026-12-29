@@ -66,7 +66,7 @@ def do_charge(job): tool, db, cids, seconds = job; st = store.reader(db); return
 class Screen:
     def __init__(self, folder, out=None, workers=None):
         self.root = Path(folder).resolve(); name = "all" if self.root == prov.ROOT else f"{self.root.name}-{hashlib.sha256(str(self.root).encode()).hexdigest()[:6]}"
-        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set(); self.net, self.paper = {}, {}
+        self.out = Path(out).resolve() if out else prov.ROOT / "results/screen" / name; self.st = store.Store(self.out / "store.sqlite"); self.db = str(self.st.path); self.workers = workers or cfg()["workers"]; self.key = keys(); self.limits = limit("time_limit"); self.facts, self.amd, self.files, self.registry, self.molecules, self.unavailable = {}, {}, [], [], {}, set(); self.net, self.paper, self.alias, self.reported = {}, {}, {}, {}
 
     # ---- 1. inventory
     def inventory(self) -> dict:
@@ -122,7 +122,7 @@ class Screen:
     # ---- 3. checks
     def core(self, i):
         """What identifies the framework of a structure: the surroundings of its atoms, the number of nets, and how they close. None where that was not worked out."""
-        r = self.net.get(i) or {}; return (r["core"], r["nets"], r["net"]) if r.get("core") else None
+        r = self.net.get(i) or {}; k = (r["core"], r["nets"], r["net"]) if r.get("core") else None; return self.alias.get(k, k)
 
     def is_a(self, i, name) -> bool:
         """Is it this named framework? A structure that failed before its net was worked out is compared by the surroundings of its atoms alone."""
@@ -139,10 +139,19 @@ class Screen:
         self.compute("opening", go, do_opening, self.limits["zeo_s"]); ok = self.key["opening"]; have = self.st.keys("opening"); self.opening = {i: r for i, r in self.st.all("opening", set(go)) if have[i] == ok}
         opens = {i for i in self.of for r in self.of[i] if evidence.opens(r, self.fact(i))}; own = opens | {i for i in self.of for r in self.of[i] if evidence.own(r["doi"], self.fact(i))}; bends = evidence.elements_of_flexible(self.refs); wide = {i for i in go if self.opening[i].get("verdict") in ("pass", "review")}; kin = {evidence.loose(self.fact(i)) for i in wide | opens} - {None}
         named = [i for i in go if i in wide or i in own or evidence.loose(self.fact(i)) in kin or any(e <= set(self.fact(i)["elements"]) for e in bends)]          # the only structures for which it matters which framework they are
-        self.compute("net", named, do_net, self.limits["property_s"]); have = self.st.keys("net"); self.net = {i: r for i, r in self.st.all("net", set(named)) if have[i] == self.key["net"]}; self.paper = evidence.by_paper([(i, r["doi"], self.fact(i)) for i in self.of for r in self.of[i] if r["doi"]], self.core)
+        self.compute("net", named, do_net, self.limits["property_s"]); have = self.st.keys("net"); self.net = {i: r for i, r in self.st.all("net", set(named)) if have[i] == self.key["net"]}; self.merge(); self.paper = evidence.by_paper([(i, r["doi"], self.fact(i)) for i in self.of for r in self.of[i] if r["doi"]], self.core)
         self.opens = evidence.opening_frameworks([(i, r, self.fact(i)) for i in self.of for r in self.of[i]], self.core)
         fits = [i for i in go if (z := self.opening[i]).get("verdict") in ("pass", "review") or ("verdict" in z and (self.core(i) in self.flex or self.core(i) in self.opens))]
         self.compute("fit", fits, do_fit, self.limits["property_s"]); have = self.st.keys("fit"); self.fits = {i: r for i, r in self.st.all("fit", set(fits)) if have[i] == self.key["fit"]}; self.verdicts = {i: self.verdict(i) for i in ids}
+
+    def merge(self):
+        """Let every version of one crystal count as one framework, and note for each framework which file proves that it was made."""
+        self.alias = {}; self.alias = evidence.one_crystal([(i, r["ref"], self.fact(i)) for i in self.net for r in self.of[i]], self.core); self.reported = {}
+        for x in self.refs.values(): x["core"] = self.alias.get(x["core"], x["core"])
+        self.names = evidence.names(self.refs); self.flex = evidence.flexible(self.refs)
+        for i in self.net:
+            for r in self.of[i]:
+                if r["made"] == "made" and (k := self.core(i)) and (k not in self.reported or self.order_of(r) < self.order_of(self.reported[k])): self.reported[k] = r
 
     def doi(self, i): return next((r["doi"] for r in self.of[i] if r["doi"]), None)
 
@@ -157,6 +166,7 @@ class Screen:
         """(made, hypothetical or unknown, evidence, DOI) from whichever source file says most."""
         R = self.of[i]; r = next((r for w in ("made", "hypothetical") for r in R if r["made"] == w), R[0])
         if r["made"] != "made" and (m := next((m for n in self.names.get(self.core(i), []) if (m := self.tested.get(n)) and m["doi"] and m["not_ranked_because"] != order.MODIFIED), None)): return "made", f"The framework was made and its HMF uptake measured in {m['doi']}. The file itself: {r['evidence']}", r["doi"]
+        if r["made"] != "made" and (o := self.reported.get(self.core(i))): return "made", f"Another crystal of this framework, {o['name']}: {o['evidence']} The file itself: {r['evidence']}", r["doi"]
         return r["made"], r["evidence"], r["doi"]
 
     def best(self) -> dict:

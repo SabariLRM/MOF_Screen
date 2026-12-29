@@ -22,6 +22,13 @@ def reduced(metals, charge, c) -> bool:
     return sum(full[m] for m in metals) - charge["metal_charge_required"] > charge["bare_oxygens"]
 
 
+def zinc_oxide(link, metals, charge) -> bool:
+    """Is the node Zn4O(RCO2)6, as in MOF-5? Zinc is the only metal, four zinc atoms share each bare oxygen, and at least eleven of the
+    twelve bonds between a cluster and its carboxylates are there. Clusters that other linkers join as well are not counted."""
+    z, n = link.get("Zn") or {}, charge.get("bare_oxygens") or 0
+    return set(metals) == {"Zn"} and n > 0 and len(metals) == 4 * n and set(z) <= {"carboxylate", "other_O"} and 11 <= z.get("carboxylate", 0) / n <= 12
+
+
 def classify(link: dict, c: dict, low=()) -> str:
     """The weakest linkage decides: one labile bond type is enough to lose the framework. low: metals found to be in a lower state."""
     lo = set(c["low_valent"]) | set(low); hi = set(c["high_valent"]) - lo
@@ -68,9 +75,11 @@ def call(cid, doi, k, c, s) -> dict:
 
 
 def group(cid, r, c) -> str:
-    """Metal-linker class of an entry. The file is read only where a metal's oxidation state is in question."""
-    low = c["variable"] if set(r["linkages"]) & set(c["variable"]) and reduced([s for s in read_p1(prov.ROOT / db.cif(cid)).get_chemical_symbols() if s not in NONMETAL], r["charge"], c) else ()
-    return classify(r["linkages"], c, low)
+    """Metal-linker class of an entry. The file is read only where a metal's oxidation state or a zinc cluster is in question."""
+    link, q = r["linkages"], r["charge"]
+    if not set(link) & set(c["variable"]) and not (set(link) == {"Zn"} and q.get("bare_oxygens")): return classify(link, c)
+    m = [s for s in read_p1(prov.ROOT / db.cif(cid)).get_chemical_symbols() if s not in NONMETAL]
+    return "zinc_oxide_cluster_carboxylate" if zinc_oxide(link, m, q) else classify(link, c, c["variable"] if reduced(m, q, c) else ())
 
 
 def main(args):

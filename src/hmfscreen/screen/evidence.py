@@ -5,7 +5,7 @@ same bond graph that closes into the same net (nets.py), whatever collection it 
 framework fails only if its metal-linker class is reported to break down at that pH; everything else is unknown.
 """
 from __future__ import annotations
-import functools
+import functools, re
 from .. import db, framework, identity, prov, stability
 from . import clean, nets
 from .settings import CASES, cfg, key
@@ -63,6 +63,28 @@ def opens(r, facts) -> dict:
     m = openers().get((r["doi"] or "").lower()) or {}; return m if (not m.get("metals") or set(m["metals"]) & set(facts.get("metals") or ())) and (not m.get("files") or r["name"].lower().startswith(tuple(x.lower() for x in m["files"]))) else {}
 
 
+def proportions(formula) -> tuple:
+    """Every element but hydrogen and oxygen, per metal atom. Files of one crystal differ in how many hydrogens and how much water they show."""
+    n = {e: int(k or 1) for e, k in re.findall(r"([A-Z][a-z]?)(\d*)", formula or "")}; m = sum(k for e, k in n.items() if e not in framework.NONMETAL) or 1
+    return tuple(sorted((e, round(k / m, 3)) for e, k in n.items() if e not in ("H", "O")))
+
+
+def one_crystal(files, core) -> dict:
+    """{core: the core that stands for it}. A file that lacks hydrogens looks like another framework than the complete one. Entries of one CSD refcode family are
+    determinations of one compound, so they are one framework if they have the same net, as many nets, and the same elements per metal apart from hydrogen and
+    oxygen. files: (structure, refcode, facts)."""
+    g, up = {}, {}
+    def top(k):
+        while up.get(k, k) != k: k = up[k]
+        return k
+    for i, ref, f in files:
+        if (c := core(i)) and re.fullmatch(r"[A-Z]{6}(\d\d)?", ref or ""): g.setdefault((ref[:6], c[1], c[2], proportions(f["formula"])), set()).add(c)
+    for v in g.values():
+        a, *more = sorted({top(k) for k in v})
+        for b in more: up[b] = a
+    return {k: top(k) for k in up}
+
+
 def opening_frameworks(files, core) -> dict:
     """core -> that statement. files: (structure, source file, facts); core: what identifies the framework of a structure."""
     out = {}
@@ -103,6 +125,7 @@ def agreed(P, case) -> dict | None:
 
 def metal_class(facts) -> str:
     c = tables()[0]["classes"]; q = {k: 0 for k in ("metal_charge_required", "bare_oxygens")} | facts["charge"]; m = [e for e, n in facts["metals"].items() for _ in range(n)]
+    if stability.zinc_oxide(facts["linkages"], m, q): return "zinc_oxide_cluster_carboxylate"
     return stability.classify(facts["linkages"], c, c["variable"] if "metal_charge_required" in facts["charge"] and stability.reduced(m, q, c) else ())
 
 

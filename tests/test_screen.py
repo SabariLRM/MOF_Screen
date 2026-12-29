@@ -1,5 +1,5 @@
 """bin/run.py screen: the 39 behaviours the brief asks to be tested, in its order. Small structures and stand-ins; nothing here runs UMA, CP2K or a long search."""
-import csv, functools, gzip, json, math, tempfile
+import csv, functools, gzip, json, math, re, tempfile
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -356,6 +356,49 @@ def test_fast_insertions_repeat_the_original_ones(name, split, monkeypatch):
 
 
 def net(i): return nets.framework(cif(atoms(i)))
+def test_zinc_oxide_clusters_fail_in_water_unless_their_own_paper_says_otherwise():
+    """MOF-5 by its own evidence, the interpenetrated sister of MOF-177 by its class, CPM-300 not at all: its paper shows it in boiling water."""
+    read = lambda p: clean.process((prov.ROOT / p).read_bytes()); L = "dataset/litmof_db_ccdc/FSR/neutral/"; mof5, btb, cpm = read(L + "EDUSIF.cif"), read(L + "VOLQOD.cif"), read(db.cif("2018[Zn][acs]3[ASR]1"))
+    assert {evidence.metal_class(f) for f in (mof5, btb, cpm)} == {"zinc_oxide_cluster_carboxylate"}
+    for a in "AB":
+        x, y = evidence.stable(mof5, a, ["MOF-5"], None), evidence.stable(btb, a, [], None); assert x["call"] == y["call"] == "degrades" and (x["evidence"], y["evidence"]) == ("this_framework", "metal_linker_class") and judge.stability(y)[1] == judge.FAIL
+    z = evidence.stable(cpm, "B", [], None, "10.1021/jacs.8b08316"); assert z["call"] == "supported" and z["evidence"] == "this_framework"
+
+
+def test_faster_charges_are_the_packages_own(tmp_path):
+    import subprocess
+    new = prov.ROOT / "bin/pacman_run.py"; line = "pmcharge.CIF2json, Spacegroup.equivalent_sites = graph, sites\n"; t = new.read_text(); assert t.count(line) == 1; (tmp_path / "as_is.py").write_text(t.replace(line, "")); got = []; text = cleaned(MIL)["cif"]
+    for k, script in enumerate((new, tmp_path / "as_is.py")):
+        p = tmp_path / f"m{k}.cif"; p.write_text(text); r = subprocess.run([str(props.PACMAN), str(script), "0", str(p)], capture_output=True, text=True); got.append(json.loads(r.stdout.splitlines()[-1])["q"])
+    assert got[0] == got[1] and len(got[0]) == cleaned(MIL)["n_calc"] and abs(sum(got[0])) < 1e-3
+
+
+def test_who_reported_a_crystal(tmp_path):
+    d = tmp_path / "in/papers"; d.mkdir(parents=True); text = cif(atoms(MIL)); names = ["ja202154j_si_002_ASR.cif", "ic048812+si20040826_035032.cif", "ja0660047si20060818_060256.cif", "c6ce00407e5_ASR_pacman.cif", "s42256-020-00271-1_6_FSR.cif", "41557_2017_BFnchem2718_MOESM486_ESM.cif", "s10876-021-02049-w_ASR.cif", "alf100K_ASR.cif", "DUHNIH_x.cif", "ABCDEF_x.cif"]
+    for n in names: (d / n).write_text(text)
+    (d / "ASR_data_SI_1.csv").write_text("coreid,refcode,DOI,name\nx1,DUHNIH_x,unknown,-\n"); r = {x["name"]: x for x in discover.find(tmp_path / "in")["files"]}; get = lambda n: (r[n]["doi"], r[n]["made"])
+    assert get(names[0]) == ("10.1021/ja202154j", "made") and get(names[1])[0] == "10.1021/ic048812+" and get(names[2])[0] == "10.1021/ja0660047"
+    assert get(names[3]) == ("10.1039/c6ce00407e", "hypothetical") and get(names[4]) == ("10.1038/s42256-020-00271-1", "hypothetical") and "no proof" in r[names[3]]["evidence"]
+    assert get(names[5]) == ("10.1038/nchem.2718", "made") and get(names[6]) == ("10.1007/s10876-021-02049-w", "made") and all(get(n) == (None, "unknown") for n in names[7:])
+    c = settings.cfg(); assert all(re.compile(a) and b.startswith("10.") for a, b in c["article_names"]) and all(x["made"] in ("hypothetical", "unknown") and x["what"] for x in c["no_proof_of_synthesis"].values())
+
+
+def test_versions_of_one_crystal_are_one_framework():
+    full, bare, twin = ("a", 1, "n"), ("b", 1, "n"), ("c", 2, "n"); C = dict(x=full, y=bare, z=twin, w=("d", 1, "n"), v=None); f = lambda s: dict(formula=s)
+    files = [("x", "XAHPUT", f("C30H23CuO6")), ("y", "XAHPUT01", f("C30H16CuO5")), ("z", "XAHPUT", f("C30H23CuO6")), ("w", "XAHPUT", f("C30H21CuNO5")), ("v", "XAHPUT", f("C30H21CuO5")), ("x", "my_file", f("C30H23CuO6"))]
+    a = evidence.one_crystal(files, C.get); same = lambda k: a.get(C[k], C[k]); assert same("x") == same("y") and len({same(k) for k in "xyzw"}) == 3          # another number of nets or another element is another framework
+    assert evidence.one_crystal([("x", "ABCDEF", f("C2Zn")), ("y", "ABCDEG", f("C2Zn"))], C.get) == {} and evidence.proportions("C60H30O13Zn4") == evidence.proportions("C15Zn") == (("C", 15.0), ("Zn", 1.0))
+
+
+def test_another_crystal_of_the_framework_can_prove_that_it_was_made(screen):
+    s = screen; s.read(s.files); s.group(s.files); s.evidence(); i, j = [k for k in s.of if k[0] == "S"][:2]; old = dict(s.of), s.net, s.refs
+    try:
+        s.net = {k: dict(core="a", nets=1, net="b") for k in (i, j)}; s.refs = {}; s.of[i] = [dict(s.of[i][0], made="unknown", evidence="no paper", doi=None)]; s.of[j] = [dict(s.of[j][0], made="made", evidence="The crystal structure was reported in 10.1/y.", doi="10.1/y")]
+        s.merge(); m = s.made(i); assert m[0] == "made" and "10.1/y" in m[1] and "no paper" in m[1] and m[2] is None
+        s.of[j][0]["made"] = "hypothetical"; s.merge(); assert s.made(i)[0] == "unknown"
+    finally: s.of.clear(); s.of.update(old[0]); s.net, s.refs = old[1], old[2]; s.alias, s.reported = {}, {}; s.evidence()
+
+
 def test_polymorphs_are_different_frameworks():
     """Each pair has the same bonds around every atom and another topology: NU-1000's net and NU-901's, UiO-66's and a hexagonal one, diamond and quartz."""
     for a, b in (("2019[Zr][csq]3[ASR]1", "2020[Zr][scu]3[ASR]1"), (UIO, "2020[Zr][hex]3[ASR]1"), ("2020[Zn][dia]3[ASR]1", "2020[Zn][qtz]3[ASR]1")): x, y = net(a), net(b); assert (x["core"], x["nets"]) == (y["core"], y["nets"]) and x["net"] != y["net"]

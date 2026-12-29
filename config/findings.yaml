@@ -1,5 +1,9 @@
 # Written by hand: what was found wrong, why each rejected benchmark positive was rejected, and what was decided when.
 corrections:
+  - what: Hypothetical frameworks labelled as made
+    was: "Any CIF whose name led to a paper counted as reported and made"
+    now: "Papers that only compute structures, and retracted ones, no longer count as proof. Two retracted papers and 12 computational ones were found among the titles and abstracts of 5,961 papers."
+    effect: "In the screen of all supplied files 60 files are now called hypothetical and 166 no longer claim a synthesis. Three hypothetical frameworks stood among the first twelve of a preliminary order. The label is no gate, so no verdict changed."
   - what: UiO-66 rejected by the pore gate
     was: "Rejected in both feeds: rigid pore aperture 4.077 A against the 4.137 A HMF needs"
     now: "Passes as a known flexible framework. It takes up 195 mg/g HMF, and published work shows guests wider than its rigid aperture getting in (10.1021/acs.jpcc.6b06148, 10.1021/la3004118)."
@@ -144,6 +148,10 @@ corrections:
     was: "In NU-1000 walks started from an empty and from a full pore drifted by 2 to 4 units of ln odds, more than the difference the test looks for"
     now: "Seven hotter copies of the pore, up to 700 K, walk beside each one and swap states with it. The two starts then agree within 0.4 units in the window that was tried."
     effect: "Only the sampling changed. The limits of the test were written down before the first run and were not touched."
+  - what: "Frameworks with MOF-5's zinc cluster, near neutral pH"
+    was: "Stability unknown, so they passed at pH 7, and very open ones such as MOF-5's larger relatives could have ranked high"
+    now: "Rejected as a class. In a comparison in water every zinc framework tested decomposed on extended exposure (10.1021/la103234u, abstract), and MOF-5 and MOF-177 break down in humid air (10.1021/acs.langmuir.5b00833 and 10.1021/la702466d, abstracts)."
+    effect: "15 entries of CoRE MOF 2024 and 166 of the 18,496 frameworks that had passed the screen of all supplied files. In acid they had failed before. A framework whose own paper shows that it survives in water keeps its place."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

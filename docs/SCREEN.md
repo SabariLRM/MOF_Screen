@@ -59,6 +59,9 @@ bonds away from each metal, with their kinds and the number of shortest paths to
 graph but not a topology name, and none of the 653 pairs that share both. Two nets that agree in all 20 shells would still be taken for one, and so would layered
 frameworks that differ only in how the layers are stacked.
 
+A file that lacks hydrogens would look like a framework of its own. Entries of one CSD refcode family are determinations of one compound, so they count
+as one framework if they share the net, the number of nets, and all elements per metal atom apart from hydrogen and oxygen.
+
 The structures of one framework are screened one by one. The ranking has **one row per framework**, held by the passing structure with the fewest doubts
 about its file; the others are counted beside it and point to it in `structures.csv`. If one crystal of a framework fails and another passes, for example a closed and an
 open form, `failed.csv` names the one that passes. Otherwise a much-studied framework would fill the first pages.
@@ -124,9 +127,18 @@ cannot be verified, the pilot's gate does not pass, the lock is held, the disk i
   is computed at full accuracy. After the full run 300 of the quick verdicts are repeated.
 - Zeo++ stops on crystals without hydrogen atoms. They are given one hydrogen hidden inside a larger atom, which leaves the pores unchanged.
 - Calculations use the primitive cell. The cleaned CIF keeps the file's own cell.
+- PACMAN's package counts neighbours in a loop that grows with the square of the number of atoms. `bin/pacman_run.py` replaces that loop and one of ASE's by
+  direct searches. The charges of 166 frameworks came out identical to the last digit.
 - Water's affinity comes from a faster program (`insert.c`) than in the original pipeline, with the same sums and the same random numbers. On 8 frameworks with PACMAN's
   charges the Henry coefficients of the two agree to 0.01%, and on 40 with deliberately wild charges to 0.3%.
 - Water's affinity uses the original pipeline's force field. Elements it lacks (lanthanides, alkaline earths, iodine and others) take UFF's published values.
 - A framework whose metal-linker class usually survives in water is still `unknown`. A class with published breakdown at the feed's pH fails;
   exceptions exist, so an individual framework may be rejected wrongly.
-- Structure files without a named paper stay `unknown` as to whether they were made, even if they carry a CSD refcode.
+- Zinc carboxylates with MOF-5's cluster, Zn4O(RCO2)6, are such a class at both pH values: in a comparison in water every zinc framework tested decomposed on extended exposure
+  (10.1021/la103234u, abstract). The cluster is recognised by its atoms and bonds. Other low-valent carboxylates, such as copper and zinc paddlewheels, stay `unknown` at pH 7. A framework whose
+  own paper shows that it survives is judged by that paper.
+- Whether a framework was made is read from the paper behind its file. Files are matched to papers by the collections' tables, by the article number in
+  the file name, or for some frameworks that rank high by a search in the Crystallography Open Database. Papers that only compute
+  structures and retracted ones (`no_proof_of_synthesis` in `config/screen.yaml`) prove nothing. A supporting file of an experimental paper can still be a model; that is not checked.
+- Structure files without a named paper stay `unknown` as to whether they were made, even if they carry a CSD refcode, unless another crystal of the
+  same framework is named by a paper.

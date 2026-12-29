@@ -15,6 +15,7 @@ CIF = (".cif", ".cif.gz")
 PAPERS = re.compile(r"readme|licen|manifest|metadata|\.(csv|tsv|xlsx)$", re.I)          # what a collection usually comes with
 REFCODE = re.compile(r"([A-Za-z]{6}(?:\d{2})?)(?=[_.]|$)")
 RSC = re.compile(r"([a-z]\d[a-z]{2}\d{5}[a-z0-9])\d*(?=[_-])"); ACS = re.compile(r"([a-z]{2})(\d[a-z]\d{5})(?=[_-])")
+OLD = re.compile(r"((?:ja|ic|cg|cm|jp|la|ol|om|ie|jo|nl|am|ac|es|ci|ct|mp|jz|cs|sc|nn|cr)\d{5,7}[a-z]{0,2}\+?)(?=[_.-]|si\d|$)")          # ACS articles up to 2015 have this code as the end of their DOI
 OF = "Papers report these structures: "
 
 
@@ -62,22 +63,31 @@ def tables(d) -> dict:
         with open(p, encoding="utf-8-sig", errors="replace", newline="") as f:
             rows = csv.DictReader(f)
             if not {"coreid", "refcode", "DOI"} <= set(rows.fieldnames or ()): continue
-            for r in rows: out[r["coreid"]] = out[r["refcode"]] = (r["refcode"], r["DOI"].strip().lower(), None if r.get("name") in (None, "", "-") else r["name"])
+            for r in rows: d = r["DOI"].strip().lower(); out[r["coreid"]] = out[r["refcode"]] = (r["refcode"], d if d.startswith("10.") else None, None if r.get("name") in (None, "", "-") else r["name"])          # some rows say "unknown"
     return out
 
 
 def numbering(known) -> tuple:
-    """Publishers name supporting files after the article. What each ACS prefix stands for is learned from the tabulated files, and both rules are tested on them."""
-    seen, ok = defaultdict(Counter), Counter(); rows = {(r, d) for r, d, _ in known.values()}
+    """Publishers name supporting files after the article. What each ACS prefix stands for is learned from the tabulated files, and all rules are tested on them."""
+    seen, ok = defaultdict(Counter), Counter(); rows = {(r, d) for r, d, _ in known.values() if d}
     for r, d in rows:
         if (m := ACS.match(r.lower())) and m[2] in d: seen[m[1]][d.replace(m[2], "#")] += 1
     acs = {k: v.most_common(1)[0][0] for k, v in seen.items() if v.most_common(1)[0][1] >= 2 and v.most_common(1)[0][1] >= 0.9 * sum(v.values())}
     def guess(stem):
         if m := RSC.match(stem.lower()): return "10.1039/" + m[1]
         if (m := ACS.match(stem.lower())) and m[1] in acs: return acs[m[1]].replace("#", m[2])
+        if m := OLD.match(stem.lower()): return "10.1021/" + m[1]
     for r, d in rows:
         if g := guess(r): ok["tested"] += 1; ok["right"] += g == d
-    return guess, dict(ok)
+    return guess, dict(tested=ok["tested"], right=ok["right"])
+
+
+def looked_up(stem, code) -> tuple:
+    """(DOI, how it is known) from what config/screen.yaml lists: how other publishers name files, and refcodes whose paper was looked up one by one."""
+    for a, b in cfg().get("article_names") or ():
+        if m := re.match(a, stem.lower()): return b.format(*m.groups()), "the file is named after the article, and OpenAlex lists an article under this number"
+    if code and (x := (cfg().get("papers_of_refcodes") or {}).get(code[:6])): return x["doi"].lower(), f"refcode {code[:6]} was looked up by hand: {x['how']}"
+    return None, None
 
 
 def sha(p) -> str:
@@ -95,7 +105,7 @@ def find(root) -> dict:
     tab = {d: tables(d) for d in at}; known = {k: v for t in tab.values() for k, v in t.items()}; by_ref = {}
     for r, doi, name in known.values():
         if doi and (c := reference(r)): by_ref.setdefault(c, (doi, name))
-    guess, rule = numbering(known)
+    guess, rule = numbering(known); weak = {d.lower(): x for d, x in (cfg().get("no_proof_of_synthesis") or {}).items()}
     for d, r in at.items():
         name = d.name if ids[d.name] == 1 else "_".join(d.relative_to(root).parts) or d.name; r = r or {}
         reg.append(dict(id=name, display_name=r.get("name", name), directory=str(d.relative_to(root)), database_version=r.get("version", "unknown"), licence=r.get("licence", "not stated"), provenance="unresolved" if not r or r.get("unresolved") else "resolved",
@@ -108,9 +118,11 @@ def find(root) -> dict:
                 stem = re.sub(r"\.cif(\.gz)?$", "", f, flags=re.I); ref, doi, common = tab[d].get(stem) or (None, None, None); code = reference(ref or stem); how = None
                 if doi: how = "its collection's table names the paper"
                 elif code and code in by_ref: doi, common = by_ref[code]; how = f"CoRE MOF 2024's table names the paper for refcode {code}"
-                elif g := guess(stem): doi = g; how = f"the file is named after the article's supporting information, a rule that is right for {rule['right']} of {rule['tested']} tabulated files"
+                elif g := guess(stem): doi = g; how = "the file is named after the article's supporting information" + (f", a rule that is right for {rule['right']} of {rule['tested']} tabulated files" if rule["tested"] else "")
+                else: doi, how = looked_up(stem, code)
                 if r.get("hypothetical"): made, why = "hypothetical", r["hypothetical"]
                 elif say: made, why = "unknown", say
+                elif doi in weak: made, why = weak[doi]["made"], f"The file belongs to {doi}, which {weak[doi]['what']}. It is no proof that this framework was made."
                 elif doi: made, why = "made", f"The crystal structure was reported in {doi}; {how}."
                 elif m := re.match(r"COD_(\d+)", stem): made, why, ref = "made", f"Crystallography Open Database entry {m[1]}, a published crystal structure.", m[0]
                 elif code and "CSD" in f"{r.get('name', '')} {r.get('provenance', '')}": made, why = "unknown", f"Named after CSD refcode {code}. The paper was not identified here, and an entry in a database alone is not taken as proof of synthesis."

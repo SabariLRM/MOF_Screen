@@ -59,6 +59,57 @@ datasets:
     licence: not stated
     unresolved: No README, table or licence came with it. File names are those of CoRE MOF 2024's supporting-information part.
 
+# How publishers other than ACS and RSC name supporting files: [pattern on the lower-case name, DOI]. OpenAlex lists every DOI these give for
+# the supplied files (looked up 2026-12-29). Springer's names leave out the check digit of the DOI, so those are listed one by one.
+article_names:
+  - ['(s4\d{4}-\d{3}-\d{5}-[0-9wxyz])', '10.1038/{0}']
+  - ['(s1\d{4}-\d{3}-\d{5}-[0-9wxyz])', '10.1007/{0}']
+  - ['\d{5}_\d{4}_bfnchem(\d+)_', '10.1038/nchem.{0}']
+  - ['\d{5}_\d{4}_bfncomms(\d+)_', '10.1038/ncomms{0}']
+  - ['(s(?:160057|205252|205225|205322|010827|010876)\d{11})', '10.1107/{0}']
+  - ['(s08857156\d{8})', '10.1017/{0}']
+  - ['fchem(\d{4})(\d{5})', '10.3389/fchem.{0}.{1}']
+  - ['(aav9044|aav4119)_', '10.1126/sciadv.{0}']
+  - ['(anie|adma)(20\d{7})-sup', '10.1002/{0}.{1}']
+  - ['(j\.jssc\.\d{4}\.\d\d\.\d{3})', '10.1016/{0}']
+  - ['(cryst\d{8})_', '10.3390/{0}']
+  - ['10853_2020_5211_', '10.1007/s10853-020-05211-3']
+  - ['10876_2019_1615_', '10.1007/s10876-019-01615-7']
+  - ['10876_2019_1683_', '10.1007/s10876-019-01683-9']
+  - ['10876_2020_1786_', '10.1007/s10876-020-01786-8']
+  - ['10876_2020_1817_', '10.1007/s10876-020-01817-4']
+  - ['10904_2017_681_', '10.1007/s10904-017-0681-y']
+  - ['10965_2019_2002_', '10.1007/s10965-019-2002-3']
+  - ['11426_2023_1573_', '10.1007/s11426-023-1573-8']
+  - ['13738_2020_1931_', '10.1007/s13738-020-01931-0']
+  - ['41557_2023_1186_', '10.1038/s41557-023-01186-1']
+  - ['42004_2023_850_', '10.1038/s42004-023-00850-4']
+
+# Papers that do not prove that the framework in their file was made: the CIFs come out of a computer, or the paper was retracted. Found among the
+# titles and abstracts of the 5,961 papers that supplied files belong to (OpenAlex, 2026-12-29): first by words for computation, then by reading.
+# hypothetical: the paper invents the frameworks. unknown: it models known ones, mixes both, or no longer stands.
+no_proof_of_synthesis:
+  10.1039/c6ce00407e: {made: hypothetical, what: "assembles hypothetical frameworks from chosen building units and nets"}
+  10.1002/zaac.200400416: {made: hypothetical, what: "constructs two candidate frameworks on the computer and compares their lattice energies"}
+  10.1038/s42256-020-00271-1: {made: hypothetical, what: "designs frameworks with a generative model"}
+  10.1021/acs.chemmater.0c01737: {made: unknown, what: "predicts structures of known frameworks from first principles to test the method"}
+  10.1021/ja905009e: {made: unknown, what: "computes a family of hypothetical polymorphs and reports the synthesis of one framework; the file name does not say which it is"}
+  10.1039/c5cp03920g: {made: unknown, what: "computes the charge mobility in models of UiO-66 and two relatives"}
+  10.1021/acs.jpcc.8b09178: {made: unknown, what: "models copper clusters on the linkers of NU-1000"}
+  10.1021/jp209895d: {made: unknown, what: "simulates anions and gas molecules in a framework reported elsewhere"}
+  10.1021/acs.jpcc.2c05561: {made: unknown, what: "computes where guest molecules sit in known frameworks"}
+  10.1021/acs.jpcc.4c00238: {made: unknown, what: "simulates the uptake of water in MOF-303"}
+  10.1021/acs.jcim.9b00893: {made: unknown, what: "simulates the uptake of two drugs in ZIF-8"}
+  10.1021/acs.langmuir.9b03802: {made: unknown, what: "simulates the diffusion of hexane in the NU-100x series"}
+  10.1007/s10876-019-01615-7: {made: unknown, what: "was retracted"}
+  10.1007/s10965-019-2002-3: {made: unknown, what: "was retracted"}
+
+# Papers behind files that carry only a CSD refcode, looked up one by one for frameworks that rank high.
+papers_of_refcodes:
+  AVAJUE: {doi: 10.1039/c6ce01513a, how: "Crystallography Open Database 7226232 has the same cell, metal and formula apart from hydrogens"}
+  HEXVEM: {doi: 10.1021/ja066616r, how: "Crystallography Open Database 4111295 has the same cell, metal and formula apart from hydrogens"}
+  KOZQIB: {doi: 10.1039/c4cc07920e, how: "Crystallography Open Database 7116332 has the same cell, metal and formula apart from hydrogens"}
+
 thresholds:
   pore_review_margin:
     kind: judgement_call
@@ -130,6 +181,7 @@ heavy:
 # with the places of its groups, and the net were worked out from the file. A structure counts as the framework only if it has the same bonds and the same net.
 references:
   ZIF-90: {path: dataset/litmof_db_ccdc/FSR/neutral/YESYAZ.cif, identified_by: "zinc with imidazole-2-carbaldehyde and ZIF-8's sodalite net, as in 10.1021/ja805222x; cell within 0.2% of the crystal of that paper (COD 4108377), which lays two orientations of each aldehyde over each other and cannot be assessed"}
+  MOF-5: {path: dataset/litmof_db_ccdc/FSR/neutral/EDUSIF.cif, identified_by: "Zn4O clusters joined by terephthalate in the primitive cubic net, from 10.1126/science.1067208"}
   MIL-100(Al): {path: data/coremof2024/SI/NCR/both/cm901983a_si_001_FSR_pacman.cif, identified_by: "supporting information of the paper that reports it, 10.1021/cm901983a; also open as COD 4001058 (cubic, 71.69 A)"}
   MOF-808: {path: dataset/CSD_MOF_Collection-2/dushil_P1_H.cif, identified_by: "Zr6 nodes that six trimesates join, two trimesates and six formates to a node, and the same net as the crystal of 10.1021/ja500330a, whose disordered formates keep it from being assessed"}
   CAU-23(Al): {path: dataset/litmof_db_ccdc/FSR/neutral/ZOVHUQ.cif, identified_by: "aluminium hydroxide chains with thiophene-2,5-dicarboxylate, half of the aluminium atoms with their two hydroxides side by side and half with them opposite, as described in 10.1038/s41467-019-10960-0"}

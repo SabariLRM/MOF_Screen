@@ -59,6 +59,10 @@ not_in_the_database:
   MIL-100(Al):
     class: aluminium_carboxylate
     B_neutralised: {call: supported, evidence_class: this_framework, pH_tested: water vapour, doi: 10.3390/nano12122092, access: abstract, note: Excellent hydrothermal stability; MIL-110(Al) from the same metal and linker lost its structure in the same test.}
+  MOF-5:
+    class: zinc_oxide_cluster_carboxylate
+    A_as_received: &mof5 {call: degrades, evidence_class: this_framework, pH_tested: humid air, doi: 10.1021/acs.langmuir.5b00833, time: "minutes, above 50% relative humidity", access: abstract, note: "Damaged for good within minutes in air above 50% relative humidity, and decomposed for good with 8% of its weight of water in the pores (10.1039/b807458p, abstract). No test in liquid water at a stated pH was read."}
+    B_neutralised: *mof5
   MOF-808:
     class: high_valent_carboxylate
     A_as_received: {call: supported, evidence_class: this_framework, pH_tested: 0.5 mol/L HCl, doi: 10.1039/d5ta05030h, time: "1 h, five times", access: supporting_information, note: "Washed with 0.5 mol/L HCl for 1 h in each regeneration; pore volume 0.691 mL/g before and 0.643 after five cycles."}
@@ -243,10 +247,14 @@ screen_papers:
   - {doi: "10.1021/acssuschemeng.9b06393", scope: same, pH: water, A: null, B: supported, note: "Three zinc frameworks; excellent stability in water by diffraction."}
   - {doi: "10.1021/cg201594p", scope: same, pH: water, A: null, B: supported, note: "A copper framework with an amide linker; excellent water stability."}
   - {doi: "10.1021/cg400948e", scope: same, pH: water, A: null, B: supported, note: "A nickel oxalate with a terpyridine carboxylate; called water stable."}
+  - {doi: "10.1021/cm301726k", scope: same, pH: water, A: null, B: supported, note: "Perylenetetracarboxylates of magnesium, nickel and other metals; made in water, resist moisture, and sieve organic molecules out of water."}
   - {doi: "10.1021/ic300825s", scope: same, pH: water, A: null, B: supported, note: "MOF-525 and MOF-545, zirconium porphyrin frameworks; keep their structures in water."}
   - {doi: "10.1021/ic400598x", scope: same, pH: water, A: null, B: supported, note: "Lanthanide frameworks with a triarylborane linker; hydrolytically stable catalysts in water."}
   - {doi: "10.1021/ic501560z", scope: same, pH: water to 0.01 M NaOH, A: null, B: supported, note: "JUC-119, a europium framework; acid was not tested."}
   - {doi: "10.1021/ja406844r", scope: same, pH: [1, 11], A: supported, B: supported, note: "PCN-225, a zirconium porphyrin framework; also boiling water."}
+  - {doi: "10.1021/ja507269n", scope: same, pH: [2, 11], A: supported, B: supported, note: "PCN-600, iron with a porphyrin linker."}
+  - {doi: "10.1021/ja510525s", scope: same, pH: "a wide range, no numbers in the abstract", A: null, B: supported, note: "PCN-223, zirconium with a porphyrin linker."}
+  - {doi: "10.1021/ja808995d", scope: same, pH: water, metals: [Cd], A: null, B: supported, note: "A cadmium tricarboxylate; stays crystalline in air and in water. In water its cadmium exchanges with dissolved lead."}
   - {doi: "10.1021/jacs.0c01008", scope: same, pH: "water, acid and base", T: "90 C in water", time: two months in water, A: contested, B: supported, note: "mCB-MOF-1, a copper framework with a carborane linker. The claim for acid has no pH, and its class degrades in acid."}
   - {doi: "10.1021/jacs.0c07525", scope: same, pH: [2, 14], A: supported, B: supported, note: "SU-101, bismuth ellagate; also hydrothermal conditions."}
   - {doi: "10.1021/jacs.1c12179", scope: same, pH: water, A: null, B: supported, note: "A nickel framework that splits water under light; called water-stable."}
@@ -384,6 +392,19 @@ classes:
         prone to hydrolysis and Zn-MOF-74 as water sensitive (10.1039/d3sc06076d, full text);
         HKUST-1 is second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055).
         Exceptions are published, so an individual framework may be excluded wrongly.
+    zinc_oxide_cluster_carboxylate:
+      # Split from the class above on 2026-12-29: basic zinc carboxylate, Zn4O(RCO2)6, the node of MOF-5.
+      A_as_received: degrades
+      B_neutralised: degrades
+      doi: 10.1021/la103234u
+      access: abstract
+      time: extended exposure
+      note: >-
+        Class evidence, not a test of this framework. In a comparison by powder diffraction in water, frameworks with this cluster were less
+        stable than those with copper paddlewheels or chromium clusters, and every zinc framework tested decomposed on extended exposure
+        (10.1021/la103234u, abstract). MOF-5 is damaged for good within minutes in humid air (10.1021/acs.langmuir.5b00833, abstract), and
+        MOF-177 decomposes in room air within 3 days (10.1021/la702466d, abstract). Exceptions are published: small methyl groups on the
+        linker can shield the cluster (10.1021/jacs.8b08316, abstract), so an individual framework may be excluded wrongly.
     low_valent_azolate:
       A_as_received: degrades
       B_neutralised: supported

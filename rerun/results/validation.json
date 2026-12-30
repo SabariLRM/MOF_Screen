@@ -1,0 +1,190 @@
+{
+ "stage": "s6_force_field",
+ "command": "bin/run.py validate",
+ "tool": "hmfscreen Widom kernel, checked against RASPA2; PySCF SMD",
+ "tool_version": "fbc00b18bc3c; RASPA 2.0.47",
+ "inputs": {
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "results/hydration.json": "8f183d24a5f096fe3dc07d70bf07a0cc7509db14b173ffdce3b450a815d72a85",
+  "config/thresholds.yaml#smd_error": "47ff548e12bdfb4197323e06ae38dc7af91f7cef51c68998c824a41194aa40c3",
+  "config/thresholds.yaml#raspa_cutoff": "3fe52b97445f0e465632d7c4f00e72e576f26c1ff34de6e267603b7ba7578d95",
+  "src/hmfscreen/validate.py": "340011486c2ad8fce71c0633b08e2fe0ff566ca6f0f27824dc10ada4d36e4a74",
+  "src/hmfscreen/sampling.py": "1d2fccbe9d1a48b56d771e16af37fc33b8a16619db4ca1a3d64cfcea69ee97de",
+  "src/hmfscreen/sampling.c": "0ed12d798e9127e8802c5226b8d1eb48eb06578cf97ef3217036a1726ff508dc",
+  "src/hmfscreen/widom.py": "70b7dc207cd59c5f154e05e642b1cb3c8ea3ac9376bacebe0e5a4a57b981ac6a",
+  "src/hmfscreen/widom.c": "fbc00b18bc3c3349fcd3ef8fc65a43f3f720e5cc81f3d076abfe738865af7561",
+  "results/node.json": "7d522ba3f2b16aa4bfa24cd7e4a36635fea0566470dde4f689b082c4fa7cc1f2",
+  "config/benchmark.yaml#frameworks/NU-1000/fitted": "70456012e9315b84babb40eaf5c27387ee08c13739d150ea0fb3cb104a60bb3e",
+  "config/benchmark.yaml#frameworks/NU-1000/conditions": "96a432dc5483b52b4c9b277519c2d83590242cf7f7b9c18fbaf537fbbdd0881d",
+  "config/stages.yaml#s6_force_field": "9f829e452bd3d07cd7571ee5e5f8e80e9b0114eff586947350d2cde50ea38e00",
+  "src/hmfscreen/raspa.py": "3f47c7220a265b9849d1ff12b118c6388db67e2f30275ca44eb9fde4ce44bd99"
+ },
+ "output": {
+  "framework": "2019[Zr][csq]3[ASR]1",
+  "T_K": 297,
+  "experiment_L_kg": 228.37205614146382,
+  "experiment_err": 30.583126502237473,
+  "structures": {
+   "database": {
+    "conformers": [
+     {
+      "henry_mol_kg_Pa": 16994476256.41376,
+      "henry_err": 586480623.2154003,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -129.76026049048866
+     },
+     {
+      "henry_mol_kg_Pa": 81986465351.10294,
+      "henry_err": 2939160999.7692413,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -134.13892627643793
+     },
+     {
+      "henry_mol_kg_Pa": 50900837717.78878,
+      "henry_err": 2312009773.3259645,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -135.43493562813475
+     }
+    ],
+    "converged": true,
+    "model_L_kg": 3643231220.801073,
+    "log10_model_over_experiment": 7.202843772919837,
+    "tolerance_log10": {
+     "smd": 0.7358433218467019,
+     "sampling": 0.016376652761373872,
+     "experiment": 0.05815984365023766
+    },
+    "tolerance_total_log10": 0.8103798182583134,
+    "within_tolerance": false,
+    "omission_test": {
+     "without_desolvation_L_kg": 8.994894416559592e+16,
+     "factor": 24689331.726197153,
+     "expected_between": [
+      16105778.449838856,
+      41681919.43840049
+     ]
+    }
+   },
+   "as_measured": {
+    "conformers": [
+     {
+      "henry_mol_kg_Pa": 417.2000409513463,
+      "henry_err": 10.27386894138877,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -80.35260340066712
+     },
+     {
+      "henry_mol_kg_Pa": 741.1544215441673,
+      "henry_err": 6.438590965396127,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -81.34678134792921
+     },
+     {
+      "henry_mol_kg_Pa": 143770.1828503945,
+      "henry_err": 5419.729932605002,
+      "blocks": 14,
+      "placements": 1400000,
+      "sites": 1500,
+      "u_ads_kJ_mol": -105.88278089449388
+     }
+    ],
+    "converged": true,
+    "model_L_kg": 3211.183676165826,
+    "log10_model_over_experiment": 1.148022185373141,
+    "tolerance_log10": {
+     "smd": 0.7358433218467019,
+     "sampling": 0.015976758414618736,
+     "experiment": 0.05815984365023766
+    },
+    "tolerance_total_log10": 0.8099799239115583,
+    "within_tolerance": false,
+    "omission_test": {
+     "without_desolvation_L_kg": 79281979014.60733,
+     "factor": 24689331.726197153,
+     "expected_between": [
+      16105778.449838856,
+      41681919.43840049
+     ]
+    }
+   }
+  },
+  "cutoff_check": {
+   "cutoff_A": 14.0,
+   "log10_change_by_conformer": [
+    0.08100136276341444,
+    0.08276751485557376,
+    0.07733095840130289
+   ]
+  },
+  "raspa_cross_check": {
+   "water": {
+    "framework": "2015[Zn][sod]3[ASR]1",
+    "raspa": {
+     "coreid": "2015[Zn][sod]3[ASR]1",
+     "cycles": 300,
+     "version": "2.0.47",
+     "raw": {
+      "path": "results/raw/validate/zif8_water.data.gz",
+      "sha256": "3fb298bbc1314c2bc12284db1ac148f4d20bc80e3ac35efe66c7ad7d1f7f94a4"
+     },
+     "henry_mol_kg_Pa": 1.18192e-06,
+     "henry_err": 1.18644e-07,
+     "u_ads_K": -981.705789248,
+     "u_ads_err_K": 110.1421263134,
+     "finished": true
+    },
+    "kernel": {
+     "henry_mol_kg_Pa": 1.0785842613369718e-06,
+     "henry_err": 6.270844016118499e-09,
+     "u_ads_K": -909.1740351992652,
+     "n_eff": 36344.5825668971,
+     "insertions": 1000000,
+     "accepted_fraction": 0.407582,
+     "seed": 1
+    },
+    "sigma_apart": 0.869759130456688
+   },
+   "hmf": {
+    "framework": "2015[Zn][sod]3[ASR]1",
+    "raspa": {
+     "coreid": "2015[Zn][sod]3[ASR]1",
+     "cycles": 300,
+     "version": "2.0.47",
+     "raw": {
+      "path": "results/raw/validate/zif8_hmf.data.gz",
+      "sha256": "5e923744918f5ea8b91a10f19ed7339d5f1eefb974cad66a916636436f527345"
+     },
+     "henry_mol_kg_Pa": 0.769406,
+     "henry_err": 0.290267,
+     "u_ads_K": -6290.0535621435,
+     "u_ads_err_K": 199.8430193565,
+     "finished": true
+    },
+    "kernel": {
+     "henry_mol_kg_Pa": 0.717389155794043,
+     "henry_err": 0.06628165260261258,
+     "u_ads_K": -6395.328438045197,
+     "n_eff": 127.2429749219781,
+     "insertions": 1000000,
+     "accepted_fraction": 0.078896,
+     "seed": 1
+    },
+    "sigma_apart": 0.1747065015879134
+   }
+  },
+  "validated": false,
+  "domain": null
+ },
+ "falsified_if": "The model's aqueous affinity for a benchmark framework lies outside the experimental value's uncertainty combined with the model's own.",
+ "written_at": "2026-12-29T22:36:43+00:00"
+}

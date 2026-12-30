@@ -1,10 +1,10 @@
-"""Dry run of the report into the scratch folder. Real records, read even if stale. Stand-ins: the softer-hydrogen pass (every framework with O-H or N-H shifted by +0.3) and, with 'dft', DFT values.
+"""Dry run of the report into the computer's folder for temporary files. Real records, read even if stale. Stand-ins: the softer-hydrogen pass (every framework with O-H or N-H shifted by +0.3) and, with 'dft', DFT values.
 Nothing here is a result."""
-import json, re, sys, traceback
+import json, re, sys, tempfile, traceback
 from pathlib import Path
-sys.path.insert(0, "/Users/user45/Documents/mof-hmf/src")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from hmfscreen import prov
-S = Path("/private/tmp/scratchpad"); mode = sys.argv[1] if len(sys.argv) > 1 else "none"
+S = Path(tempfile.gettempdir()); mode = sys.argv[1] if len(sys.argv) > 1 else "none"
 def load(p):
     d = json.loads((prov.ROOT / p).read_text())["output"]
     if str(p) == "results/henry.json" and "soft_hydrogen" not in d:

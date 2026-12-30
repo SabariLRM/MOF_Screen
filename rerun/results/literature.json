@@ -1,0 +1,1587 @@
+{
+ "stage": "s0c_literature",
+ "command": "bin/run.py literature",
+ "tool": "hmfscreen.literature",
+ "tool_version": "fcea905b8ea5",
+ "inputs": {
+  "config/benchmark.yaml": "ddcf314d1c444d03ad09884124e0806033a872b4c0e87e173335d1424e86bd40",
+  "config/literature.yaml": "1ef6a02816d0b5854c4836390c97ee649c53cd0674b01c779fa346ca2a357ae2",
+  "config/sources.yaml": "2c8bfc06041c6cf4fd0b0b1ed8ba1ee7ed8bac91ec1e464effc43c1c190055d9",
+  "config/operating.yaml": "01066a3c4822c772b8071448c8e13988f5eb78199a04731500966ed38b9c3db5",
+  "config/thresholds.yaml#hmf_liquid_density": "eba37935f4d47625397bdb507f5e7a6e50045433e891ddd69899ca4583e3677a",
+  "data/digitised.json": "3e6e2dc4a52a3c3778f37b56a36c9ffa4ceac8189b5a34a0271bb0aa77c0dc06",
+  "src/hmfscreen/literature.py": "fcea905b8ea5fa626c8256869581340491148801ff9b0b9a2bba454e061c4c2a",
+  "src/hmfscreen/sources.py": "3de99bd99666cd8d8057de3e3bb65c4420811a2b4e72bc16b68f4c3092ce3d7a"
+ },
+ "output": {
+  "selectivity": [
+   {
+    "adsorbent": "UiO-66",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "kind": "MOF",
+    "other": "levulinic_acid",
+    "alpha": 0.9232954545454547,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 195,
+    "uptake_other_mg_g": 52.8,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.22892037318022457,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "All four solutes together; concentrations in mg per g of solution. pH not stated. Values after the authors' concentration correction; before it 193, 51.6, 30.6 and -4.3.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S3b",
+    "read": "label"
+   },
+   {
+    "adsorbent": "UiO-66",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "kind": "MOF",
+    "other": "formic_acid",
+    "alpha": 1.5282131661442007,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 195,
+    "uptake_other_mg_g": 31.9,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.8429263217851293,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "All four solutes together; concentrations in mg per g of solution. pH not stated. Values after the authors' concentration correction; before it 193, 51.6, 30.6 and -4.3.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S3b",
+    "read": "label"
+   },
+   {
+    "adsorbent": "UiO-66",
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 195,
+    "uptake_other_mg_g": -2.9,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "All four solutes together; concentrations in mg per g of solution. pH not stated. Values after the authors' concentration correction; before it 193, 51.6, 30.6 and -4.3.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S3b",
+    "read": "label"
+   },
+   {
+    "adsorbent": "MIL-100(Al)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "levulinic_acid",
+    "alpha": 1.181640625,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 121,
+    "uptake_other_mg_g": 25.6,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.2929740545219989,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "Same mixture as UiO-66.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S3b",
+    "read": "label"
+   },
+   {
+    "adsorbent": "MIL-100(Al)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "formic_acid",
+    "alpha": 1.1329588014981273,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 121,
+    "uptake_other_mg_g": 26.7,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.6249133409120177,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "Same mixture as UiO-66.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S3b",
+    "read": "label"
+   },
+   {
+    "adsorbent": "MIL-100(Al)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": 43.214285714285715,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 121,
+    "uptake_other_mg_g": 0.7,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "Same mixture as UiO-66.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S3b",
+    "read": "label"
+   },
+   {
+    "adsorbent": "HKUST-1",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "kind": "MOF",
+    "other": "levulinic_acid",
+    "alpha": 4.2,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 210,
+    "uptake_other_mg_g": 12.5,
+    "together": [
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 1.0413411683373661,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "Two solutes. The paper plots a factor of about 5.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S10",
+    "read": "label"
+   },
+   {
+    "adsorbent": "HKUST-1",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "kind": "MOF",
+    "other": "formic_acid",
+    "alpha": 21.764705882352942,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 148,
+    "uptake_other_mg_g": 1.7,
+    "together": [
+     "formic_acid"
+    ],
+    "hmf_per_other_at_feed": 12.004898191287941,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "Two solutes. The paper plots a factor of about 44 with an error bar from about 8 to 80. HMF uptake is far below the 243 mg/g measured beside fructose; the paper's SI does not say whether the framework survived the acid.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S10",
+    "read": "label"
+   },
+   {
+    "adsorbent": "HKUST-1",
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 243,
+    "uptake_other_mg_g": -0.3,
+    "together": [
+     "fructose"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "Two solutes.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Fig. S10",
+    "read": "label"
+   },
+   {
+    "adsorbent": "MOF-808",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": 0.02109704641350211,
+    "sd": null,
+    "how": "printed, inverted",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "It takes the impurity and leaves HMF. Each solute was tested with HMF alone, dose 7.5 mg/mL. Before the authors' correction 58.4, 50.8 and 72.2. By itself HMF reaches 203 mg/g at 100 mg/mL, so its single-component uptake says nothing about selectivity.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Table S1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "MOF-808",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "formic_acid",
+    "alpha": 0.02421307506053269,
+    "sd": null,
+    "how": "printed, inverted",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.013355360856743341,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "It takes the impurity and leaves HMF. Each solute was tested with HMF alone, dose 7.5 mg/mL. Before the authors' correction 58.4, 50.8 and 72.2. By itself HMF reaches 203 mg/g at 100 mg/mL, so its single-component uptake says nothing about selectivity.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Table S1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "MOF-808",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "levulinic_acid",
+    "alpha": 0.01730103806228374,
+    "sd": null,
+    "how": "printed, inverted",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "fructose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.004289591235530425,
+    "pH": null,
+    "T": "30 C",
+    "time": "2 h",
+    "basis": null,
+    "note": "It takes the impurity and leaves HMF. Each solute was tested with HMF alone, dose 7.5 mg/mL. Before the authors' correction 58.4, 50.8 and 72.2. By itself HMF reaches 203 mg/g at 100 mg/mL, so its single-component uptake says nothing about selectivity.",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "file": "d5ta05030h1_suppl.pdf",
+    "where": "Table S1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "NU-1000",
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "kind": "MOF",
+    "other": "glucose",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "297 K",
+    "time": "at least 30 min",
+    "basis": null,
+    "note": "HMF, glucose and fructose at 40 mM each on 50 mg. With 8 mM HMF and 111 or 500 mM glucose, 80% of the HMF and no glucose were removed. Not tested against levulinic or formic acid.",
+    "doi": "10.1039/c6cc05864g",
+    "access": "full_text",
+    "file": "manuscript_0830myv.pdf",
+    "where": "Fig. 3 and text",
+    "read": "text"
+   },
+   {
+    "adsorbent": "NU-1000",
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "297 K",
+    "time": "at least 30 min",
+    "basis": null,
+    "note": "HMF, glucose and fructose at 40 mM each on 50 mg. With 8 mM HMF and 111 or 500 mM glucose, 80% of the HMF and no glucose were removed. Not tested against levulinic or formic acid.",
+    "doi": "10.1039/c6cc05864g",
+    "access": "full_text",
+    "file": "manuscript_0830myv.pdf",
+    "where": "Fig. 3 and text",
+    "read": "text"
+   },
+   {
+    "adsorbent": "ZIF-8",
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 399,
+    "uptake_other_mg_g": 0,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": null,
+    "basis": null,
+    "note": "HMF and fructose 1:1 by mass; HMF 399, 453 and 466 mg/g at 5.80, 27.6 and 51.2 g/L, fructose 0 at 24.8, 50.3 and 72.1 g/L. Not tested against levulinic or formic acid.",
+    "doi": "10.1016/j.ces.2014.07.017",
+    "access": "full_text",
+    "file": "1-s2.0-S0009250914003625-main.pdf",
+    "where": "Table 1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "UiO-67-2AS(10)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "xylose",
+    "alpha": 16.28735632183908,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 16.3,
+    "uptake_HMF_mg_g": 1417,
+    "uptake_other_mg_g": 87,
+    "together": [
+     "xylose"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "The HMF uptake is far above what the pores of this material can hold; see the benchmark.",
+    "doi": "10.1021/acssuschemeng.4c09346",
+    "access": "supporting_information",
+    "file": "sc4c09346_si_001.pdf",
+    "where": "Table S5",
+    "read": "text"
+   },
+   {
+    "adsorbent": "UiO-67-2AS(10)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "xylose",
+    "alpha": 25.0,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 41.7,
+    "uptake_HMF_mg_g": 1000,
+    "uptake_other_mg_g": 24,
+    "together": [
+     "xylose"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "Less xylose in the feed and a third less HMF taken up; not explained.",
+    "doi": "10.1021/acssuschemeng.4c09346",
+    "access": "supporting_information",
+    "file": "sc4c09346_si_001.pdf",
+    "where": "Table S5",
+    "read": "text"
+   },
+   {
+    "adsorbent": "UiO-67-2AS(10)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "fructose",
+    "alpha": 43.31428571428572,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 43.3,
+    "uptake_HMF_mg_g": 1516,
+    "uptake_other_mg_g": 35,
+    "together": [
+     "fructose"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "Fig. S5a shows HMF uptake of about 150, 1516 and 385 mg/g at 30, 50 and 70 g/L fructose (read by eye), so the value at 50 g/L is not a plateau.",
+    "doi": "10.1021/acssuschemeng.4c09346",
+    "access": "supporting_information",
+    "file": "sc4c09346_si_001.pdf",
+    "where": "Table S5",
+    "read": "text"
+   },
+   {
+    "adsorbent": "UiO-67-2AS(10)",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "sucrose",
+    "alpha": 9.842767295597485,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 9.8,
+    "uptake_HMF_mg_g": 1565,
+    "uptake_other_mg_g": 159,
+    "together": [
+     "sucrose"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "Same caveat.",
+    "doi": "10.1021/acssuschemeng.4c09346",
+    "access": "supporting_information",
+    "file": "sc4c09346_si_001.pdf",
+    "where": "Table S5",
+    "read": "text"
+   },
+   {
+    "adsorbent": "MAF-5",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "furfural",
+    "alpha": 0.008547008547008548,
+    "sd": null,
+    "how": "printed, inverted",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 2.0,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": null,
+    "time": null,
+    "basis": null,
+    "note": "Takes furfural and almost no HMF. The original paper was not read.",
+    "doi": "10.1021/acs.iecr.0c01415",
+    "access": "quoted",
+    "file": null,
+    "where": "Table 4 of 10.1016/j.seppur.2022.121756",
+    "read": "text"
+   },
+   {
+    "adsorbent": "MAF-6",
+    "coreid": null,
+    "kind": "MOF",
+    "other": "furfural",
+    "alpha": 0.13157894736842105,
+    "sd": null,
+    "how": "printed, inverted",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 58.9,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": null,
+    "time": null,
+    "basis": null,
+    "note": "Prefers furfural. The original paper was not read.",
+    "doi": "10.1021/acs.iecr.0c01415",
+    "access": "quoted",
+    "file": null,
+    "where": "Table 4 of 10.1016/j.seppur.2022.121756",
+    "read": "text"
+   },
+   {
+    "adsorbent": "BD-11 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "levulinic_acid",
+    "alpha": 2.6,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 59.1,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.6446397708755123,
+    "pH": 2.78,
+    "T": "298 K",
+    "time": "4 h",
+    "basis": "wet resin",
+    "note": "All four solutes together, pH as prepared.",
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "file": "1-s2.0-S1383586622013120-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "BD-11 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "formic_acid",
+    "alpha": 11.3,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 59.1,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 6.23281335823355,
+    "pH": 2.78,
+    "T": "298 K",
+    "time": "4 h",
+    "basis": "wet resin",
+    "note": "All four solutes together, pH as prepared.",
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "file": "1-s2.0-S1383586622013120-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "BD-11 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "glucose",
+    "alpha": 22.2,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 59.1,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 11.31177186929166,
+    "pH": 2.78,
+    "T": "298 K",
+    "time": "4 h",
+    "basis": "wet resin",
+    "note": "All four solutes together, pH as prepared.",
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "file": "1-s2.0-S1383586622013120-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "BD-11 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "levulinic_acid",
+    "alpha": 73.0,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 69.5,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 18.099501259197076,
+    "pH": 7.02,
+    "T": "298 K",
+    "time": "4 h",
+    "basis": "wet resin",
+    "note": "Same mixture, pH adjusted with NaOH. The text gives 69.7 mg/g.",
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "file": "1-s2.0-S1383586622013120-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "BD-11 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "formic_acid",
+    "alpha": 72.2,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 69.5,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 39.8238163242887,
+    "pH": 7.02,
+    "T": "298 K",
+    "time": "4 h",
+    "basis": "wet resin",
+    "note": "Same mixture, pH adjusted with NaOH. The text gives 69.7 mg/g.",
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "file": "1-s2.0-S1383586622013120-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "BD-11 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "glucose",
+    "alpha": 49.2,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": 69.5,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 25.069332250862598,
+    "pH": 7.02,
+    "T": "298 K",
+    "time": "4 h",
+    "basis": "wet resin",
+    "note": "Same mixture, pH adjusted with NaOH. The text gives 69.7 mg/g.",
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "file": "1-s2.0-S1383586622013120-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "XAD761 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "levulinic_acid",
+    "alpha": 3.01,
+    "sd": 0.1,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.7462945039751122,
+    "pH": null,
+    "T": "298 K",
+    "time": null,
+    "basis": "wet resin",
+    "note": "All four solutes together. This is the feed screened here.",
+    "doi": "10.1021/acsomega.1c01894",
+    "access": "full_text",
+    "file": "ao1c01894.pdf",
+    "where": "abstract and section 3.1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "XAD761 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "formic_acid",
+    "alpha": 18.41,
+    "sd": 0.5,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 10.154521586290235,
+    "pH": null,
+    "T": "298 K",
+    "time": null,
+    "basis": "wet resin",
+    "note": "All four solutes together. This is the feed screened here.",
+    "doi": "10.1021/acsomega.1c01894",
+    "access": "full_text",
+    "file": "ao1c01894.pdf",
+    "where": "abstract and section 3.1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "XAD761 resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "glucose",
+    "alpha": 42.42,
+    "sd": 5.84,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": [
+     "formic_acid",
+     "glucose",
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 21.614655977268118,
+    "pH": null,
+    "T": "298 K",
+    "time": null,
+    "basis": "wet resin",
+    "note": "All four solutes together. This is the feed screened here.",
+    "doi": "10.1021/acsomega.1c01894",
+    "access": "full_text",
+    "file": "ao1c01894.pdf",
+    "where": "abstract and section 3.1",
+    "read": "text"
+   },
+   {
+    "adsorbent": "amino biocarbon N-HC",
+    "coreid": null,
+    "kind": "carbon",
+    "other": "levulinic_acid",
+    "alpha": 1.173168936326831,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 8.9,
+    "uptake_HMF_mg_g": 127.5,
+    "uptake_other_mg_g": 14.3,
+    "together": [
+     "levulinic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.29087359781230643,
+    "pH": null,
+    "T": "25 C",
+    "time": "60 min",
+    "basis": null,
+    "note": "Two solutes. The 12.3 quoted for this material is an uptake ratio at 20 min, where levulinic acid was only bounded (below 10 mg/g).",
+    "doi": "10.1016/j.colsurfa.2021.128187",
+    "access": "full_text",
+    "file": "1-s2.0-S0927775721020562-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "amino biocarbon N-HC",
+    "coreid": null,
+    "kind": "carbon",
+    "other": "formic_acid",
+    "alpha": 0.3435672514619883,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 3.3,
+    "uptake_HMF_mg_g": 117.5,
+    "uptake_other_mg_g": 36,
+    "together": [
+     "formic_acid"
+    ],
+    "hmf_per_other_at_feed": 0.18950358888175803,
+    "pH": null,
+    "T": "25 C",
+    "time": "60 min",
+    "basis": null,
+    "note": "Two solutes.",
+    "doi": "10.1016/j.colsurfa.2021.128187",
+    "access": "full_text",
+    "file": "1-s2.0-S0927775721020562-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "amino biocarbon N-HC",
+    "coreid": null,
+    "kind": "carbon",
+    "other": "fructose",
+    "alpha": 1.3761904761904762,
+    "sd": null,
+    "how": "worked out from uptakes and starting concentrations",
+    "uptake_ratio": 2.8,
+    "uptake_HMF_mg_g": 173.4,
+    "uptake_other_mg_g": 63.0,
+    "together": [
+     "fructose"
+    ],
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "60 min",
+    "basis": null,
+    "note": "Two solutes.",
+    "doi": "10.1016/j.colsurfa.2021.128187",
+    "access": "full_text",
+    "file": "1-s2.0-S0927775721020562-main.pdf",
+    "where": "Table 4",
+    "read": "text"
+   },
+   {
+    "adsorbent": "spherical activated carbon",
+    "coreid": null,
+    "kind": "carbon",
+    "other": "levulinic_acid",
+    "alpha": 5.44,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": 1.3487847513703026,
+    "pH": null,
+    "T": "25 C",
+    "time": null,
+    "basis": null,
+    "note": "Best case, at the highest concentrations; levulinic acid is named the main competitor.",
+    "doi": "10.1039/d1gc00841b",
+    "access": "search_summary",
+    "file": null,
+    "where": null,
+    "read": null
+   },
+   {
+    "adsorbent": "HCLR resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "levulinic_acid",
+    "alpha": 5.9,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": 1.4628364031405856,
+    "pH": null,
+    "T": "25 C",
+    "time": "3 h",
+    "basis": null,
+    "note": "The original paper was not read.",
+    "doi": "10.1016/j.seppur.2023.123661",
+    "access": "quoted",
+    "file": null,
+    "where": "Table S1 of 10.1039/d5ta05030h",
+    "read": "text"
+   },
+   {
+    "adsorbent": "HCLR resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "fructose",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "3 h",
+    "basis": null,
+    "note": "The original paper was not read.",
+    "doi": "10.1016/j.seppur.2023.123661",
+    "access": "quoted",
+    "file": null,
+    "where": "Table S1 of 10.1039/d5ta05030h",
+    "read": "text"
+   },
+   {
+    "adsorbent": "HCLR resin",
+    "coreid": null,
+    "kind": "polymer",
+    "other": "formic_acid",
+    "alpha": null,
+    "sd": null,
+    "how": "no uptake of the other solute detected",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "3 h",
+    "basis": null,
+    "note": "The original paper was not read.",
+    "doi": "10.1016/j.seppur.2023.123661",
+    "access": "quoted",
+    "file": null,
+    "where": "Table S1 of 10.1039/d5ta05030h",
+    "read": "text"
+   },
+   {
+    "adsorbent": "H-BEA zeolite",
+    "coreid": null,
+    "kind": "zeolite",
+    "other": "levulinic_acid",
+    "alpha": 1.0,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": 0.24793837341365857,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "No preference over levulinic acid.",
+    "doi": "10.1021/la401138g",
+    "access": "quoted",
+    "file": null,
+    "where": "Table S1 of 10.1039/d5ta05030h",
+    "read": "text"
+   },
+   {
+    "adsorbent": "H-BEA zeolite",
+    "coreid": null,
+    "kind": "zeolite",
+    "other": "formic_acid",
+    "alpha": 6.1,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": 3.3646160606393494,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "No preference over levulinic acid.",
+    "doi": "10.1021/la401138g",
+    "access": "quoted",
+    "file": null,
+    "where": "Table S1 of 10.1039/d5ta05030h",
+    "read": "text"
+   },
+   {
+    "adsorbent": "H-BEA zeolite",
+    "coreid": null,
+    "kind": "zeolite",
+    "other": "fructose",
+    "alpha": 18.7,
+    "sd": null,
+    "how": "printed",
+    "uptake_ratio": null,
+    "uptake_HMF_mg_g": null,
+    "uptake_other_mg_g": null,
+    "together": null,
+    "hmf_per_other_at_feed": null,
+    "pH": null,
+    "T": "25 C",
+    "time": "5 h",
+    "basis": null,
+    "note": "No preference over levulinic acid.",
+    "doi": "10.1021/la401138g",
+    "access": "quoted",
+    "file": null,
+    "where": "Table S1 of 10.1039/d5ta05030h",
+    "read": "text"
+   }
+  ],
+  "uptake_at_feed": {
+   "NU-1000": {
+    "coreid": "2019[Zr][csq]3[ASR]1",
+    "set": "original",
+    "role": "positive",
+    "doi": "10.1039/c6cc05864g",
+    "access": "full_text",
+    "concentration_g_L": 5.021,
+    "low": 181.0718091012332,
+    "high": 243.7119916321193,
+    "routes": [
+     {
+      "mg_g": 182.86564634489946,
+      "error": 1.793837243666259,
+      "route": "between the points of the paper's plot"
+     },
+     {
+      "mg_g": 198.46122174491853,
+      "error": 5.208624121243771,
+      "route": "the authors' Langmuir fit"
+     },
+     {
+      "mg_g": 231.44656206115178,
+      "error": 12.26542957096751,
+      "route": "the authors' Langmuir fit beside glucose and fructose, equimolar"
+     }
+    ],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": null
+   },
+   "ZIF-8": {
+    "coreid": "2015[Zn][sod]3[ASR]1",
+    "set": "original",
+    "role": "positive",
+    "doi": "10.1016/j.ces.2014.07.017",
+    "access": "full_text",
+    "concentration_g_L": 5.021,
+    "low": 290.97259798210547,
+    "high": 399.0,
+    "routes": [
+     {
+      "mg_g": 326.68723935340563,
+      "error": 8.182149125446472,
+      "route": "between the points of the paper's plot"
+     },
+     {
+      "mg_g": 290.97259798210547,
+      "error": null,
+      "route": "the authors' Langmuir fit, with the largest uptake as plateau"
+     },
+     {
+      "mg_g": 399.0,
+      "error": null,
+      "route": "measured at 5.8 g/L beside fructose, 1:1 by mass"
+     }
+    ],
+    "pores_hold_mg_g": [
+     721.3076
+    ],
+    "share_of_pores": [
+     0.40339599635731754,
+     0.5531620628979925
+    ],
+    "implausible": false,
+    "none_because": null
+   },
+   "ZIF-90": {
+    "coreid": null,
+    "set": "original",
+    "role": "positive",
+    "doi": "10.1016/j.ces.2014.07.017",
+    "access": "full_text",
+    "concentration_g_L": 5.021,
+    "low": 45.88673893351818,
+    "high": 45.88673893351818,
+    "routes": [
+     {
+      "mg_g": 45.88673893351818,
+      "error": null,
+      "route": "the authors' Langmuir fit, with the largest uptake as plateau"
+     }
+    ],
+    "pores_hold_mg_g": [
+     751.4626
+    ],
+    "share_of_pores": [
+     0.061063237123867756,
+     0.061063237123867756
+    ],
+    "implausible": false,
+    "none_because": null
+   },
+   "ZIF-93": {
+    "coreid": null,
+    "set": "original",
+    "role": "positive",
+    "doi": "10.1016/j.ces.2014.07.017",
+    "access": "full_text",
+    "concentration_g_L": 5.021,
+    "low": 73.32226236665042,
+    "high": 98.2172659619108,
+    "routes": [
+     {
+      "mg_g": 93.88213375936317,
+      "error": 4.335132202547626,
+      "route": "between the points of the paper's plot"
+     },
+     {
+      "mg_g": 73.32226236665042,
+      "error": null,
+      "route": "the authors' Langmuir fit, with the largest uptake as plateau"
+     }
+    ],
+    "pores_hold_mg_g": [
+     817.8036
+    ],
+    "share_of_pores": [
+     0.08965754414220042,
+     0.12009884275626911
+    ],
+    "implausible": false,
+    "none_because": null
+   },
+   "MIL-53(Al)-TDC": {
+    "coreid": null,
+    "set": "original",
+    "role": "positive",
+    "doi": "10.1021/acsami.6c13523",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": 270.04369763442884,
+    "high": 275.27830743100805,
+    "routes": [
+     {
+      "mg_g": 272.66100253271844,
+      "error": 2.6173048982895986,
+      "route": "between the points of the paper's plot"
+     }
+    ],
+    "pores_hold_mg_g": [
+     494.5419999999999,
+     627.224
+    ],
+    "share_of_pores": [
+     0.43053789018664596,
+     0.5566328187110662
+    ],
+    "implausible": false,
+    "none_because": null
+   },
+   "UiO-67-2AS(10)": {
+    "coreid": null,
+    "set": "original",
+    "role": "positive",
+    "doi": "10.1021/acssuschemeng.4c09346",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": 836.6226431025535,
+    "high": 836.6226431025535,
+    "routes": [
+     {
+      "mg_g": 836.6226431025535,
+      "error": null,
+      "route": "the authors' Langmuir fit"
+     }
+    ],
+    "pores_hold_mg_g": [
+     84.43400000000001
+    ],
+    "share_of_pores": [
+     9.90859894239943,
+     9.90859894239943
+    ],
+    "implausible": true,
+    "none_because": null
+   },
+   "MOF-808": {
+    "coreid": null,
+    "set": "original",
+    "role": "prefers_other",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": null,
+    "high": null,
+    "routes": [],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": "not measured near this concentration"
+   },
+   "UiO-66": {
+    "coreid": "2015[Zr][fcu]3[ASR]1",
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": null,
+    "high": null,
+    "routes": [],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": "measured only beside three other solutes, with HMF at 20 mg/g at the start"
+   },
+   "HKUST-1": {
+    "coreid": "2020[Cu][tbo]3[ASR]1",
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": null,
+    "high": null,
+    "routes": [],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": "measured only beside one other solute, with HMF at 20 mg/g at the start"
+   },
+   "MIL-100(Al)": {
+    "coreid": null,
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1039/d5ta05030h",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": null,
+    "high": null,
+    "routes": [],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": "measured only beside three other solutes, with HMF at 20 mg/g at the start"
+   },
+   "CAU-23(Al)": {
+    "coreid": null,
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1021/acsami.6c13523",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": 201.12036555328493,
+    "high": 205.47376845210883,
+    "routes": [
+     {
+      "mg_g": 203.29706700269688,
+      "error": 2.1767014494119556,
+      "route": "between the points of the paper's plot"
+     }
+    ],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": null
+   },
+   "MIL-53(Al)-FA": {
+    "coreid": null,
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1021/acsami.6c13523",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": 122.1185477656755,
+    "high": 124.59209746646916,
+    "routes": [
+     {
+      "mg_g": 123.35532261607233,
+      "error": 1.2367748503968266,
+      "route": "between the points of the paper's plot"
+     }
+    ],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": null
+   },
+   "MIL-53(Al)-NDC": {
+    "coreid": null,
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1021/acsami.6c13523",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": 203.11135672309626,
+    "high": 208.14917849096946,
+    "routes": [
+     {
+      "mg_g": 205.63026760703286,
+      "error": 2.5189108839365875,
+      "route": "between the points of the paper's plot"
+     }
+    ],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": null
+   },
+   "MIL-53(Al)-BPDC": {
+    "coreid": null,
+    "set": "added",
+    "role": "positive",
+    "doi": "10.1021/acsami.6c13523",
+    "access": "supporting_information",
+    "concentration_g_L": 5.021,
+    "low": 128.69096985786248,
+    "high": 131.64579150889537,
+    "routes": [
+     {
+      "mg_g": 130.16838068337893,
+      "error": 1.4774108255164362,
+      "route": "between the points of the paper's plot"
+     }
+    ],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": null
+   },
+   "MAF-5": {
+    "coreid": null,
+    "set": "added",
+    "role": "prefers_other",
+    "doi": "10.1021/acs.iecr.0c01415",
+    "access": "quoted",
+    "concentration_g_L": 5.021,
+    "low": null,
+    "high": null,
+    "routes": [],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": "not measured near this concentration"
+   },
+   "MAF-6": {
+    "coreid": null,
+    "set": "added",
+    "role": "prefers_other",
+    "doi": "10.1021/acs.iecr.0c01415",
+    "access": "quoted",
+    "concentration_g_L": 5.021,
+    "low": null,
+    "high": null,
+    "routes": [],
+    "pores_hold_mg_g": null,
+    "share_of_pores": null,
+    "implausible": false,
+    "none_because": "not measured near this concentration"
+   }
+  },
+  "kinetics": {
+   "mil53_tdc": {
+    "last_mg_g": 381.63,
+    "last_min": 59.94124,
+    "minutes_to_half": 4.926724912735441,
+    "minutes_to_90_percent": 13.85869632540951
+   },
+   "breakthrough_min": {
+    "MIL-53(Al)-FA": {
+     "0.2": {
+      "min": 8.0,
+      "error_min": 0.4
+     },
+     "0.5": {
+      "min": 2.0,
+      "error_min": 0.4
+     },
+     "1.0": {
+      "min": 0.0,
+      "error_min": 0.4
+     }
+    },
+    "CAU-23(Al)": {
+     "0.2": {
+      "min": 116.9,
+      "error_min": 1.1
+     },
+     "0.5": {
+      "min": 48.0,
+      "error_min": 0.9
+     },
+     "1.0": {
+      "min": 27.5,
+      "error_min": 0.9
+     }
+    },
+    "MIL-53(Al)-TDC": {
+     "0.2": {
+      "min": 152.8,
+      "error_min": 1.3
+     },
+     "0.5": {
+      "min": 88.0,
+      "error_min": 1.0
+     },
+     "1.0": {
+      "min": 57.9,
+      "error_min": 1.0
+     }
+    },
+    "MIL-53(Al)-NDC": {
+     "0.2": {
+      "min": 93.3,
+      "error_min": 1.0
+     },
+     "0.5": {
+      "min": 36.0,
+      "error_min": 0.9
+     },
+     "1.0": {
+      "min": 13.2,
+      "error_min": 0.8
+     }
+    },
+    "MIL-53(Al)-BPDC": {
+     "0.2": {
+      "min": 20.0,
+      "error_min": 0.6
+     },
+     "0.5": {
+      "min": 8.0,
+      "error_min": 0.4
+     },
+     "1.0": {
+      "min": 4.0,
+      "error_min": 0.4
+     }
+    }
+   }
+  },
+  "checks": [
+   {
+    "what": "UiO-67-2AS(10): HMF over xylose, uptake ratio",
+    "printed": 16.3,
+    "worked_out": 16.28735632183908,
+    "agrees": true
+   },
+   {
+    "what": "UiO-67-2AS(10): HMF over xylose, uptake ratio",
+    "printed": 41.7,
+    "worked_out": 41.666666666666664,
+    "agrees": true
+   },
+   {
+    "what": "UiO-67-2AS(10): HMF over fructose, uptake ratio",
+    "printed": 43.3,
+    "worked_out": 43.31428571428572,
+    "agrees": true
+   },
+   {
+    "what": "UiO-67-2AS(10): HMF over sucrose, uptake ratio",
+    "printed": 9.8,
+    "worked_out": 9.842767295597485,
+    "agrees": true
+   },
+   {
+    "what": "amino biocarbon N-HC: HMF over levulinic_acid, uptake ratio",
+    "printed": 8.9,
+    "worked_out": 8.916083916083915,
+    "agrees": true
+   },
+   {
+    "what": "amino biocarbon N-HC: HMF over formic_acid, uptake ratio",
+    "printed": 3.3,
+    "worked_out": 3.263888888888889,
+    "agrees": true
+   },
+   {
+    "what": "amino biocarbon N-HC: HMF over fructose, uptake ratio",
+    "printed": 2.8,
+    "worked_out": 2.7523809523809524,
+    "agrees": true
+   },
+   {
+    "what": "NU-1000: Langmuir q_max refitted to the points read from the plot",
+    "printed": 240,
+    "worked_out": 239.98130519190087,
+    "agrees": true
+   },
+   {
+    "what": "NU-1000: Langmuir K refitted to the points read from the plot",
+    "printed": 120,
+    "worked_out": 116.22292952232117,
+    "agrees": true
+   },
+   {
+    "what": "BD-11 at pH 2.78: HMF over levulinic_acid from the paper's own competitive isotherm",
+    "printed": 2.6,
+    "worked_out": 1.8255224544241886,
+    "agrees": null
+   },
+   {
+    "what": "BD-11 at pH 2.78: HMF over formic_acid from the paper's own competitive isotherm",
+    "printed": 11.3,
+    "worked_out": 5.5182795698924725,
+    "agrees": null
+   },
+   {
+    "what": "BD-11 at pH 7.02: HMF over levulinic_acid from the paper's own competitive isotherm",
+    "printed": 73.0,
+    "worked_out": 38.74887892376681,
+    "agrees": null
+   },
+   {
+    "what": "BD-11 at pH 7.02: HMF over formic_acid from the paper's own competitive isotherm",
+    "printed": 72.2,
+    "worked_out": 27.934267241379306,
+    "agrees": null
+   }
+  ]
+ },
+ "falsified_if": "Where a paper prints the same quantity, the value worked out here differs from it by more than its stated error.",
+ "written_at": "2026-12-29T23:34:29+00:00"
+}

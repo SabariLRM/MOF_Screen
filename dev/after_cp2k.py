@@ -1,7 +1,7 @@
 """Edits that had to wait until ml cp2k and ml dft had finished. Run once, with the measured total time as the argument (words, for README and all.py)."""
 import sys
 from pathlib import Path
-R = Path("/Users/user45/Documents/mof-hmf"); spent = sys.argv[1]
+R = Path(__file__).resolve().parents[1]; spent = sys.argv[1]
 def swap(p, pairs):
     p = R / p; s = p.read_text()
     for a, b in pairs:

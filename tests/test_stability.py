@@ -1,3 +1,4 @@
+from conftest import latest
 from hmfscreen import db, identity, prov, stability as st
 
 PAPER = dict(doi="10.1/x", scope="same", note="n")
@@ -35,7 +36,7 @@ def test_no_evidence_is_unknown_and_never_stable():
 
 def test_every_call_that_decides_carries_a_doi():
     for r in K["rules"].values(): assert r["doi"] or {r["A_as_received"], r["B_neutralised"]} == {"unknown"}
-    for r in prov.load("results/stability.json")["frameworks"].values():
+    for r in prov.load(latest("results/stability.json"))["frameworks"].values():
         for s in st.SCENARIOS: assert r[s]["doi"] or r[s]["call"] == "unknown"
 
 

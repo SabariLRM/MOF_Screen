@@ -4,7 +4,8 @@ This project screens the open part of the CoRE MOF 2024 database (1,472 crystal 
 5-hydroxymethylfurfural (HMF) out of an acidic aqueous stream that also holds levulinic acid, formic acid and glucose. It
 compares the result with published HMF measurements.
 
-**The answer is in [report/REPORT.md](report/REPORT.md).** The tables behind it are the CSV files beside it.
+**The answer is in [rerun/REPORT.md](rerun/REPORT.md).** The tables behind it are the CSV files beside it. The same question, put to all
+260,971 crystal files at hand, is answered in [results/screen/all/REPORT.md](results/screen/all/REPORT.md).
 
 No uptake is predicted. Measured frameworks are ordered by their published uptake. Untested ones are sorted into tiers by what
 their structure allows, which says what to measure first and nothing more.
@@ -13,7 +14,8 @@ their structure allows, which says what to measure first and nothing more.
 
 | Folder | What it holds |
 | --- | --- |
-| `report/` | The report and its tables |
+| `rerun/` | The last complete run, with every correction: its report, tables and records ([rerun/README.md](rerun/README.md)) |
+| `report/` | The report and tables of 28 December. With `results/*.json` they are the baseline that the `screen` command is compared with, so they stay as they were |
 | `config/` | Everything entered by hand: the feed, the thresholds with their justification, the values copied from papers with DOI and conditions, stability evidence, corrections, and what would falsify each stage |
 | `results/` | One record per stage: command, tool version, hashes of its inputs, output, and what would falsify it. `results/raw/` keeps the tools' own output |
 | `src/hmfscreen/` | The code, one module per stage; `screen/` holds the `screen` command |
@@ -24,8 +26,8 @@ their structure allows, which says what to measure first and nothing more.
 ## Run it
 
 ```
-.venv/bin/python bin/run.py all              # runs each stage whose inputs have changed
-.venv/bin/python bin/run.py all --force      # runs every stage again and compares each number with the last run
+.venv/bin/python bin/run.py all              # runs each stage whose inputs have changed. Here it would overwrite the baseline
+dev/final.sh FOLDER                          # runs every stage again in a copy of the project and stores the results in rerun/
 .venv/bin/python bin/run.py report           # one stage on its own
 .venv/bin/python bin/run.py reparse          # reads the kept tool outputs again and compares; runs no tool
 .venv/bin/python -m pytest tests             # the tests

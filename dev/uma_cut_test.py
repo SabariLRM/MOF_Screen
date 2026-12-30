@@ -1,7 +1,7 @@
 """Does UMA give the same interaction energy if only the framework atoms within R of the molecule are kept? Geometries: the binding estimates stored by the screen.
 Rule fixed before the first run: a radius may be used if every test geometry stays within 2 kJ/mol of the periodic cell (UMA's own limit against DFT is 5.7 kJ/mol)."""
-import sys, json, time, os; import numpy as np
-sys.path.insert(0, "/Users/user45/Documents/mof-hmf/src")
+import sys, json, time, os; from pathlib import Path; import numpy as np
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from ase.geometry import cellpar_to_cell
 from hmfscreen import ml, prov
 from hmfscreen.screen import store, heavy
@@ -18,7 +18,7 @@ def energy(sym, X, H, n):
     t = time.time(); r = heavy.uma(sym, H, [X], guest=ml.is_guest(n, len(sym) - n)); return float(r["energy"][0] - r["apart"][0]), time.time() - t
 
 if __name__ == "__main__":
-    st = store.reader("/Users/user45/Documents/mof-hmf/results/screen/all/store.sqlite"); J = []
+    st = store.reader(prov.ROOT / "results/screen/all/store.sqlite"); J = []
     for g in heavy.GUESTS:
         for i, b in st.all(f"bind_{g}"):
             if "xyz" in b: J.append((f"{ {'Sde1248e48e43794': 'NU-1000', 'S424309cc499cc68': 'hMOF-5053197'}.get(i, i)} {g}", b["symbols"], np.array(b["xyz"]), np.array(cellpar_to_cell(b["cell"])), b["n_host"], b["energy_kJ_mol"]))

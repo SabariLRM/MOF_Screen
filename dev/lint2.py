@@ -1,7 +1,7 @@
 """Unused imports, unused local names and undefined names in the project's own code."""
 import ast, builtins, sys
 from pathlib import Path
-R = Path("/Users/user45/Documents/mof-hmf")
+R = Path(__file__).resolve().parents[1]
 for p in sorted([*R.glob("src/hmfscreen/*.py"), *R.glob("bin/*.py"), *R.glob("tests/*.py")]):
     t = ast.parse(p.read_text()); imp = {}
     for n in ast.walk(t):

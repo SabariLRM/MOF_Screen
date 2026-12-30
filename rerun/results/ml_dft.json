@@ -1,0 +1,501 @@
+{
+ "stage": "s6d_ml_against_dft",
+ "command": "bin/run.py ml dft",
+ "tool": "CP2K PBE-D3(BJ)/DZVP-MOLOPT-SR-GTH, 500 Ry, counterpoise-corrected; UMA uma-s-1p2p1, task odac",
+ "tool_version": "CP2K 2026.1; fairchem-core 2.27.0",
+ "inputs": {
+  "config/uma.yaml": "dbe6ecd341792e6f9426f3876398c9185909b962b804fea722412d88631306ef",
+  "bin/uma_run.py": "23fa383346453fb42b427586313e2855a9ced4d5c24ec4dfcbed491f81f066e5",
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "src/hmfscreen/ml.py": "b61d42f2f9f355791840513b575e9fa8bcfd8fe4f48d8ac9d9a6316ccc7131ae",
+  "src/hmfscreen/sampling.py": "1d2fccbe9d1a48b56d771e16af37fc33b8a16619db4ca1a3d64cfcea69ee97de",
+  "src/hmfscreen/sampling.c": "0ed12d798e9127e8802c5226b8d1eb48eb06578cf97ef3217036a1726ff508dc",
+  "src/hmfscreen/widom.py": "70b7dc207cd59c5f154e05e642b1cb3c8ea3ac9376bacebe0e5a4a57b981ac6a",
+  "src/hmfscreen/widom.c": "fbc00b18bc3c3349fcd3ef8fc65a43f3f720e5cc81f3d076abfe738865af7561",
+  "results/ml_geometries.json": "cb7fe2d07790810d124147cfd8d5eb35ba8b7394a1fd2536f3e1fdd93e0b1fd6",
+  "results/node.json": "7d522ba3f2b16aa4bfa24cd7e4a36635fea0566470dde4f689b082c4fa7cc1f2",
+  "src/hmfscreen/dft.py": "94aff15e709bf993e048ca7581da4691ff0f83c2c708c3f9f76430450058a481",
+  "config/thresholds.yaml#ml_energy_error": "8c1366c9b983883a5c15b80515a10b7fc0df245a72b1f07a0cc40c0749818087",
+  "config/stages.yaml#s6d_ml_against_dft": "42c5c14e9af0f21212c4dc1aea75450e9c07fcf02f3c01363bfdce01544d6ecf"
+ },
+ "output": {
+  "rows": [
+   {
+    "name": "ZIF-8 HMF",
+    "dft_kJ_mol": -78.57847810595821,
+    "dft_dispersion_part_kJ_mol": -57.905345113143866,
+    "dft_basis_set_error_kJ_mol": -7.741897257755033,
+    "uma_kJ_mol": -71.68322177136724,
+    "uma_separate_runs_kJ_mol": -87.05996160637187,
+    "classical_kJ_mol": -71.384040625191
+   },
+   {
+    "name": "ZIF-8 levulinic_acid",
+    "dft_kJ_mol": -69.31845942318,
+    "dft_dispersion_part_kJ_mol": -52.961664416098955,
+    "dft_basis_set_error_kJ_mol": -7.23562776792144,
+    "uma_kJ_mol": -63.48956726545293,
+    "uma_separate_runs_kJ_mol": -68.68914554470939,
+    "classical_kJ_mol": -66.57792013877011
+   },
+   {
+    "name": "ZIF-8 water",
+    "dft_kJ_mol": -26.278177730113583,
+    "dft_dispersion_part_kJ_mol": -13.430355157033414,
+    "dft_basis_set_error_kJ_mol": -3.3137160323621555,
+    "uma_kJ_mol": -24.707982704334427,
+    "uma_separate_runs_kJ_mol": -12.508134651137425,
+    "classical_kJ_mol": -15.332423257773947
+   },
+   {
+    "name": "UiO-66 HMF",
+    "dft_kJ_mol": -96.84446980297948,
+    "dft_dispersion_part_kJ_mol": -76.37772594946844,
+    "dft_basis_set_error_kJ_mol": -8.429921021736805,
+    "uma_kJ_mol": -88.57144564570626,
+    "uma_separate_runs_kJ_mol": -82.28224059155036,
+    "classical_kJ_mol": -81.35323962260014
+   },
+   {
+    "name": "UiO-66 levulinic_acid",
+    "dft_kJ_mol": -85.10201607238807,
+    "dft_dispersion_part_kJ_mol": -81.6930098368644,
+    "dft_basis_set_error_kJ_mol": -9.855341119661015,
+    "uma_kJ_mol": -84.66524690114602,
+    "uma_separate_runs_kJ_mol": -84.09163150179484,
+    "classical_kJ_mol": -98.31755139033213
+   },
+   {
+    "name": "UiO-66 water",
+    "dft_kJ_mol": -45.43516661096662,
+    "dft_dispersion_part_kJ_mol": -18.773459571491387,
+    "dft_basis_set_error_kJ_mol": -3.9482406766345917,
+    "uma_kJ_mol": -42.33074573222257,
+    "uma_separate_runs_kJ_mol": -29.895143032043052,
+    "classical_kJ_mol": 171.35873568280877
+   }
+  ],
+  "runs": {
+   "ZIF-8_HMF_complex": {
+    "energy_Eh": -996.8286822898648,
+    "dispersion_Eh": -0.33384043286799,
+    "gap_eV": 2.474923,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "d5fca6c9da38feeeef970f026a39078f58a9af9466f281221f23cdb73a4c6c7b",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_HMF_complex.out.gz",
+     "sha256": "c2e767e72ab268098a5f0e3f2c770e8faddff6e960a3f6b5a4ab9ebe9602961a"
+    }
+   },
+   "ZIF-8_HMF_host_full_basis": {
+    "energy_Eh": -911.0668913190744,
+    "dispersion_Eh": -0.29867329469509,
+    "gap_eV": 5.107948,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "34ce8325793e43c491142544bf6a28cc466b1dde73f3c72e4abbb96f72c78fdf",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_HMF_host_full_basis.out.gz",
+     "sha256": "87a5b070a98ad46dab6163d9314bbab5ba50601d42b8724102942072f810296f"
+    }
+   },
+   "ZIF-8_HMF_guest_full_basis": {
+    "energy_Eh": -85.7318620091084,
+    "dispersion_Eh": -0.01311215700192,
+    "gap_eV": 3.031914,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "d507e542c266ec7398919c5b409c37a7e0b1586315b947e1b9c885b4b5744b7c",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_HMF_guest_full_basis.out.gz",
+     "sha256": "fc02ade0c24e6a1426dca937779fc22e02147bb6ab113d661e5ccedce6748129"
+    }
+   },
+   "ZIF-8_HMF_guest": {
+    "energy_Eh": -85.73002504790237,
+    "dispersion_Eh": -0.01311215700192,
+    "gap_eV": 3.026238,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "ae75ab2c87fc2d81baf31e9f97a2295c76923183ed3ae498ba897509db5025dd",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_HMF_guest.out.gz",
+     "sha256": "db7ebbe12312571f54ca2b5a90763f1e68643fe93a634bb4ddfaa9362331a15a"
+    }
+   },
+   "ZIF-8_host": {
+    "energy_Eh": -911.0657795473454,
+    "dispersion_Eh": -0.29867329469509,
+    "gap_eV": 5.112906,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "88ba77ac81cce833ffdfe7eb70a0225f225867d16e6c1c9f853926bd3d7ad482",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_host.out.gz",
+     "sha256": "e37bf5bd3ef192fd243b26899b62f552cd04dd42f90d5837ad748e792d825e2e"
+    }
+   },
+   "ZIF-8_levulinic_acid_complex": {
+    "energy_Eh": -992.3995877596402,
+    "dispersion_Eh": -0.33163843060652,
+    "gap_eV": 3.675705,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "90e13611e4d6acf02e13b851897928543347028ba30ce34e1dd950151ea47608",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_levulinic_acid_complex.out.gz",
+     "sha256": "8a4471bdc9549a1d9b859bc4e714929e0bd549699089d94c37c261f2a0144b7d"
+    }
+   },
+   "ZIF-8_levulinic_acid_host_full_basis": {
+    "energy_Eh": -911.0668636828992,
+    "dispersion_Eh": -0.29867329469509,
+    "gap_eV": 5.106577,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "d70555e4b29b1fb7224e488e3e9859ea984d59292c255cc3862ab74605fa5601",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_levulinic_acid_host_full_basis.out.gz",
+     "sha256": "6a0ee23f747ab609eda1c9ba976f07193e38453948036a3d55b4ccd677313dbf"
+    }
+   },
+   "ZIF-8_levulinic_acid_guest_full_basis": {
+    "energy_Eh": -81.30632206990738,
+    "dispersion_Eh": -0.0127931032744,
+    "gap_eV": 4.03289,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "4e3f3a7cfe1c05e03597641c3e206eb9cc565df869111536e532a20f6f7d6d9e",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_levulinic_acid_guest_full_basis.out.gz",
+     "sha256": "832777578fbaadcbbe0cc10b29fe49caf9a54d74913576555091bb9d35e1426f"
+    }
+   },
+   "ZIF-8_levulinic_acid_guest": {
+    "energy_Eh": -81.30465030039116,
+    "dispersion_Eh": -0.0127931032744,
+    "gap_eV": 4.039968,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "8866c2ee8e10ba6f705e2d91e823e40405d5f8829e20b2ae568e97928d68d8e2",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_levulinic_acid_guest.out.gz",
+     "sha256": "ef3c09dec0dd8a7fbf414e90e6159f8fec60481e25b06477b2dc313c2cbe4d6b"
+    }
+   },
+   "ZIF-8_water_complex": {
+    "energy_Eh": -928.2970119550813,
+    "dispersion_Eh": -0.30414881960284,
+    "gap_eV": 4.92717,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "5998fa976c6efd2f4ff24976cbdd573255401544623a652b73175fb9dbc785b1",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_water_complex.out.gz",
+     "sha256": "c3b321ded3dc38feae6ef5b0644b0055aba0281e1bfc2aa2b78deecb0f6afbfc"
+    }
+   },
+   "ZIF-8_water_host_full_basis": {
+    "energy_Eh": -911.0662385317413,
+    "dispersion_Eh": -0.29867329469509,
+    "gap_eV": 5.111611,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "2486e0284f2fe75c00a56ab9ffa4553c59b6b53bb781d2c6128a5c3342eb6421",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_water_host_full_basis.out.gz",
+     "sha256": "f94c437538a663a6468e8402ccbc2a724053af2c6770e6bb786dc937267f7673"
+    }
+   },
+   "ZIF-8_water_guest_full_basis": {
+    "energy_Eh": -17.220764594035675,
+    "dispersion_Eh": -0.00036017278388,
+    "gap_eV": 7.66498,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "91ef555847da7e9fde91c0e1a71ea3527582b21a7ea8a95504c04a20c49b0e51",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_water_guest_full_basis.out.gz",
+     "sha256": "04c60fc4ebf4e092a2c72bb2e2ace9ceb703032439855bfda10333564ad181ff"
+    }
+   },
+   "ZIF-8_water_guest": {
+    "energy_Eh": -17.219961450651212,
+    "dispersion_Eh": -0.00036017278388,
+    "gap_eV": 10.542567,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "c1d3d1eedfb077e5b9af7e17267b2d24338c7193177ae0b68b2077607c6556bd",
+    "raw": {
+     "path": "results/raw/ml/cp2k/ZIF-8_water_guest.out.gz",
+     "sha256": "d1381e401d6ecba8b2c56ad1678afea0e4864b4c04a40fb558584380f70b8837"
+    }
+   },
+   "UiO-66_HMF_complex": {
+    "energy_Eh": -1173.0393493894414,
+    "dispersion_Eh": -0.33693545141871,
+    "gap_eV": 2.304223,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "aff947a9bbf4ca2706838b5469e0908b4dd956d71717b90f36391f36aa47e1eb",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_HMF_complex.out.gz",
+     "sha256": "5fd9a2d5b45adf07c06dca1029e836b7a806cfd6121c45e56846eda68e6af511"
+    }
+   },
+   "UiO-66_HMF_host_full_basis": {
+    "energy_Eh": -1087.2689854151777,
+    "dispersion_Eh": -0.29469347276283,
+    "gap_eV": 3.014351,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "ee442579b77cdbe5a49a0cbf1edc77f3b7f714e58f217d5f38f84180a91d44d7",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_HMF_host_full_basis.out.gz",
+     "sha256": "0ca3f1b330df4d387cc24c99e8f4680c826b142e34453d5ebc2329bc8aae920a"
+    }
+   },
+   "UiO-66_HMF_guest_full_basis": {
+    "energy_Eh": -85.73347786377009,
+    "dispersion_Eh": -0.01315123920158,
+    "gap_eV": 3.003059,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "6d93a475ac8d795787a819ed64aef9f7415ff568749c5feb99b519c751b9da96",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_HMF_guest_full_basis.out.gz",
+     "sha256": "8ed18bedff0afa8f8806f1a2d3ee8014dce59330ba880927f7cf51cffc1ceb6f"
+    }
+   },
+   "UiO-66_HMF_guest": {
+    "energy_Eh": -85.73165865266994,
+    "dispersion_Eh": -0.01315123920158,
+    "gap_eV": 3.004464,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "01d4a511b504389f15cdfee5b624ed3d8a5e31f9e26b46f0d4b61d96e18a8cae",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_HMF_guest.out.gz",
+     "sha256": "38066a8a6f5f294b78ced1fded779f9cd803eb14e03fbf02832970dd8c539b39"
+    }
+   },
+   "UiO-66_host": {
+    "energy_Eh": -1087.267593838931,
+    "dispersion_Eh": -0.29469347276283,
+    "gap_eV": 3.015554,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "c91dfc8011ba5c23b7aee1b6331d5376ba72b1f4b928faa674bf3bb636e99824",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_host.out.gz",
+     "sha256": "19f247b43ec5de7acffedabd34daa43221c8b86489e0ae71d12cbee7060dc08b"
+    }
+   },
+   "UiO-66_levulinic_acid_complex": {
+    "energy_Eh": -1168.6044330833777,
+    "dispersion_Eh": -0.33969691376504,
+    "gap_eV": 1.906593,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "fd8dbfb9ca37364c583ca6fabf7a5665ac801cc0ccea2f432ddaf6fb4c3c32f7",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_levulinic_acid_complex.out.gz",
+     "sha256": "1f87586f6126d6837a92035f84163638fadce6cc2cc9509708daef2d95431ad4"
+    }
+   },
+   "UiO-66_levulinic_acid_host_full_basis": {
+    "energy_Eh": -1087.2689934590398,
+    "dispersion_Eh": -0.29469347276283,
+    "gap_eV": 3.013891,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "c5f51885a0dbfeeda477877b480f27370970e5a27cd5f32f9c30ce4901cb2c33",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_levulinic_acid_host_full_basis.out.gz",
+     "sha256": "48502c8fa43a0fc91c88b88bcf5d12ccfead3151c46b253aba828d37f2be84c8"
+    }
+   },
+   "UiO-66_levulinic_acid_guest_full_basis": {
+    "energy_Eh": -81.3030259782673,
+    "dispersion_Eh": -0.01388821683366,
+    "gap_eV": 3.895824,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "382f39f598b8c4ab037d2b9ccd133c83a7111bd92bb09a51897cd2772eba2d94",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_levulinic_acid_guest_full_basis.out.gz",
+     "sha256": "2868d07b566306c44fb8681bda129f1a7884e49c26d8722b099b33c3ea3a5526"
+    }
+   },
+   "UiO-66_levulinic_acid_guest": {
+    "energy_Eh": -81.30067189718669,
+    "dispersion_Eh": -0.01388821683366,
+    "gap_eV": 3.895065,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "5d8b4dd3e5fcce499cd86bb98a58cd70262963450367422b7f5e610f4bf379a4",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_levulinic_acid_guest.out.gz",
+     "sha256": "3ccb6f4665adca9c15f73772d36ec8dfbcbe7ec00133bfbceb3c42fafcb24737"
+    }
+   },
+   "UiO-66_water_complex": {
+    "energy_Eh": -1104.5063788523432,
+    "dispersion_Eh": -0.30220413846413,
+    "gap_eV": 2.93186,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "39bb7b4312c2fcf14a4546efd1e79b6e4adb1fdab607a981ef4f073197c20a00",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_water_complex.out.gz",
+     "sha256": "da22df1ed0bb5beb618e83675be116150a4a346d79f7ab41de182230ba8de875"
+    }
+   },
+   "UiO-66_water_host_full_basis": {
+    "energy_Eh": -1087.268146263837,
+    "dispersion_Eh": -0.29469347276283,
+    "gap_eV": 3.015025,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "3ead895bdc1f396954620d588b2a708918dbb3a6a4332f1114be5fd55f2ea324",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_water_host_full_basis.out.gz",
+     "sha256": "6b95ff5d6fe5adc477e1ba5445559d3403f283f9287a4511f96df0b664d193fe"
+    }
+   },
+   "UiO-66_water_guest_full_basis": {
+    "energy_Eh": -17.22092724748549,
+    "dispersion_Eh": -0.00036023258404,
+    "gap_eV": 7.640617,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "271a797d9fe672e042056420a5a1618ca6563f04362239cd34671c4d0a7b273f",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_water_guest_full_basis.out.gz",
+     "sha256": "49c9c31938a12fb225781eb7185f88c0a2b5605721538183dcd3a00827970ba2"
+    }
+   },
+   "UiO-66_water_guest": {
+    "energy_Eh": -17.219975866937787,
+    "dispersion_Eh": -0.00036023258404,
+    "gap_eV": 10.574705,
+    "converged": true,
+    "reason": null,
+    "ranks": 1,
+    "threads": 8,
+    "version": "2026.1",
+    "input_sha256": "0a03ecf0c524eadc9396de28d3ed42b6d278fdfc27beb463540c0ad97af310d2",
+    "raw": {
+     "path": "results/raw/ml/cp2k/UiO-66_water_guest.out.gz",
+     "sha256": "7f0589da4da881936211e4fff5593ce2d72e2bc8ed4167ccabfde1d03cec5372"
+    }
+   }
+  },
+  "rms_difference_kJ_mol": {
+   "uma_kJ_mol": 5.200275331384968,
+   "uma_separate_runs_kJ_mol": 10.927926108084101,
+   "classical_kJ_mol": 89.06299707249092
+  },
+  "limit_kJ_mol": 5.7,
+  "out_of_reach": {
+   "HMF": {
+    "nearest_framework_atom_A": 11.980195551091038,
+    "separate_runs_kJ_mol": 13.899940826502643,
+    "links_cut_kJ_mol": 0.0008441351819783449
+   },
+   "levulinic_acid": {
+    "nearest_framework_atom_A": 12.026218479924196,
+    "separate_runs_kJ_mol": 11.638466342672473,
+    "links_cut_kJ_mol": 0.00015676795737817883
+   },
+   "water": {
+    "nearest_framework_atom_A": 14.868341237354201,
+    "separate_runs_kJ_mol": 20.02957057210392,
+    "links_cut_kJ_mol": 0.00033524230821058154
+   }
+  },
+  "agrees": {
+   "usual_recipe": false,
+   "links_cut": true
+  },
+  "what": "Interaction energies at one geometry each: the guest relaxed by UMA in a rigid framework. They are not binding energies, which need three relaxed structures, and hold no hydration."
+ },
+ "falsified_if": "For HMF, levulinic acid and water in ZIF-8 and UiO-66, at identical geometries, the root-mean-square difference from counterpoise-corrected CP2K energies is above the threshold ml_energy_error; or a guest placed out of a framework's reach is given an interaction energy larger than that threshold.",
+ "written_at": "2026-12-28T17:48:53+00:00"
+}

@@ -1,7 +1,7 @@
 """Three checks on the finished CP2K jobs: ghosts carry no dispersion, threads and ranks as asked, and (with 'repeat') one identical job run again."""
-import os, subprocess, sys, time
+import os, subprocess, sys, tempfile, time
 from pathlib import Path
-sys.path.insert(0, "/Users/user45/Documents/mof-hmf/src")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from hmfscreen import dft, ml, prov
 
 d = prov.ROOT / "dft/compare"; q = {p.stem: dft.parse(p.read_text(errors="replace")) for p in sorted(d.glob("*.out"))}
@@ -13,7 +13,7 @@ for host in ml.HOSTS:
             if x in q and y in q and None not in (q[x]["dispersion_Eh"], q[y]["dispersion_Eh"]): print(f"{x}: dispersion with ghosts minus without = {(q[x]['dispersion_Eh'] - q[y]['dispersion_Eh']) * dft.EH:.6f} kJ/mol")
 print("jobs", len(q), "converged", sum(r["converged"] for r in q.values()), "ranks and threads", {(r["ranks"], r["threads"]) for r in q.values()}, "versions", {r["version"] for r in q.values()}, "smallest gap eV", min((r["gap_eV"] for r in q.values() if r["gap_eV"] is not None), default=None))
 if sys.argv[1:2] == ["repeat"]:
-    t = sys.argv[2]; w = Path("/private/tmp/scratchpad/rep"); (w / f"{t}.inp").write_text((d / f"{t}.inp").read_text()); o = w / f"{t}.out"
+    t = sys.argv[2]; w = Path(tempfile.mkdtemp()); (w / f"{t}.inp").write_text((d / f"{t}.inp").read_text()); o = w / f"{t}.out"
     if o.exists(): o.unlink()          # a stale output would be appended to
     with prov.exclusive("cp2k repeat"):
         a = time.time(); subprocess.run([ml.CP2K, "-i", f"{t}.inp", "-o", o.name], cwd=w, env={**os.environ, "OMP_NUM_THREADS": str(ml.THREADS)}, capture_output=True)

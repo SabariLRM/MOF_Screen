@@ -1,0 +1,128 @@
+{
+ "stage": "s4b_hydrophobicity",
+ "command": "bin/run.py zifs",
+ "tool": "hmfscreen Widom kernel; SPC/E, DREIDING/UFF, PACMAN-DDEC6",
+ "tool_version": "fbc00b18bc3c; 1.4.2",
+ "inputs": {
+  "data/benchmark_cif/COD_4108377_ZIF-90.cif": "2b95f32d7afd8d052f6a23317a600a5b4e64030b35db0298348bf3911eaa6966",
+  "config/benchmark.yaml#frameworks/ZIF-8/measured": "cb1da9cd12af645a335640e6c74bb13404569657f6aed0ebfb55d954cec3a3cb",
+  "config/benchmark.yaml#frameworks/ZIF-90/measured": "d07a97dec87333f6b5595115e9b127afda35fb4ab11562692da56c58228aaee3",
+  "config/benchmark.yaml#frameworks/ZIF-93/measured": "0c96d520aa16a7c71c858aaa1b459f6ee52d7eda1ab5b38598f0b82e18f41293",
+  "data/forcefield/spce.xml": "8e95edc367de822c045985a039dfce565213adc09bcfdbb62652a454a6cf79c6",
+  "src/hmfscreen/zifs.py": "f05338ebf6d16016a308cecf42f77edfe38e36b88b0593bbb870cbe8e2f84423",
+  "src/hmfscreen/widom.c": "fbc00b18bc3c3349fcd3ef8fc65a43f3f720e5cc81f3d076abfe738865af7561",
+  "src/hmfscreen/widom.py": "70b7dc207cd59c5f154e05e642b1cb3c8ea3ac9376bacebe0e5a4a57b981ac6a",
+  "src/hmfscreen/raspa.py": "3f47c7220a265b9849d1ff12b118c6388db67e2f30275ca44eb9fde4ce44bd99",
+  "src/hmfscreen/node.py": "f7195a315c084887271aa56d0eb9e1a543b74fdb6a61276f296c1843f69b9ed7"
+ },
+ "output": {
+  "T_K": 298.0,
+  "zif90_formula": "C96H72N48O24Zn12",
+  "water": {
+   "ZIF-8 2015[Zn][sod]3[ASR]1": {
+    "henry_mol_kg_Pa": 1.0639901595918243e-06,
+    "henry_err": 6.131864656294755e-09,
+    "u_ads_K": -907.292519196648,
+    "n_eff": 36930.848588837085,
+    "insertions": 1000000,
+    "accepted_fraction": 0.407582,
+    "seed": 1
+   },
+   "ZIF-8 2011[Zn][sod]3[ASR]3": {
+    "henry_mol_kg_Pa": 1.228075302381743e-06,
+    "henry_err": 6.266524115251703e-09,
+    "u_ads_K": -984.6038524267302,
+    "n_eff": 31465.65899150682,
+    "insertions": 1000000,
+    "accepted_fraction": 0.417368,
+    "seed": 1
+   },
+   "ZIF-90 published ring, version 1": {
+    "henry_mol_kg_Pa": 4.364231891389367e-06,
+    "henry_err": 4.31969873031778e-08,
+    "u_ads_K": -1672.9427575116135,
+    "n_eff": 13283.249592377118,
+    "insertions": 1000000,
+    "accepted_fraction": 0.444969,
+    "seed": 1
+   },
+   "ZIF-90 published ring, version 2": {
+    "henry_mol_kg_Pa": 4.397969113818458e-06,
+    "henry_err": 4.004596407050206e-08,
+    "u_ads_K": -1675.8057247205911,
+    "n_eff": 13561.147198412906,
+    "insertions": 1000000,
+    "accepted_fraction": 0.444934,
+    "seed": 1
+   },
+   "ZIF-90 published ring, version 3": {
+    "henry_mol_kg_Pa": 4.394310495797598e-06,
+    "henry_err": 4.299534225156814e-08,
+    "u_ads_K": -1675.2271901021686,
+    "n_eff": 13521.77863167093,
+    "insertions": 1000000,
+    "accepted_fraction": 0.444964,
+    "seed": 1
+   },
+   "ZIF-90 regular ring, version 1": {
+    "henry_mol_kg_Pa": 1.9961252116363876e-06,
+    "henry_err": 1.879554166949295e-08,
+    "u_ads_K": -1307.96905418382,
+    "n_eff": 18868.303470879713,
+    "insertions": 1000000,
+    "accepted_fraction": 0.414788,
+    "seed": 1
+   },
+   "ZIF-90 regular ring, version 2": {
+    "henry_mol_kg_Pa": 2.1267229408892805e-06,
+    "henry_err": 1.3906782779026095e-08,
+    "u_ads_K": -1333.2222570538124,
+    "n_eff": 19897.59313256812,
+    "insertions": 1000000,
+    "accepted_fraction": 0.414875,
+    "seed": 1
+   },
+   "ZIF-90 regular ring, version 3": {
+    "henry_mol_kg_Pa": 2.0015221549834132e-06,
+    "henry_err": 1.6521986086127722e-08,
+    "u_ads_K": -1302.7238703175778,
+    "n_eff": 20916.44305781157,
+    "insertions": 1000000,
+    "accepted_fraction": 0.414947,
+    "seed": 1
+   }
+  },
+  "measured_mg_g": {
+   "ZIF-8": 465,
+   "ZIF-90": 307,
+   "ZIF-93": 279
+  },
+  "zif8": [
+   1.0639901595918243e-06,
+   1.228075302381743e-06
+  ],
+  "zif90": [
+   1.9961252116363876e-06,
+   4.397969113818458e-06
+  ],
+  "zif90_by_ring": {
+   "published": [
+    4.364231891389367e-06,
+    4.397969113818458e-06
+   ],
+   "regular": [
+    1.9961252116363876e-06,
+    2.1267229408892805e-06
+   ]
+  },
+  "zif93": null,
+  "zif93_reason": "No open crystal structure was found; the CSD entry would be needed.",
+  "ratio_zif90_to_zif8": [
+   1.6254094580072411,
+   4.133467846644032
+  ],
+  "order_reproduced": true
+ },
+ "falsified_if": "Hydrophobicity does not separate the benchmark's performers from its non-performers.",
+ "written_at": "2026-12-29T22:32:23+00:00"
+}

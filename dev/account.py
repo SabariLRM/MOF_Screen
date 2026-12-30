@@ -1,5 +1,5 @@
 """Is every database entry either on the shortlist (itself or as a listed copy) or on the exclusion list with a reason, and never on both?"""
-import csv, sys; sys.path.insert(0, "/Users/user45/Documents/mof-hmf/src")
+import csv, sys; from pathlib import Path; sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 from hmfscreen import db, prov
 ids = set(db.table().index); d = prov.ROOT / (sys.argv[1] if len(sys.argv) > 1 else "report")
 for s in "AB":

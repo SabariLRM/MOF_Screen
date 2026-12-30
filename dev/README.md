@@ -1,6 +1,6 @@
 # Working scripts
 
-Not part of the pipeline. They were kept outside the project while the work below was going on, and are saved here so that nothing is lost. Paths inside them point to the machine they ran on.
+Not part of the pipeline. They were kept outside the project while the work below was going on, and are saved here so that nothing is lost. Each finds the project by its own place in it, except the trials in `filled_pores/`, which keep the paths of the computer they ran on.
 
 | File | What it is for |
 | --- | --- |

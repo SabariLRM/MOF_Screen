@@ -1,0 +1,11 @@
+scenario,gate,entered,removed,left,frameworks_left
+A_as_received,database,1472,0,1472,1211
+A_as_received,s1_sanity,1472,220,1252,1013
+A_as_received,s2_geometry,1252,465,787,630
+A_as_received,s1b_mofchecker,787,1,786,629
+A_as_received,s3_stability,786,490,296,248
+B_neutralised,database,1472,0,1472,1211
+B_neutralised,s1_sanity,1472,220,1252,1013
+B_neutralised,s2_geometry,1252,465,787,630
+B_neutralised,s1b_mofchecker,787,1,786,629
+B_neutralised,s3_stability,786,18,768,615

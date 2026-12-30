@@ -1,0 +1,154 @@
+{
+ "stage": "s8_dft",
+ "command": "bin/run.py dft",
+ "tool": "CP2K PBE-D3(BJ)/DZVP-MOLOPT-SR-GTH, 500 Ry",
+ "tool_version": "not run",
+ "inputs": {
+  "results/sanity.json": "795deca42e0bf43da9a9d913e932507fe287cf1bd02467f750da1c0c524579f7",
+  "results/geometry.json": "37da3d99ca6edb012ed9be7363a12be6179a5005e466a3cf9ea4f74f5d7e5d70",
+  "results/mofchecker.json": "d6ca36745828424d7ba5676e803698fe54ad5c782ef124ccf5487004422b9e0a",
+  "results/stability.json": "81a82993f7c11cd8250741b21b590b7ba682aa651ef6ca577ece59ed5349c021",
+  "results/identity.json": "222134ef9e5da0056c12f4f66fb0b6253cec721d7ecb301b5fa7381109a7caa3",
+  "results/literature.json": "ee2dabbcbc0a6e1335e16dcc2ec9d2d049ed65533c19e0ad42fc907df18dee90",
+  "config/benchmark.yaml": "ddcf314d1c444d03ad09884124e0806033a872b4c0e87e173335d1424e86bd40",
+  "config/literature.yaml": "1ef6a02816d0b5854c4836390c97ee649c53cd0674b01c779fa346ca2a357ae2",
+  "config/sources.yaml": "2c8bfc06041c6cf4fd0b0b1ed8ba1ee7ed8bac91ec1e464effc43c1c190055d9",
+  "config/stability.yaml": "6119af542bf339aebce1288539b96efc3d221651551b182f812f79efab037321",
+  "config/operating.yaml": "01066a3c4822c772b8071448c8e13988f5eb78199a04731500966ed38b9c3db5",
+  "src/hmfscreen/tested.py": "583a0fd3947ea9f0844656a0928e100bf4bf66ffc94fa035635fbe8f30f65e29",
+  "src/hmfscreen/gates.py": "8edb88171b93accb94cd7846d44facf4189547c2578867086e3488d4ea3ed7a0",
+  "src/hmfscreen/stability.py": "bfd598ab61dfc23fb8fd9e37ef7c5f556edd819af49ad15c8b8499e910f66102",
+  "src/hmfscreen/identity.py": "37471efcca4a8bb65e58989af60e43ba9e6858cbd980aa901234ac78141f5091",
+  "results/channels.json": "a01df085a04c7fe2f5767c741dacbaa003122fc57657b890ed5d3b1d448729f0",
+  "results/packing.json": "8505c7726845f2a0d47aadd6c1606b4672c50e1d4ef6f646e6c926d4aa5352c0",
+  "results/henry.json": "9327fac0dac1e194638e124d56c4cede4dc2a79e468db6e6f91cbecd602657c6",
+  "results/charges.json": "f36b4ca338980e653d45a83aeac72fd597bc5ef4ee2a492c90e5d1a04e2aa96c",
+  "src/hmfscreen/rank.py": "6af2e9cbf5b181c893ae61507d1eaeed74a56358b5cb6c824cb05a565d6c8945",
+  "data/cp2k/BASIS_MOLOPT": "686dd72e7601ee41d4a173e4c7c3946f1e750f03095090f44d3821c180a81a61",
+  "data/cp2k/GTH_POTENTIALS": "5a9bfbc3b37a55917ade4fb704b80546d210d843759b94e3915e74acfc3fafb2",
+  "src/hmfscreen/dft.py": "94aff15e709bf993e048ca7581da4691ff0f83c2c708c3f9f76430450058a481",
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945"
+ },
+ "output": {
+  "frameworks": {
+   "2015[Zr][fcu]3[ASR]1": {
+    "atoms": 129,
+    "supercell": [
+     1,
+     1,
+     1
+    ],
+    "inputs": {
+     "complex": "dft/2015_Zr__fcu_3_ASR_1/complex.inp",
+     "framework": "dft/2015_Zr__fcu_3_ASR_1/framework.inp",
+     "hmf": "dft/2015_Zr__fcu_3_ASR_1/hmf.inp"
+    },
+    "input_sha256": {
+     "complex": "79340104f11526194451ab58eea9d5a38b31c16232e051c65982cbf341e05fd2",
+     "framework": "d6abc3676f37d014c1b70301cc9e314168b6cd8cddab6b5cb6dbe96cdb647768",
+     "hmf": "3c5c85678dac69d6cacd146de3badd1d9934c09eb61622935daeb840e66d8b9d"
+    },
+    "command": "for j in complex framework hmf; do rm -f dft/2015_Zr__fcu_3_ASR_1/$j.out; (cd dft/2015_Zr__fcu_3_ASR_1 && OMP_NUM_THREADS=8 /opt/homebrew/bin/cp2k -i $j.inp -o $j.out); done; .venv/bin/python bin/run.py dft parse",
+    "runs": {
+     "complex": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     },
+     "framework": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     },
+     "hmf": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     }
+    },
+    "binding_kJ_mol": null
+   },
+   "2020[Zn][nan]3[ASR]1": {
+    "atoms": 181,
+    "supercell": [
+     1,
+     1,
+     1
+    ],
+    "inputs": {
+     "complex": "dft/2020_Zn__nan_3_ASR_1/complex.inp",
+     "framework": "dft/2020_Zn__nan_3_ASR_1/framework.inp",
+     "hmf": "dft/2020_Zn__nan_3_ASR_1/hmf.inp"
+    },
+    "input_sha256": {
+     "complex": "fc8aa16e67961b4ae6c272039ae2b5407b556087dbef98e1ab5eea2f13d0429b",
+     "framework": "386a98d750bb87fd73e2f72537d7de1b58a4f217950a2de118d560c57de6e1ff",
+     "hmf": "d86217f2fc72d2fa5b027451c0e69bcbddcb9f452ea048326ffd0f4777dbe808"
+    },
+    "command": "for j in complex framework hmf; do rm -f dft/2020_Zn__nan_3_ASR_1/$j.out; (cd dft/2020_Zn__nan_3_ASR_1 && OMP_NUM_THREADS=8 /opt/homebrew/bin/cp2k -i $j.inp -o $j.out); done; .venv/bin/python bin/run.py dft parse",
+    "runs": {
+     "complex": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     },
+     "framework": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     },
+     "hmf": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     }
+    },
+    "binding_kJ_mol": null
+   },
+   "2018[Zr][nan]3[ASR]3": {
+    "atoms": 233,
+    "supercell": [
+     1,
+     1,
+     1
+    ],
+    "inputs": {
+     "complex": "dft/2018_Zr__nan_3_ASR_3/complex.inp",
+     "framework": "dft/2018_Zr__nan_3_ASR_3/framework.inp",
+     "hmf": "dft/2018_Zr__nan_3_ASR_3/hmf.inp"
+    },
+    "input_sha256": {
+     "complex": "741179d0bf73ed11bc3689bca2d51bd15bd57cee19ed3b74fbd7fcddbda12c4c",
+     "framework": "cae9478df189d9fca225a79fc787200de4c00416b0b5c1d1a6eddf92107b7d87",
+     "hmf": "65e5a4b11be087427d4e7b140832e57c1d29aa58638cd79546c04f1e208ee45e"
+    },
+    "command": "for j in complex framework hmf; do rm -f dft/2018_Zr__nan_3_ASR_3/$j.out; (cd dft/2018_Zr__nan_3_ASR_3 && OMP_NUM_THREADS=8 /opt/homebrew/bin/cp2k -i $j.inp -o $j.out); done; .venv/bin/python bin/run.py dft parse",
+    "runs": {
+     "complex": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     },
+     "framework": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     },
+     "hmf": {
+      "energy_Eh": null,
+      "converged": false,
+      "reason": "not run"
+     }
+    },
+    "binding_kJ_mol": null
+   }
+  },
+  "finished": [],
+  "status": "inputs written, energies not computed",
+  "reason": "Time. One energy of ZIF-8 with one HMF, 153 atoms, took 267 s here, and a relaxation needs one at every step, for three structures per framework. Each framework has its command.",
+  "bsse": "Not corrected for basis-set superposition. Give the counterpoise value with the energy, or state its size, before comparing frameworks.",
+  "desolvation": "Not included. These are gas-phase binding energies; desolvation enters only in stage 6."
+ },
+ "falsified_if": "Any of the three calculations does not converge, or the energies move by more than the reported difference when the cutoff is raised.",
+ "written_at": "2026-12-29T23:34:40+00:00"
+}

@@ -1,5 +1,6 @@
 import pytest
-from hmfscreen import report as r, report_text as t
+from conftest import latest
+from hmfscreen import prov, report as r, report_text as t
 
 
 def test_a_sentence_the_records_do_not_support_stops_the_report():
@@ -21,7 +22,7 @@ def test_every_database_entry_is_on_the_shortlist_or_excluded_with_a_reason():
     import csv
     from hmfscreen import db
     for k in "AB":
-        S, E = (list(csv.DictReader(open(r.OUT / f"{f}_{k}.csv", encoding="utf-8"))) for f in ("shortlist", "exclusions")); on = {}
+        S, E = (list(csv.DictReader(open(prov.ROOT / latest(f"report/{f}_{k}.csv"), encoding="utf-8"))) for f in ("shortlist", "exclusions")); on = {}
         for x in S: on.update({i: x["list"] for i in [x["database_id"], *x["copies"].split("; ")] if i not in ("None", "")})
         off = {x["database_id"] for x in E}; assert all(x["reason"] not in ("", "None") for x in E) and all(x["basis"] not in ("", "None") for x in S)
         assert on.keys() | off == set(db.table().index) and all(on[i] == "excluded" for i in on.keys() & off)

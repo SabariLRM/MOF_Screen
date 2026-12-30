@@ -1,0 +1,148 @@
+{
+ "stage": "s7_competition",
+ "command": "bin/run.py compete",
+ "tool": "RASPA2 (input check only)",
+ "tool_version": "2.0.47",
+ "inputs": {
+  "results/sanity.json": "795deca42e0bf43da9a9d913e932507fe287cf1bd02467f750da1c0c524579f7",
+  "results/geometry.json": "37da3d99ca6edb012ed9be7363a12be6179a5005e466a3cf9ea4f74f5d7e5d70",
+  "results/mofchecker.json": "d6ca36745828424d7ba5676e803698fe54ad5c782ef124ccf5487004422b9e0a",
+  "results/stability.json": "81a82993f7c11cd8250741b21b590b7ba682aa651ef6ca577ece59ed5349c021",
+  "results/identity.json": "222134ef9e5da0056c12f4f66fb0b6253cec721d7ecb301b5fa7381109a7caa3",
+  "results/literature.json": "ee2dabbcbc0a6e1335e16dcc2ec9d2d049ed65533c19e0ad42fc907df18dee90",
+  "config/benchmark.yaml": "ddcf314d1c444d03ad09884124e0806033a872b4c0e87e173335d1424e86bd40",
+  "config/literature.yaml": "1ef6a02816d0b5854c4836390c97ee649c53cd0674b01c779fa346ca2a357ae2",
+  "config/sources.yaml": "2c8bfc06041c6cf4fd0b0b1ed8ba1ee7ed8bac91ec1e464effc43c1c190055d9",
+  "config/stability.yaml": "6119af542bf339aebce1288539b96efc3d221651551b182f812f79efab037321",
+  "config/operating.yaml": "01066a3c4822c772b8071448c8e13988f5eb78199a04731500966ed38b9c3db5",
+  "src/hmfscreen/tested.py": "583a0fd3947ea9f0844656a0928e100bf4bf66ffc94fa035635fbe8f30f65e29",
+  "src/hmfscreen/gates.py": "8edb88171b93accb94cd7846d44facf4189547c2578867086e3488d4ea3ed7a0",
+  "src/hmfscreen/stability.py": "bfd598ab61dfc23fb8fd9e37ef7c5f556edd819af49ad15c8b8499e910f66102",
+  "src/hmfscreen/identity.py": "37471efcca4a8bb65e58989af60e43ba9e6858cbd980aa901234ac78141f5091",
+  "results/channels.json": "a01df085a04c7fe2f5767c741dacbaa003122fc57657b890ed5d3b1d448729f0",
+  "results/packing.json": "8505c7726845f2a0d47aadd6c1606b4672c50e1d4ef6f646e6c926d4aa5352c0",
+  "results/henry.json": "9327fac0dac1e194638e124d56c4cede4dc2a79e468db6e6f91cbecd602657c6",
+  "results/charges.json": "f36b4ca338980e653d45a83aeac72fd597bc5ef4ee2a492c90e5d1a04e2aa96c",
+  "src/hmfscreen/rank.py": "6af2e9cbf5b181c893ae61507d1eaeed74a56358b5cb6c824cb05a565d6c8945",
+  "results/validation.json": "3716dfead9c37c7480f7ba1bfadd6c4f566921ed39b0bb6941e0642e76e73d05",
+  "results/validation_zif8.json": "641169d519ec8f9af98c678feed295d07d308f0ae55933acca3d3f691a1b40e2",
+  "results/hydration.json": "8f183d24a5f096fe3dc07d70bf07a0cc7509db14b173ffdce3b450a815d72a85",
+  "results/guests.json": "e6e1170f4150bbaebb1c78f354cef2786b3504fa800e4b0313ae73b4c5e0a945",
+  "data/forcefield/spce.xml": "8e95edc367de822c045985a039dfce565213adc09bcfdbb62652a454a6cf79c6",
+  "src/hmfscreen/compete.py": "e8d5d9440749107f46a19d7a031a1bebd0207e97230bea6734f8a4e8543d340a",
+  "src/hmfscreen/raspa.py": "3f47c7220a265b9849d1ff12b118c6388db67e2f30275ca44eb9fde4ce44bd99",
+  "src/hmfscreen/validate.py": "340011486c2ad8fce71c0633b08e2fe0ff566ca6f0f27824dc10ada4d36e4a74",
+  "src/hmfscreen/sources.py": "3de99bd99666cd8d8057de3e3bb65c4420811a2b4e72bc16b68f4c3092ce3d7a"
+ },
+ "output": {
+  "status": "not run",
+  "validation": {
+   "validated": false,
+   "nu1000": false,
+   "zif8": false
+  },
+  "reason": "The classical model does not reproduce the measured HMF isotherms (stage 6), so no loading or selectivity from it is reported.",
+  "loadings_mol_kg": {
+   "HMF": null,
+   "levulinic_acid": null,
+   "formic_acid": null,
+   "glucose": null,
+   "fructose": null,
+   "furfural": null,
+   "water": null
+  },
+  "selectivity_HMF_over": {
+   "levulinic_acid": null,
+   "formic_acid": null,
+   "glucose": null,
+   "fructose": null,
+   "furfural": null
+  },
+  "ranking_changes_without_water": null,
+  "prepared": {
+   "framework": "2016[NiZr][ftw]3[ASR]1",
+   "folder": "competition/2016_NiZr__ftw_3_ASR_1",
+   "fugacity_Pa": {
+    "HMF": 0.004228515210894364,
+    "levulinic_acid": 0.0045026089177130964,
+    "formic_acid": 19.822277237254728,
+    "water": 3138.5248595443477
+   },
+   "accepted_by_raspa": true,
+   "input_sha256": {
+    "HMF.def": "9e86dde638c15622c9c28cbaf63abb9ee514827cee32d760fb833ed2754521ef",
+    "force_field.def": "965cd0fe3c6386465ca2c6dec10d5706f0b3267ffe104e3dfa20ba9b46f73dc8",
+    "force_field_mixing_rules.def": "a7c7c76da673bd22b1ad61454096ce094928941661bbdcbed19ce9f9cc1b1651",
+    "formic_acid.def": "2c58e1d32cc435d7e82e2b8587ad959e1252b9474a7c619e625063488df692b9",
+    "fw.cif": "e1ecf22d20e9e599f27b8aad951323053b72f0ae882c7942122027b8d41cd64c",
+    "levulinic_acid.def": "de4047d7a39b49d835733ce0677f5c76aadcdb166a11a52e4f589538396a976c",
+    "pseudo_atoms.def": "433822a6291ebc4ff74048755c02b2e3f3790c656966ef19abfed8dd9c8424d2",
+    "simulation.input": "51162a2018ea26c2b64fbf619975e59ebd503b33d5df8cfab390fed3783cc217",
+    "water.def": "bbaf5fb90787f271edbdfc128661a3edebb3ef36a60c9a33b1aeb9c78cd0869c"
+   },
+   "command": "cd competition/2016_NiZr__ftw_3_ASR_1 && RASPA_DIR=\"$OLDPWD/opt/raspa2\" DYLD_LIBRARY_PATH=\"$OLDPWD/opt/raspa2/lib\" \"$OLDPWD/opt/raspa2/bin/simulate\" simulation.input"
+  },
+  "pH_lever": {
+   "neutral_fraction": {
+    "A_as_received": {
+     "levulinic_acid": 0.9963054387355377,
+     "formic_acid": 0.9720201338731591
+    },
+    "B_neutralised": {
+     "levulinic_acid": 0.004151387969270396,
+     "formic_acid": 0.0005367435480184708
+    }
+   },
+   "measured": {
+    "adsorbent": "BD-11 resin",
+    "pH": [
+     2.78,
+     7.02
+    ],
+    "alpha": {
+     "levulinic_acid": [
+      2.6,
+      73.0
+     ],
+     "formic_acid": [
+      11.3,
+      72.2
+     ],
+     "glucose": [
+      22.2,
+      49.2
+     ]
+    },
+    "rise": {
+     "levulinic_acid": 28.076923076923077,
+     "formic_acid": 6.389380530973451,
+     "glucose": 2.2162162162162162
+    },
+    "neutral_fraction": [
+     {
+      "levulinic_acid": 0.9863841089712181,
+      "formic_acid": 0.9032184042951807
+     },
+     {
+      "levulinic_acid": 0.004151387969270396,
+      "formic_acid": 0.0005367435480184708
+     }
+    ],
+    "HMF_uptake_mg_g": [
+     59.1,
+     69.5
+    ],
+    "doi": "10.1016/j.seppur.2022.121756",
+    "access": "full_text",
+    "where": "Table 4"
+   },
+   "rises_for_the_acids": true,
+   "rises_more_than_for_glucose": true,
+   "tested_on_a_mof": false,
+   "verdict": "direction supported on one polymer; untested on any MOF",
+   "caveat": "One resin, with factors printed at two pH values and no stated error. Its authors say the uptake of levulinic acid falls sharply above pH 4 and the factors stay about the same from pH 7.02 to 9.90, which is where the pKa puts the change. They explain it in two ways: the resin's surface turns negative above pH 3.37 and repels the levulinate ion, and the ion loses its hydrophobic contact and its hydrogen bonds to the amide groups. So the test fits the prediction without showing that hydrophobicity is the cause. HMF's factor over glucose, which has no charge to lose, rises too, by less."
+  }
+ },
+ "falsified_if": "The ranking is unchanged when water is removed.",
+ "written_at": "2026-12-29T23:34:33+00:00"
+}

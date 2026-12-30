@@ -212,6 +212,12 @@ The reasons for most of them follow.
   is computed at full accuracy. After the full run 300 of the quick verdicts are repeated.
 - Zeo++ stops on crystals without hydrogen atoms. They are given one hydrogen hidden inside a larger atom, which leaves the pores unchanged.
 - Calculations use the primitive cell. The cleaned CIF keeps the file's own cell.
+- Hydrogens stay where the file has them, except in the binding estimates. X-rays see a hydrogen's electrons, which lean towards its neighbour, so most files have it about 0.14 A too close:
+  among the first 300 ranked frameworks the mean bond length to hydrogen is 0.95 A at the median, and neutron diffraction finds 1.089 A for carbon (10.1107/S0108768110012048).
+  1. Pore sizes and placements therefore read slightly wide. They keep the file's places, as the published pore sizes and the original screen do. The final check measures 300 ranked frameworks that pass by less
+     than 0.3 A again with the neutron lengths, and the report says how many would be narrower than HMF.
+  2. Binding estimates move the hydrogens to the neutron lengths first (`heavy.normal`), because UMA reacts strongly to short ones. In ZIF-8 the correction took HMF from -89.4 to -66.1 kJ/mol with UMA
+     and from -72.1 to -70.9 with DFT at the same places (`dev/hydrogen_test.py`).
 - PACMAN's package counts neighbours in a loop that grows with the square of the number of atoms. `bin/pacman_run.py` replaces that loop and one of ASE's by
   direct searches. The charges of 166 frameworks came out identical to the last digit.
 - Water's affinity comes from a faster program (`insert.c`) than in the original pipeline, with the same sums and the same random numbers. On 8 frameworks with PACMAN's

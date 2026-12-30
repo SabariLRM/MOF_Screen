@@ -1,0 +1,81 @@
+{
+ "S000b538d7005769 HMF": {
+  "hydrogens_moved_on_average_A": 0.01701057650581166,
+  "DFT": -121.80580583096972,
+  "UMA": -118.08526003005682,
+  "UMA_with_normal_hydrogens": -119.40878604279715
+ },
+ "S140f27dadff6893 HMF": {
+  "hydrogens_moved_on_average_A": 0.020131779650003182,
+  "DFT": -120.49459652870945,
+  "UMA": -108.36655864483328,
+  "UMA_with_normal_hydrogens": -108.15947420403245
+ },
+ "S7b98d0a0ffad766 HMF": {
+  "hydrogens_moved_on_average_A": 0.13799762551646083,
+  "DFT": -72.10569628798336,
+  "UMA": -89.4149409407255,
+  "UMA_with_normal_hydrogens": -66.07247828456457,
+  "DFT_with_normal_hydrogens": -70.9102337994019
+ },
+ "Se201a024c5e5057 HMF": {
+  "hydrogens_moved_on_average_A": 0.061636233830478816,
+  "DFT": -52.07900158392543,
+  "UMA": -46.45663667898043,
+  "UMA_with_normal_hydrogens": -45.19509888681932
+ },
+ "Sea43c31b7651972 HMF": {
+  "hydrogens_moved_on_average_A": 0.03888377516986722,
+  "DFT": -118.72215139059813,
+  "UMA": -128.2913281498477,
+  "UMA_with_normal_hydrogens": -126.01180919189937
+ },
+ "S000b538d7005769 levulinic_acid": {
+  "hydrogens_moved_on_average_A": 0.01701057650581166,
+  "DFT": -119.96053276963087,
+  "UMA": -122.73863004890154,
+  "UMA_with_normal_hydrogens": -123.9094011238194
+ },
+ "S140f27dadff6893 levulinic_acid": {
+  "hydrogens_moved_on_average_A": 0.020131779650003182,
+  "DFT": -124.99890981857219,
+  "UMA": -116.35366075628554,
+  "UMA_with_normal_hydrogens": -116.10009413407533
+ },
+ "S7b98d0a0ffad766 levulinic_acid": {
+  "hydrogens_moved_on_average_A": 0.13799762551646083,
+  "DFT": -76.17773700363654,
+  "UMA": -95.95642832570593,
+  "UMA_with_normal_hydrogens": -70.50716906340676
+ },
+ "Sea43c31b7651972 levulinic_acid": {
+  "hydrogens_moved_on_average_A": 0.03888377516986722,
+  "DFT": -96.84680510696899,
+  "UMA": -117.02133692937787,
+  "UMA_with_normal_hydrogens": -114.39895149767108
+ },
+ "S000b538d7005769 water": {
+  "hydrogens_moved_on_average_A": 0.01701057650581166,
+  "DFT": -50.47512958282897,
+  "UMA": -51.88154501855024,
+  "UMA_with_normal_hydrogens": -52.928510408790316
+ },
+ "S140f27dadff6893 water": {
+  "hydrogens_moved_on_average_A": 0.020131779650003182,
+  "DFT": -56.17500556401273,
+  "UMA": -55.267545718408655,
+  "UMA_with_normal_hydrogens": -54.82043434208026
+ },
+ "S7b98d0a0ffad766 water": {
+  "hydrogens_moved_on_average_A": 0.13799762551646083,
+  "DFT": -26.684687505712013,
+  "UMA": -30.084111367774312,
+  "UMA_with_normal_hydrogens": -25.79442250718421
+ },
+ "Sea43c31b7651972 water": {
+  "hydrogens_moved_on_average_A": 0.03888377516986722,
+  "DFT": -44.13250700183037,
+  "UMA": -49.675613180486835,
+  "UMA_with_normal_hydrogens": -48.6584180251084
+ }
+}

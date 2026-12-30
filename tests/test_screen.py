@@ -1,5 +1,5 @@
 """bin/run.py screen: the 39 behaviours the brief asks to be tested, in its order. Small structures and stand-ins; nothing here runs UMA, CP2K or a long search."""
-import csv, functools, gzip, json, math, re, shutil, tempfile
+import csv, functools, gzip, json, re, shutil, tempfile
 from collections import Counter
 from pathlib import Path
 from types import SimpleNamespace
@@ -518,6 +518,22 @@ def test_38_the_queue_says_what_is_too_large_for_this_computer(tmp_path):
     assert not (tmp_path / "never").exists()
 
 
+def test_hydrogens_go_to_neutron_bond_lengths():
+    """Only hydrogens on carbon, nitrogen and oxygen move, along their bonds, also across the edge of the cell."""
+    from ase import Atoms
+    u = np.array([1.0, 2.0, 2.0]) / 3; X = np.array([[0.2, 5, 5], [9.4, 5, 5], [5, 5, 5], 5 + 0.86 * u, [5, 2, 2], [5, 2, 2.82], [2, 8, 8], [2, 8, 9.2], [8, 8, 8], [8, 8, 9.6]]); a = Atoms("CHNHOHBHZrH", positions=X, cell=[10, 10, 10], pbc=True); b = heavy.normal(a)
+    d = [b.get_distance(i, i + 1, mic=True) for i in range(0, 10, 2)]; assert np.allclose(d, [1.089, 1.015, 0.993, 1.2, 1.6], atol=1e-9) and np.array_equal(a.positions, X) and np.allclose(b.positions[::2], X[::2]) and np.allclose((b.positions[3] - 5) / 1.015, u)
+    assert np.allclose(heavy.normal(b).positions, b.positions)          # a second time nothing moves
+
+
+def test_uma_is_held_against_dft_wherever_both_were_run(tmp_path):
+    s = Heavy(tmp_path, 3); off = {("HMF", 0): 9.0, ("levulinic_acid", 0): 6.0, ("HMF", 1): -3.0}; s.work = lambda s_, i, task, g: dict(energy_kJ_mol=-50.0, uma_minus_dft_kJ_mol=off[g, k]) if task == "dft" and (g, k := [r["id"] for r in s.ranking].index(i)) in off else dict(not_assessed="too large", kind="not applicable") if task == "dft" else dict(energy_kJ_mol=-50.0)
+    heavy.run(s, 0, tmp_path, work=s.work); assert heavy.agreement(s) is None and "No ranked framework has both yet" in (tmp_path / "heavy_computation.md").read_text()
+    heavy.run(s, 1, tmp_path, work=s.work); a = heavy.agreement(s); assert (a["energies"], a["frameworks"], a["leads"], a["largest_kJ_mol"], a["lead_rms_kJ_mol"], a["limit_kJ_mol"]) == (3, 2, 1, 9.0, 3.0, 5.7) and abs(a["rms_kJ_mol"] - 42 ** 0.5) < 1e-9
+    assert "In 3 energies of 2 ranked frameworks UMA is off by 6.5 kJ/mol (root mean square), 9.0 at most" in (t := (tmp_path / "heavy_computation.md").read_text()) and "does not hold in general" in t
+    assert "keeps to it here as well" in heavy.agreed(dict(a, rms_kJ_mol=5.0))
+
+
 def test_finished_dft_runs_are_read_whatever_the_memory_estimate_says(tmp_path, monkeypatch):
     b = dict(symbols=["C"] * 290 + ["O", "H", "H"], n_host=290, cell=[24.3, 24.3, 24.3, 90, 90, 90], xyz=np.random.default_rng(0).random((293, 3)).tolist(), energy_kJ_mol=-40.0); E = dict(complex=-10.02, host_full_basis=-7.0, guest_full_basis=-3.0)
     J = {t: x for t, x in ml.cp2k_jobs({"x": b}).items() if t.endswith(("complex", "full_basis"))}; assert len(J) == 3
@@ -985,6 +1001,13 @@ def test_the_statement_on_simulation_follows_the_record(monkeypatch):
     monkeypatch.setattr(heavy.prov, "load", load); assert "has not been run" in heavy.simulation()
     had["r"] = r((True, 0.2), (False, -1.0)); assert "passes on ZIF-8 and fails on NU-1000, where HMF binds 10 times too strongly" in heavy.no_gcmc()
     had["r"] = r((True, 0.2), (True, -0.3)); assert "right concentration range in both frameworks, for HMF alone" in heavy.simulation()
+
+
+def test_openings_are_measured_again_with_normal_hydrogens(monkeypatch):
+    import random; from types import SimpleNamespace as N; w = pores.width(); got = {"a": dict(limiting_A=w - 0.1), "b": dict(limiting_A=w + 0.1), "c": dict(not_assessed="x")}; at = dict(a=w, b=w + 0.29, c=w + 0.1, d=w + 0.31, e=w - 0.01)
+    s = N(ranking=[dict(id=i) for i in at], opening={i: dict(limiting_A=v) for i, v in at.items()}, st=N(all=lambda stage, only: [(k, v) for k, v in got.items() if k in only]), db="", workers=1, limits=dict(zeo_s=1)); monkeypatch.setattr(gate.store, "compute", lambda *a, **k: None)
+    a, n, L = gate.hydrogens(s, 10, random.Random(0)); assert (a, n, L) == (3, 2, ["a"])
+    t = report.short_bonds(dict(passing_by_less_than_0_3_A=2355, measured_with_normal_hydrogens=300, narrower_than_HMF_then=["x"] * 83)); assert "2,355 ranked frameworks pass by less than 0.3 A. Of 300 random ones, 83 would be narrower" in t and "about 650 of all ranked frameworks" in t
 
 
 def test_duplicates_near_a_limit_are_measured_on_their_own(monkeypatch):

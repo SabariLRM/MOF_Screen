@@ -256,6 +256,10 @@ corrections:
     was: "Estimated from the volume of the cell: 14.0 GiB for TUDPUH, just under the limit of 14.4"
     now: "Estimated from the points of the density grid. TUDPUH's cell is slanted and needs 27 million of them, as many as a cube with 1.4 times its volume. The formula gives 18.5 GiB, and 18 to 19 were seen"
     effect: "The computer moved memory to disk, free disk fell to 7 GiB, and the queue stopped at rank 12. TUDPUH keeps its DFT value for HMF, which was finished, and gets none for levulinic acid and water. No verdict or rank depends on it."
+  - what: Hydrogens in the binding estimates
+    was: "Left where the crystal file has them. X-rays place most of them about 0.14 A too close to their atoms, and UMA reacts strongly to that"
+    now: "Moved along their bonds to the mean lengths from neutron diffraction (10.1107/S0108768110012048) before anything is calculated"
+    effect: "At the same places in ZIF-8 HMF went from -89.4 to -66.1 kJ/mol with UMA and from -72.1 to -70.9 with DFT. All binding estimates were calculated again. No verdict or rank depends on them."
 # Keyed by the benchmark's names. A rejected positive without an entry stops the benchmark stage.
 investigations:
   ZIF-8:

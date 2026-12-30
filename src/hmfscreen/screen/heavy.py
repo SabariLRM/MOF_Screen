@@ -3,7 +3,8 @@
 Every number from here is an UNVALIDATED BINDING ESTIMATE. It is added beside the ranking and never changes it.
 
 bind   One method for all three molecules. The classical model finds places in the rigid, dry framework (up to three shapes of the
-       molecule); the machine-learned potential UMA picks among the best of them and relaxes the molecule there. The energy
+       molecule); the machine-learned potential UMA picks among the best of them and relaxes the molecule there. The framework's
+       hydrogens are first moved to the bond lengths that neutron diffraction finds. The energy
        is that of framework and molecule together minus that of the same atoms with every link between the two cut. No solvent, no
        strain of the molecule, no zero-point energy, 0 K. This recipe came within its limit of PBE-D3(BJ) for these three
        molecules in ZIF-8 and UiO-66 (results/ml_dft.json); it has failed both measured isotherms, so it is not a prediction of uptake.
@@ -20,6 +21,7 @@ from pathlib import Path
 import numpy as np
 from ase.data import atomic_numbers, covalent_radii
 from ase.geometry import cellpar_to_cell
+from ase.neighborlist import neighbor_list
 from .. import db, dft, guests, ml, prov, raspa, sampling, widom
 from ..framework import RVDW
 from . import judge, pores, props, store
@@ -28,6 +30,7 @@ from .settings import cfg, key, say
 GUESTS = ("HMF", "levulinic_acid", "water")
 LABEL = "UNVALIDATED BINDING ESTIMATE"
 CUTOFF_RY = 500          # plane-wave cutoff of the inputs that dft.cp2k() writes
+XH = {"C": 1.089, "N": 1.015, "O": 0.993}          # A, mean bond lengths to hydrogen from neutron diffraction, 10.1107/S0108768110012048
 WHY_NOT = {"levulinate": "At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions."}
 
 
@@ -54,13 +57,23 @@ def tasks() -> list: return [("bind", g) for g in GUESTS] + [("dft", g) for g in
 
 def keys(s) -> dict:
     """What a stored heavy result depends on besides the structure."""
-    g, l = prov.sha256(prov.ROOT / "results/guests.json"), limits(); b = key(bind, start, box, sampling, sampling.SRC, widom, widom.SRC, props.lj, props.UFF, raspa.framework_lj, raspa.spce, prov.sha256(prov.ROOT / "bin/uma_run.py"), prov.cfg("uma")["sha256"], prov.cfg("uma")["task"], g, l["widest_image_A"], l["uma_atoms"], s.key["pacman"])
+    g, l = prov.sha256(prov.ROOT / "results/guests.json"), limits(); b = key(bind, normal, XH, start, box, sampling, sampling.SRC, widom, widom.SRC, props.lj, props.UFF, raspa.framework_lj, raspa.spce, prov.sha256(prov.ROOT / "bin/uma_run.py"), prov.cfg("uma")["sha256"], prov.cfg("uma")["task"], g, l["widest_image_A"], l["uma_atoms"], s.key["pacman"])
     return {("bind", x): b for x in GUESTS} | {("dft", x): key(b, single_points, dft.cp2k, dft.parse, too_big, memory, grid_points, l["dft_atoms"], l["dft_memory_GiB"], sorted(dft.CLOSED_SHELL)) for x in GUESTS}
 
 
 def box(f, q) -> tuple:
     """The cell repeated until a molecule cannot touch its own images, with its charges."""
     w = 1 / np.linalg.norm(np.linalg.inv(f.cell), axis=0); m = np.maximum(1, np.ceil(limits()["widest_image_A"] / w)).astype(int); return f.atoms.repeat(tuple(int(x) for x in m)), np.tile(q, int(np.prod(m)))
+
+
+def normal(a):
+    """The framework with every hydrogen on carbon, nitrogen or oxygen moved along its bond to the length that neutron diffraction finds. X-rays see a hydrogen's electrons, which lean
+    towards its neighbour, so most crystal files have it 0.1 to 0.15 A too close. That misleads UMA: in ZIF-8 the energy of HMF changed by 23 kJ/mol through it, with DFT by 1 (dev/hydrogen_test.py)."""
+    a, s = a.copy(), np.array(a.get_chemical_symbols()); i, j, d, v = neighbor_list("ijdD", a, 1.35); X = a.positions.copy(); best = {}
+    for t in np.flatnonzero((s[i] == "H") & np.isin(s[j], list(XH))):
+        if d[t] < best.get(i[t], (9.0,))[0]: best[i[t]] = (d[t], t)
+    for h, (_, t) in best.items(): X[h] += v[t] * (1 - XH[s[j[t]]] / d[t])
+    a.positions = X; return a
 
 
 def start(ex, path, guest, most=20) -> list:
@@ -87,7 +100,7 @@ def uma(*a, **k) -> dict:
 
 def bind(text, q, guest) -> dict:
     """The binding estimate of one molecule in one framework."""
-    f = pores.load(text); a, q = box(f, np.array(q)); n = len(a)
+    f = pores.load(text); a, q = box(f, np.array(q)); a, n = normal(a), len(a)
     if n > limits()["uma_atoms"]: raise NotPossible(f"{n} atoms in the cell that keeps a molecule away from its images, more than the {limits()['uma_atoms']} this computer's memory takes")
     with tempfile.TemporaryDirectory(prefix="bind_") as d, props.every_element(), ProcessPoolExecutor(8, initializer=props.extend) as ex:
         p = Path(d, "host.cif"); p.write_text(db.cif_text(a, q, "host")); G = start(ex, str(p), guest)
@@ -99,7 +112,7 @@ def bind(text, q, guest) -> dict:
         v = a.positions - m[j]; v -= np.rint(v @ inv) @ np.array(a.cell); t = np.linalg.norm(v, axis=1) - np.array([RVDW[y] for y in a.get_chemical_symbols()]) - RVDW[s]; k = int(t.argmin())
         if t[k] < 0: near.append((round(float(np.linalg.norm(v[k])), 2), f"{s}{j + 1}-{sym[k]}"))
     return dict(label=LABEL, energy_kJ_mol=float(r["energy"][0] - r["apart"][0]), converged=bool(r["fmax_eV_A"][0] <= limits()["force_eV_A"]), largest_force_eV_A=float(r["fmax_eV_A"][0]), steps=int(r["steps"][0]), before_relaxing_kJ_mol=float(e[b]), classical_at_start_kJ_mol=G[b][0], starts=len(G), shape=G[b][2], atoms=n, cell=np.round(a.cell.cellpar(), 6).tolist(),
-                symbols=sym, n_host=n, xyz=np.round(x, 5).tolist(), contacts_inside_van_der_Waals_radii=[f"{t} {d} A" for d, t in sorted(near)[:8]], method="UMA uma-s-1p2p1, task odac, links between framework and molecule cut for the zero; molecule relaxed in the rigid framework from the best of the classical placements", protonation="neutral molecule", solvent="none")
+                symbols=sym, n_host=n, xyz=np.round(x, 5).tolist(), contacts_inside_van_der_Waals_radii=[f"{t} {d} A" for d, t in sorted(near)[:8]], method="UMA uma-s-1p2p1, task odac, links between framework and molecule cut for the zero; the framework's hydrogens at neutron bond lengths; molecule relaxed in the rigid framework from the best of the classical placements", protonation="neutral molecule", solvent="none")
 
 
 def touching(b) -> str | None:
@@ -247,6 +260,21 @@ def progress(s) -> dict:
     return dict(highest_rank_complete=full, highest_rank_with_binding_estimates=k, next=nxt, ranked=len(s.ranking), jobs=len(s.ranking) * len(tasks()), jobs_done=sum(done(r, t) for r in s.ranking for t in tasks()))
 
 
+def agreement(s) -> dict | None:
+    """How far UMA is from DFT in the frameworks where the queue did both, each energy and the lead of HMF over levulinic acid."""
+    D = {g: {r["id"]: x["uma_minus_dft_kJ_mol"] for r in s.ranking if s.heavy_have["dft", g].get(r["id"]) == s.heavy_keys["dft", g] and "uma_minus_dft_kJ_mol" in (x := s.st.get(f"dft_{g}", r["id"]) or {})} for g in GUESTS}
+    d = [v for x in D.values() for v in x.values()]; lead = [D["HMF"][i] - D["levulinic_acid"][i] for i in D["HMF"].keys() & D["levulinic_acid"].keys()]; rms = lambda v: float(np.sqrt(np.mean(np.square(v)))) if v else None
+    return dict(energies=len(d), frameworks=len(set().union(*D.values())), rms_kJ_mol=rms(d), largest_kJ_mol=max(map(abs, d)), leads=len(lead), lead_rms_kJ_mol=rms(lead), limit_kJ_mol=prov.cfg("thresholds")["ml_energy_error"]["value_kJ_mol"]) if d else None
+
+
+def agreed(a) -> str:
+    """The same in words."""
+    if not a: return "**UMA against DFT.** No ranked framework has both yet."
+    t = f"**UMA against DFT.** In {a['energies']} energies of {a['frameworks']} ranked framework{'s' * (a['frameworks'] > 1)} UMA is off by {a['rms_kJ_mol']:.1f} kJ/mol (root mean square), {a['largest_kJ_mol']:.1f} at most. The limit it was held to in ZIF-8 and UiO-66 is {a['limit_kJ_mol']:g}, "
+    t += "so it keeps to it here as well." if a["rms_kJ_mol"] <= a["limit_kJ_mol"] else "so the agreement found there does not hold in general."
+    return t + (f" The lead of HMF over levulinic acid is off by {a['lead_rms_kJ_mol']:.1f} kJ/mol in {a['leads']} frameworks; smaller differences between the two mean nothing." if a["leads"] else "")
+
+
 def listing(s, out) -> None:
     """heavy_computation_queue.csv and its summary, as things stand."""
     from . import outputs
@@ -258,9 +286,9 @@ def listing(s, out) -> None:
         if t == ("bind", "levulinic_acid") and v["cases"]["B"]["status"] == judge.PASS: rows.append(dict(rows[-1], operating_case="pH 7", molecule="levulinate", status="not applicable", result_kJ_mol_UNVALIDATED=None, checkpoint=None, reason=WHY_NOT["levulinate"], seconds=None, finished=None))
     outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); R = sorted(s.ranking, key=lambda r: r["rank"]); big = [(k, sum(hopeless(s, r["id"]) is not None for r in R[:k])) for k in dict.fromkeys((10, 25, 100, len(R))) if k <= len(R)] if R else []; note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows); ions = sum(x["molecule"] == "levulinate" for x in rows)
     outputs.text(out / "heavy_computation.md", "\n".join(["# Heavy calculations", "", f"Every energy here is an {LABEL}. It stands beside the ranking and never changes it.", "",
-        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap, but it failed both measured isotherms, so it does not predict uptake.",
+        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The framework's hydrogens are first moved to the bond lengths that neutron diffraction finds (10.1107/S0108768110012048), because X-rays place them about 0.14 A too close to their atoms, which misleads UMA. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap, but it failed both measured isotherms, so it does not predict uptake.",
         "- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.",
-        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
+        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", f"- {agreed(agreement(s))}", "- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
         *([f"- Too large for a binding estimate on this computer (more than {limits()['uma_atoms']:,} atoms): " + ", ".join(f"{b:,} of {'the first ' if k < len(R) else 'all '}{k:,}" for k, b in big) + " ranked frameworks."] if any(b for _, b in big) else []),
         f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
         *([f"- Machine: {told(note['machine'])}."] if note.get("machine") else []), f"- {no_gcmc()}", f"- {WHY_NOT['levulinate']}", ""]))

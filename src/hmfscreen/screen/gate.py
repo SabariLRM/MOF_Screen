@@ -9,7 +9,7 @@ from __future__ import annotations
 import json, math, random, subprocess, sys, time
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from .. import prov
+from .. import db, prov
 from . import baseline, discover, evidence, heavy, judge, outputs, pores, protect, report, store
 from .settings import cfg, key, limit, say
 
@@ -117,13 +117,26 @@ def twins(s, n, rng) -> tuple:
     got = [(c, i, s.opening[i]["verdict"], pores.settle(own[c]["limiting_A"], 0.0, 0.0)) for c, i in L if "limiting_A" in own.get(c, {})]; return len(got), [x for x in got if x[2] != x[3]]
 
 
+def do_normal(job):
+    """The opening of a framework with its hydrogens at the bond lengths that neutron diffraction finds."""
+    a = heavy.normal(pores.load(store.reader(job[0]).cif(job[1])).atoms); a.info.clear(); return pores.diameters(db.cif_text(a), "full")
+
+
+def hydrogens(s, n, rng) -> tuple:
+    """Zeo++ takes hydrogens where the file has them, and X-rays place them too close to their atoms. How many ranked frameworks pass by less than 0.3 A, how many of these a random sample measured again with
+    normal bond lengths, and which of those would be narrower than HMF."""
+    w = pores.width(); near = sorted(r["id"] for r in s.ranking if w <= s.opening[r["id"]]["limiting_A"] < w + 0.3); L = rng.sample(near, min(n, len(near)))
+    store.compute(s.st, "diameters_normal", [(i, (s.db, i)) for i in L], do_normal, key(do_normal, heavy.normal, heavy.XH, baseline.diameters_key()), s.workers, s.limits["zeo_s"]); got = {i: x["limiting_A"] for i, x in s.st.all("diameters_normal", set(L)) if "limiting_A" in x}
+    return len(near), len(got), [i for i in L if got.get(i, w) < w]
+
+
 def final(s) -> dict:
     """After the full run: counts, protected files, every original, and a random sample of verdicts that rested on a quick Zeo++ value."""
     from . import main
     rng = random.Random(1); quick = sorted(i for i, z in s.opening.items() if z.get("accuracy") in ("quick", "S4")); take = rng.sample(quick, min(300, len(quick))); store.compute(s.st, "diameters", [(i, (s.db, i)) for i in take], main.do_diameters, baseline.diameters_key(), s.workers, s.limits["zeo_s"])
     full = dict(s.st.all("diameters", set(take))); wrong = [i for i in take if "limiting_A" in full[i] and pores.settle(full[i]["limiting_A"], 0.0, 0.0) != s.opening[i]["verdict"]]; tried = sum("limiting_A" in full[i] for i in take)
     beside = baseline.beside(s, s.out / "validation")
-    r = dict(finished=time.strftime("%Y-%m-%d %H:%M"), core2024_unexplained=beside.get("unexplained"), does_not_add_up=reconcile(s, s.files), protected_changed=protect.changed(), baseline_changed=protect.changed("baseline"), originals_changed=originals(s, s.files), originals_checked=len(s.files), quick_verdicts_repeated=tried, quick_verdicts_wrong=wrong, duplicates_measured_alone=(t := twins(s, 300, rng))[0], duplicates_with_another_verdict_alone=t[1]); prov.write_json(s.out / "integrity.json", r)
+    r = dict(finished=time.strftime("%Y-%m-%d %H:%M"), core2024_unexplained=beside.get("unexplained"), does_not_add_up=reconcile(s, s.files), protected_changed=protect.changed(), baseline_changed=protect.changed("baseline"), originals_changed=originals(s, s.files), originals_checked=len(s.files), quick_verdicts_repeated=tried, quick_verdicts_wrong=wrong, duplicates_measured_alone=(t := twins(s, 300, rng))[0], duplicates_with_another_verdict_alone=t[1], passing_by_less_than_0_3_A=(h := hydrogens(s, 300, rng))[0], measured_with_normal_hydrogens=h[1], narrower_than_HMF_then=h[2]); prov.write_json(s.out / "integrity.json", r)
     line = lambda ok, a, b: f"- {'pass' if ok else '**FAIL**'}: {a if ok else b}"
     outputs.text(s.out / "integrity.md", "\n".join(["# Integrity after the full run", "", r["finished"], "", line(not r["does_not_add_up"], "files, structures, checks and ranks add up", "; ".join(r["does_not_add_up"])), line(not r["protected_changed"], "UMA's code, weights and geometries and the CP2K inputs and outputs have the recorded SHA-256", ", ".join(r["protected_changed"])),
-        line(not r["baseline_changed"], "the baseline results have the recorded SHA-256", ", ".join(r["baseline_changed"][:10])), line(not r["originals_changed"], f"all {r['originals_checked']:,} source CIFs hashed again, none changed", ", ".join(r["originals_changed"][:10])), line(not wrong, f"{tried} random structures settled by a quick Zeo++ value were run again at full accuracy, and every verdict stood", f"{len(wrong)} of {tried} quick verdicts were wrong: {', '.join(wrong[:10])}"), *([line(not beside["unexplained"], "every entry of the original screen has its old verdict or a reason why not (`validation/core2024_full_run_differences.csv`)", ", ".join(beside["unexplained"][:10]))] if beside else []), f"- note: {report.shared(r)}", ""])); say((s.out / "integrity.md").read_text()); return r
+        line(not r["baseline_changed"], "the baseline results have the recorded SHA-256", ", ".join(r["baseline_changed"][:10])), line(not r["originals_changed"], f"all {r['originals_checked']:,} source CIFs hashed again, none changed", ", ".join(r["originals_changed"][:10])), line(not wrong, f"{tried} random structures settled by a quick Zeo++ value were run again at full accuracy, and every verdict stood", f"{len(wrong)} of {tried} quick verdicts were wrong: {', '.join(wrong[:10])}"), *([line(not beside["unexplained"], "every entry of the original screen has its old verdict or a reason why not (`validation/core2024_full_run_differences.csv`)", ", ".join(beside["unexplained"][:10]))] if beside else []), f"- note: {report.shared(r)}", f"- note: {report.short_bonds(r)}", ""])); say((s.out / "integrity.md").read_text()); return r

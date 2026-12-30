@@ -1,0 +1,3 @@
+# CoRE MOF 2024 in the full run
+
+**The same entries beside the other collections.** The comparison above judges each entry by its own file. In the full run other collections add what they know about the same crystals, for example that ions or other parts were taken out of a file, and files that repeat a structure share one verdict. Then 278 entries pass at pH 2.2 and 706 at pH 7, against 303 and 781 on their own. By reason, at pH 7: review margin 228, ions missing 87, charge rule 46, unbound molecules 22, stability 18, flexibility 14, parts apart 5, placement search 2, structure check 2, MOFChecker 1, hydrogens or ions misdrawn 1, disorder 1. Every difference from the original verdicts is explained in `validation/core2024_full_run_differences.csv`. Unexplained: none.

@@ -91,18 +91,18 @@
   }
  ],
  "log": {
-  "directories_searched": 50,
+  "directories_searched": 52,
   "left_out": {
-   "results": 20,
+   "results": 508,
    ".venv": 8,
    "opt": 227,
    "competition": 1
   },
   "article_numbering_rule": {
-   "tested": 2390,
-   "right": 2373
+   "tested": 2625,
+   "right": 2606
   },
-  "seconds": 61.5,
+  "seconds": 63.1,
   "since_last_run": {
    "added": 0,
    "removed": 0,
@@ -110,6 +110,7 @@
    "added_first": [],
    "removed_first": [],
    "changed_first": []
-  }
+  },
+  "papers_from_the_same_crystal": 2276
  }
 }

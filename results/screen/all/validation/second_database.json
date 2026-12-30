@@ -2,9 +2,9 @@
  "entries": 20,
  "unique": 20,
  "status": {
-  "REVIEW": 5,
-  "FAIL": 8,
-  "PASS": 7
+  "FAIL": 11,
+  "PASS": 4,
+  "REVIEW": 5
  },
  "median_difference_A": 1.2451100000000004,
  "largest_difference_A": 4.194850000000001,

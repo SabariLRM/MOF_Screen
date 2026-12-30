@@ -277,7 +277,10 @@
     ]
    }
   },
-  "flexibility_override": false
+  "flexibility_override": false,
+  "opens_for_smaller_guests": false,
+  "missing": null,
+  "apart": false
  },
  "stability": {
   "A": {
@@ -408,6 +411,35 @@
    "strict_attempts": 1098,
    "seconds": 0.02
   },
+  "net": {
+   "core": "f91ccb9942a12477",
+   "nets": 1,
+   "net": "0b5c3b5df653d5a5",
+   "sequence": [
+    6,
+    18,
+    38,
+    66,
+    102,
+    146,
+    198,
+    258,
+    326,
+    402,
+    486,
+    578,
+    678,
+    786,
+    902,
+    1026,
+    1158,
+    1298,
+    1446,
+    1602
+   ],
+   "kinds_of_metal_site": 1,
+   "seconds": 0.04
+  },
   "geometry": {
    "largest_cavity_A": 7.27511,
    "limiting_A": 6.29624,
@@ -462,6 +494,10 @@
     2
    ],
    "seconds": 0.58
+  },
+  "without_metal": {
+   "rank": 0,
+   "seconds": 0.02
   },
   "acid": {
    "HMF": {
@@ -670,7 +706,7 @@
     -0.20824
    ],
    "tool": "PACMAN-charge 1.4.2, DDEC6, seed 0",
-   "seconds": 0.36
+   "seconds": 0.18
   },
   "eqeq": {
    "q": [
@@ -843,50 +879,67 @@
    "seconds": 0.29
   },
   "water": {
-   "henry_mol_kg_Pa": 0.011106433053821953,
-   "henry_err": 0.0016754642549600322,
-   "u_ads_K": -5924.299061262158,
-   "n_eff": 38.94293877631606,
+   "henry_mol_kg_Pa": 0.011106085153854677,
+   "henry_err": 0.0016753847811208649,
+   "u_ads_K": -5924.276814571142,
+   "n_eff": 38.94398380463371,
    "insertions": 1600000,
-   "accepted_fraction": 0.27390875,
+   "accepted_fraction": 0.2749,
    "seed": 1,
    "converged": true,
-   "dry": 1.9544253968441299,
-   "dry_error": 0.06551562297536088,
+   "dry": 1.9544390009780368,
+   "dry_error": 0.06551456750292801,
    "potential_V": {
-    "mean": 0.9091733426372348,
-    "sd": 0.15446138710065344,
-    "lowest": -0.27253752738247417,
-    "highest": 1.2788297853355373,
+    "mean": 0.9091733353401678,
+    "sd": 0.15446147632506083,
+    "lowest": -0.27253841316643607,
+    "highest": 1.2788295626566146,
     "points": 3000
    },
-   "seconds": 7.67
+   "seconds": 0.91
   },
   "water_eqeq": {
-   "henry_mol_kg_Pa": 0.0003060161611994734,
-   "henry_err": 0.00014908113224941784,
-   "u_ads_K": -5365.680535292781,
-   "n_eff": 4.216993654244193,
+   "henry_mol_kg_Pa": 0.00030603092657341624,
+   "henry_err": 0.0001490923419806564,
+   "u_ads_K": -5365.715897447524,
+   "n_eff": 4.21677613037381,
    "insertions": 1600000,
-   "accepted_fraction": 0.274494375,
+   "accepted_fraction": 0.2750875,
    "seed": 1,
    "converged": false,
-   "dry": 3.5142556371314457,
-   "dry_error": 0.21157416274367177,
-   "seconds": 7.4
+   "dry": 3.5142346827945787,
+   "dry_error": 0.2115798626669132,
+   "seconds": 0.88
+  },
+  "water_eqeq_sites": {
+   "henry_mol_kg_Pa": 0.00038947448691705887,
+   "henry_err": 5.043947442950096e-06,
+   "u_ads_K": -5497.4123541156405,
+   "n_eff": 10662.862086095121,
+   "insertions": 1150000,
+   "sites": 500,
+   "rounds": 3,
+   "seed": 1,
+   "converged": true,
+   "dry": 3.4095209861404325,
+   "dry_error": 0.005624395474073087,
+   "seconds": 2.21
   }
  },
  "result_keys": {
   "opening": "4567e71ee92e1da9",
   "fit": "0059395d5869e89d",
+  "net": "1aa58d445fdd90a6",
   "geometry": "6171ee94cb8db403",
   "contacts": "5a45da9de18352c6",
   "room": "60914fa5afc07b4c",
+  "without_metal": "2858b669ffdd653c",
   "acid": "27fed77f2617decb",
-  "pacman": "d4d02eb6654636dc",
+  "pacman": "84ac0a74f5e5bbe8",
   "eqeq": "1ce9d1a880bc197c",
-  "water": "f533fc0411d49fe2",
-  "water_eqeq": "c85b14c14791e361",
+  "water": "51627247bb54396e",
+  "water_eqeq": "5c07d866ef48ab5a",
+  "water_eqeq_sites": "becd090b66196080",
   "clean": "f3ac4d8e4355c6d1"
  }
 }

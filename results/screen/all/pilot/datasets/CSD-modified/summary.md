@@ -18,4 +18,4 @@ Made: 4. Hypothetical: 0. Not established: 0.
 | rank | name or source identifier | metals | tier |
 |---:|---|---|---:|
 | 3 | CAVRAU | Zn | 1 |
-| 10 | KUDLUR | Dy Cu | 3 |
+| 8 | KUDLUR | Dy Cu | 3 |

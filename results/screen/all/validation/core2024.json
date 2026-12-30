@@ -2,22 +2,32 @@
  "entries": 1472,
  "kinds": {
   "A": {
-   "same": 1370,
-   "review margin": 61,
-   "unbound molecules": 18,
-   "charge rule": 17,
-   "structure check": 4,
+   "same": 1337,
+   "review margin": 74,
+   "ions missing": 4,
+   "unbound molecules": 16,
+   "charge rule": 12,
+   "stability": 14,
+   "hydrogens or ions misdrawn": 1,
+   "parts apart": 7,
    "placement search": 1,
+   "structure check": 2,
+   "flexibility": 3,
    "disorder": 1
   },
   "B": {
-   "same": 1168,
-   "charge rule": 44,
-   "review margin": 227,
-   "unbound molecules": 25,
+   "same": 1129,
+   "review margin": 228,
+   "ions missing": 10,
+   "unbound molecules": 22,
+   "charge rule": 34,
    "MOFChecker": 1,
-   "structure check": 4,
+   "hydrogens or ions misdrawn": 1,
+   "parts apart": 12,
+   "stability": 18,
    "placement search": 2,
+   "flexibility": 12,
+   "structure check": 2,
    "disorder": 1
   }
  },
@@ -27,16 +37,16 @@
  "within_0_01_A": 92,
  "within_0_1_A": 100,
  "far": [],
- "near_a_limit": 330,
- "near_a_limit_within_0_1_A": 328,
+ "near_a_limit": 322,
+ "near_a_limit_within_0_1_A": 321,
  "passing": {
   "A": {
    "baseline": 291,
-   "now": 316
+   "now": 303
   },
   "B": {
    "baseline": 786,
-   "now": 835
+   "now": 781
   }
  }
 }

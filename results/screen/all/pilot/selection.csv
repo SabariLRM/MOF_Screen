@@ -4,7 +4,7 @@ drawn,dataset,part,file,structure
 3,CSD_MOF_Collection-2,,dataset/CSD_MOF_Collection-2/cuwzif_P1_H.cif,Sd82929b3a85ade2
 4,SI,NCR,dataset/SI/NCR/d4dt01568a2_FSR_pacman.cif,S404e01ee0040be2
 5,benchmark_cif,,data/benchmark_cif/NU-1000_as_measured.cif,Sde1248e48e43794
-6,coremof2024,SI/NCR/both,data/coremof2024/SI/NCR/both/c8ce00653a2_3_ASR_pacman.cif,S25c9ead64a93b68
+6,coremof2024,SI/NCR/both,data/coremof2024/SI/NCR/both/c8ce00653a2_3_ASR_pacman.cif,S48d01aef6414315
 7,hmof_sample,,data/hmof_sample/hMOF-5053197.cif,S424309cc499cc68
 8,litmof_db_ccdc,FSR/neutral,dataset/litmof_db_ccdc/FSR/neutral/XIDBAP.cif,Sf2839309aea0a4e
 9,CSD-modified,cifs/CR/ASR,dataset/CSD-modified/cifs/CR/ASR/2012[Zn][crs]3[ASR]1.cif,S5a3d14c13721646

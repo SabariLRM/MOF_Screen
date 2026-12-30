@@ -32,9 +32,9 @@
   "results/dft.json": "534c54ecc5348a0c3268baf7e702b009210af7ce7e934b6e04ce95e05beb4048",
   "results/benchmark.json": "8683149b2ba4acfb3da4699669213b14c3137faf8f335d696b4d3affc45080f8",
   "results/screen/all/summary.json": "6cfef7c5274e2b24dea3b01fd87d0a9e05e9937fc853f304dd6025749e8a637d",
-  "results/screen/all/ranking.csv": "0a522465101f84af7973e95e37f716b783acaa4d6184482031aad1c0042c632b",
+  "results/screen/all/ranking.csv": "b50969fe7ca3f0db080b7f8fd98af4da276d79b91b0c5bd9afd79b26886de769",
   "config/benchmark.yaml": "ddcf314d1c444d03ad09884124e0806033a872b4c0e87e173335d1424e86bd40",
-  "config/findings.yaml": "e6dd9391aea3b639e1783fd12f7aa9b99afdb4ec239477d7085593598dffa2b6",
+  "config/findings.yaml": "f3fb53e153de446b6487eb3bb800a2e8ec3d81b01d4c4c0b417c5fc6203ab3bc",
   "config/literature.yaml": "1ef6a02816d0b5854c4836390c97ee649c53cd0674b01c779fa346ca2a357ae2",
   "config/notes.yaml": "b11d32b7376c893291325799b029c6402549f24aeeeeade6a7b8632332f18c4a",
   "config/operating.yaml": "01066a3c4822c772b8071448c8e13988f5eb78199a04731500966ed38b9c3db5",
@@ -97,19 +97,19 @@
     "sha256": "f7ce269de12abfceb486f1446842866743adb397d0b6bd238935663b7898ffa1"
    },
    "corrections": {
-    "rows": 64,
-    "sha256": "5414aa78cb39400949ba0f2ba2f6fa2db6e51920ad53fc23c68431e648a51850"
+    "rows": 67,
+    "sha256": "59651530568c235b653448a2a1fb68e34e63c25cfd73eeb41aa0f6d79c8e3710"
    },
    "verification": {
     "rows": 24,
     "sha256": "66dd84dc2ed27243b762f73ca23f753f411c1bb02a7345d58e86d07ba39363c5"
    },
    "REPORT.md": {
-    "words": 16634,
-    "sha256": "08ed2571a50809779b4dff4db95f4385fa7fcde5731fffae69c6d5995d8d3011"
+    "words": 16933,
+    "sha256": "93989d00c72125a6214385b0ed8dcb752421b4696c06aabb2d6a7344564fc984"
    }
   }
  },
  "falsified_if": "A record it draws on is out of date, or a sentence states something the records do not support. Either stops the stage.",
- "written_at": "2026-12-29T23:53:04+00:00"
+ "written_at": "2026-12-30T08:47:23+00:00"
 }

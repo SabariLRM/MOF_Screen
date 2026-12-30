@@ -6,15 +6,14 @@ Folder `dataset/CSD_MOF_Collection`, version v601, licence: CC BY-NC-SA 4.0 (REA
 
 | | structures | pH 2.2 | pH 7 |
 |---|---:|---:|---:|
-| PASS | 1 | 0 | 1 |
+| PASS | 0 | 0 | 0 |
 | FAIL | 0 | 1 | 0 |
-| REVIEW | 0 | 0 | 0 |
+| REVIEW | 1 | 0 | 1 |
 | COULD NOT ASSESS | 0 | 0 | 0 |
 
 Made: 0. Hypothetical: 0. Not established: 1.
 
-1 ranked frameworks have a structure in this collection. The first ten, by their rank in the whole set:
+0 ranked frameworks have a structure in this collection. The first ten, by their rank in the whole set:
 
 | rank | name or source identifier | metals | tier |
 |---:|---|---|---:|
-| 9 | WEBKOD | Cd | 3 |

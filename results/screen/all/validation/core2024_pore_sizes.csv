@@ -118,6 +118,7 @@ entry,chosen_because,table_A,zeo_now_A,difference_A
 2020[Zn][nan]3[ASR]3,close to a limit,4.59756,4.59756,0
 2019[Ce][sql]2[ASR]1,close to a limit,3.02408,3.02408,0
 2020[Mn][nan]3[ASR]1,close to a limit,3.53716,3.53716,0
+2018[Zn][sql]2[ASR]1,close to a limit,4.3484,4.3484,0
 2018[Cu][nan]2[ASR]1,close to a limit,3.48036,3.48036,0
 2019[Zn][dia]3[ASR]1,close to a limit,3.60747,3.60747,0
 2019[Ni][gra]3[ASR]1,close to a limit,3.39356,3.39356,0
@@ -136,7 +137,6 @@ entry,chosen_because,table_A,zeo_now_A,difference_A
 2016[Co][sql]2[ASR]3,close to a limit,4.29506,4.29506,0
 2016[Co][sql]2[ASR]4,close to a limit,3.17045,3.17045,0
 2016[La][sql]2[ASR]1,close to a limit,3.39592,3.39592,0
-2017[Zn][nan]2[ASR]2,close to a limit,4.52526,4.52526,0
 2017[FeCr][hcb]2[ASR]1,close to a limit,4.25753,4.25753,0
 2017[Zn][nan]3[ASR]1,close to a limit,2.91537,2.91537,0
 2017[Cd][sql]2[ASR]3,close to a limit,3.363,3.363,0
@@ -289,7 +289,6 @@ entry,chosen_because,table_A,zeo_now_A,difference_A
 2018[Ni][nan]3[ASR]4,close to a limit,3.55649,3.56004,0.00355
 2019[Zn][hcb]2[ASR]3,close to a limit,3.4784,3.4784,0
 2021[NiGe][pcu]3[ASR]1,close to a limit,3.31052,3.31052,0
-2021[Gd][sql]2[ASR]1,close to a limit,3.61962,3.61962,0
 2021[Co][pcu]3[ASR]1,close to a limit,3.35545,3.35545,0
 2021[Co][ant]3[ASR]1,close to a limit,2.99612,2.99612,0
 2021[Cd][hcb]2[ASR]1,close to a limit,3.56763,3.56763,0
@@ -345,8 +344,6 @@ entry,chosen_because,table_A,zeo_now_A,difference_A
 2024[Cu][sql]2[ASR]1,close to a limit,3.24756,3.24756,0
 2024[Co][sql]2[ASR]1,close to a limit,3.97934,3.97934,0
 2023[Cu][nan]3[ASR]4,close to a limit,4.50685,4.50685,0
-2023[Fe][nan]3[ASR]1,close to a limit,4.18743,4.18743,0
-2024[Cd][sql]2[ASR]1,close to a limit,3.41188,3.41188,0
 2024[Cd][dia]3[ASR]1,close to a limit,4.02753,4.02753,0
 2024[Cd][nan]3[ASR]3,close to a limit,3.22525,3.22525,0
 2023[Gd][nan]3[ASR]1,close to a limit,3.43728,3.43728,0
@@ -365,12 +362,8 @@ entry,chosen_because,table_A,zeo_now_A,difference_A
 2024[Zn][sql]2[ASR]4,close to a limit,4.1972,4.19658,-0.00062
 2024[Zn][hex]3[ASR]1,close to a limit,4.38612,4.38612,0
 2024[Cd][nan]2[ASR]4,close to a limit,4.2365,4.23606,-0.00044
-2024[Zn][srs]3[ASR]1,close to a limit,4.2216,4.2216,0
-2024[Zn][srs]3[ASR]2,close to a limit,4.2195,4.2216,0.0021
-2024[Zn][lig]3[ASR]1,close to a limit,4.33825,4.33719,-0.00106
 2024[Ni][fes]2[ASR]1,close to a limit,4.22577,4.22577,0
 2024[Zn][fes]2[ASR]1,close to a limit,4.42765,4.42765,0
-2023[Zn][nan]3[ASR]18,close to a limit,4.22099,4.22099,0
 2024[In][nan]3[ASR]1,close to a limit,4.28919,4.28919,0
 2012[Co][sqp]3[ASR]2,close to a limit,4.05182,4.05182,0
 2013[Cd][nan]3[ASR]6,close to a limit,4.37718,4.37718,0
@@ -420,12 +413,11 @@ entry,chosen_because,table_A,zeo_now_A,difference_A
 2017[Co][hcb]2[ION]1,close to a limit,4.24936,4.24936,0
 2018[Zn][sql]2[ION]2,close to a limit,3.63212,3.63212,0
 2019[Cd][kgd]2[ION]1,close to a limit,3.45295,3.45295,0
-2019[Zn][sit]3[ION]1,close to a limit,3.70155,3.70155,0
 2019[Cu][sql]2[ION]1,close to a limit,2.98685,2.98685,0
 2019[Nd][fit]3[ION]1,close to a limit,3.41269,3.41269,0
 2019[Nd][kgd]2[ION]1,close to a limit,4.5663,4.5663,0
 2018[Tb][kgd]2[ION]1,close to a limit,2.79377,2.79377,0
-2020[Zn][nan]3[ION]1,close to a limit,3.406,4.433,1.027
 2020[Bi][sql]2[ION]1,close to a limit,3.29543,3.29543,0
 2023[Cu][nan]2[ION]1,close to a limit,4.27311,4.27311,0
+2023[Sr][nan]3[ION]1,close to a limit,4.22489,4.22489,0
 2022[CuSi][ith]3[ION]1,close to a limit,3.04983,3.04983,0

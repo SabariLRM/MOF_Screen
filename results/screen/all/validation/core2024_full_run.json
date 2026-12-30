@@ -1,0 +1,38 @@
+{
+ "kinds": {
+  "A": {
+   "same": 1309,
+   "ions missing": 30,
+   "review margin": 74,
+   "unbound molecules": 16,
+   "charge rule": 17,
+   "stability": 14,
+   "hydrogens or ions misdrawn": 1,
+   "parts apart": 3,
+   "flexibility": 4,
+   "placement search": 1,
+   "structure check": 2,
+   "disorder": 1
+  },
+  "B": {
+   "same": 1045,
+   "ions missing": 87,
+   "review margin": 228,
+   "unbound molecules": 22,
+   "charge rule": 46,
+   "MOFChecker": 1,
+   "flexibility": 14,
+   "hydrogens or ions misdrawn": 1,
+   "stability": 18,
+   "parts apart": 5,
+   "placement search": 2,
+   "structure check": 2,
+   "disorder": 1
+  }
+ },
+ "unexplained": [],
+ "passing": {
+  "A": 278,
+  "B": 706
+ }
+}

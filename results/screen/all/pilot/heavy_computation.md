@@ -2,14 +2,18 @@
 
 Every energy here is an UNVALIDATED BINDING ESTIMATE. It stands beside the ranking and never changes it.
 
-- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT, but it failed both measured isotherms, so it does not predict uptake.
+- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The framework's hydrogens are first moved to the bond lengths that neutron diffraction finds (10.1107/S0108768110012048), because X-rays place them about 0.14 A too close to their atoms, which misleads UMA. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap. UMA fails its test against measured isotherms: with such hydrogens it comes within the limit for NU-1000 but misses ZIF-8's by far, and both have to be met. So it does not predict uptake.
+- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.
 - **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.
-- **Order.** A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.
+- **UMA against DFT.** No ranked framework has both yet.
+- **Starting places.** The queue relaxes only the best of twenty places that the classical model proposes, and that can miss a much better one. In two of the frameworks where HMF and levulinic acid differ most, the weaker molecule was started again from the hydrogen bond that the other had found (`dev/start_test.py`). It gained 20 and 29 kJ/mol: in 437-MOF HMF's lead fell from 27 to 8 kJ/mol, and in ERARUM levulinic acid's lead of 29 vanished. An energy here can therefore be too weak by as much, and the difference between two molecules says nothing about selectivity.
+- **Order.** The queue follows the overall order (`rank` in `ranking.csv`), in which a framework counts that passes at either pH. `rank_pH_2.2` and `rank_pH_7` stand beside it, and `operating_case` in the queue's table names the feeds that a line is for. One calculation serves both feeds, because the molecules are neutral in it; levulinate at pH 7 has its own lines. A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.
 
-- Ranked frameworks: 10. Jobs: 60, of which 4 completed, 0 failed, 10 not applicable, 56 queued.
-- Highest rank with every job finished: none. Highest rank with all three binding estimates: 1.
-- Next: rank 1, Sde1248e48e43794, dft HMF.
-- The queue stopped because no time was given to it.
-- Machine: {"cores": 10, "memory_GiB": 24.0, "free_disk_GiB": 79.9, "load": [3.2, 3.7, 4.8], "cp2k": true, "uma": true}.
-- GCMC and MD are not in the queue: the classical model has failed its two measured isotherms, and a stage that fails its validation returns nothing.
+- Ranked frameworks: 8. Jobs: 48, of which 3 completed, 0 failed, 27 not applicable to their framework, 18 queued. The table has 8 more lines for levulinate at pH 7, which no method here can treat.
+- Too large for a binding estimate on this computer (more than 1,000 atoms): 1 of all 8 ranked frameworks.
+- Highest rank with every job finished: 1. Highest rank with all three binding estimates: 1.
+- Next: rank 2, S424309cc499cc68, bind HMF.
+- The queue stopped because the pilot only tries it out on the first framework.
+- Machine: 10 processor cores, 24.0 GiB of memory and 18.9 GiB of free disk; CP2K found, UMA found; load 2.9 when the queue began.
+- GCMC and MD are not in the queue, because a model has to pass every test against measured isotherms first. The classical model misses the first slope of both measured HMF isotherms (ZIF-8 and NU-1000). With the pores filled, as they were in the experiments, the classical model passes on ZIF-8 and fails on NU-1000, where HMF binds 13 times too strongly.
 - At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions.

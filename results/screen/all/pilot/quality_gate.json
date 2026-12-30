@@ -4,7 +4,7 @@
   {
    "check": "software tests",
    "passed": true,
-   "detail": "55 passed, 1 skipped in 33.49s"
+   "detail": "141 passed in 201.44s (0:03:21)"
   },
   {
    "check": "HMF, the acids and water are the molecules named",
@@ -19,7 +19,7 @@
   {
    "check": "a repeated calculation gives the same result",
    "passed": true,
-   "detail": "six stages of three structures repeated, all identical"
+   "detail": "41 results of 15 stages (opening, net, fit, hold, contacts, room, acid, geometry, rings, grip, balance, bare, without metal, on metals, eqeq) calculated again, all identical"
   },
   {
    "check": "no impossible values",
@@ -54,7 +54,7 @@
   {
    "check": "every difference from the CoRE MOF 2024 baseline is explained",
    "passed": true,
-   "detail": "102 entries differ at pH 2.2, unexplained: none"
+   "detail": "135 entries differ at pH 2.2, unexplained: none"
   },
   {
    "check": "CoRE MOF 2024's pore sizes are reproduced",
@@ -62,6 +62,6 @@
    "detail": "median difference 0.0000 A over 100 entries"
   }
  ],
- "finished": "2026-12-29 02:41",
+ "finished": "2026-12-30 14:12",
  "structures": 20
 }

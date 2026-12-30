@@ -17,7 +17,7 @@
   "results/ml_geometries.json": "cb7fe2d07790810d124147cfd8d5eb35ba8b7394a1fd2536f3e1fdd93e0b1fd6",
   "results/ml_dft.json": "f230d6451944c1e933d7aa94c09a7e8883ec3878a355d2812f73e8c207a57d77",
   "config/benchmark.yaml": "ddcf314d1c444d03ad09884124e0806033a872b4c0e87e173335d1424e86bd40",
-  "config/findings.yaml": "e6dd9391aea3b639e1783fd12f7aa9b99afdb4ec239477d7085593598dffa2b6",
+  "config/findings.yaml": "f3fb53e153de446b6487eb3bb800a2e8ec3d81b01d4c4c0b417c5fc6203ab3bc",
   "src/hmfscreen/benchmark.py": "b88425fc0cff5b3039c6bb30657a8244d98ffafeacbf229aec9a983a560790d0",
   "src/hmfscreen/gates.py": "8edb88171b93accb94cd7846d44facf4189547c2578867086e3488d4ea3ed7a0",
   "src/hmfscreen/identity.py": "37471efcca4a8bb65e58989af60e43ba9e6858cbd980aa901234ac78141f5091",
@@ -1010,5 +1010,5 @@
   "size_warning": "A benchmark of this size cannot support a claim about thousands of frameworks: the 95% limits on every recall figure span most of the possible range."
  },
  "falsified_if": "Any benchmark positive present in the database is rejected for a reason its own publication contradicts.",
- "written_at": "2026-12-29T23:34:41+00:00"
+ "written_at": "2026-12-30T08:46:56+00:00"
 }

@@ -1155,6 +1155,20 @@
       ]
      }
     }
+   },
+   {
+    "at": "2026-12-30T08:46:56+00:00",
+    "seconds": 2.4,
+    "inputs_changed": [
+     "config/findings.yaml"
+    ],
+    "compared": {
+     "values": 700,
+     "different": 0,
+     "only_in_one": 0,
+     "largest_relative_change": 0.0,
+     "examples": {}
+    }
    }
   ],
   "report": [
@@ -1214,6 +1228,38 @@
       "/files/benchmark/sha256": [
        "ab988c14bb2a4783810736fa78d3097fef89c70169d2e190a9daddd73526e19b",
        "9de644023184ec1265764322203e60d896a217b4f741fc2bd4f6e3bf2b20f322"
+      ]
+     }
+    }
+   },
+   {
+    "at": "2026-12-30T08:47:09+00:00",
+    "seconds": 13.1,
+    "inputs_changed": [
+     "results/screen/all/ranking.csv",
+     "config/findings.yaml"
+    ],
+    "compared": {
+     "values": 26,
+     "different": 4,
+     "only_in_one": 0,
+     "largest_relative_change": 0.04477611940298507,
+     "examples": {
+      "/files/REPORT.md/sha256": [
+       "08ed2571a50809779b4dff4db95f4385fa7fcde5731fffae69c6d5995d8d3011",
+       "93989d00c72125a6214385b0ed8dcb752421b4696c06aabb2d6a7344564fc984"
+      ],
+      "/files/corrections/sha256": [
+       "5414aa78cb39400949ba0f2ba2f6fa2db6e51920ad53fc23c68431e648a51850",
+       "59651530568c235b653448a2a1fb68e34e63c25cfd73eeb41aa0f6d79c8e3710"
+      ],
+      "/files/corrections/rows": [
+       64,
+       67
+      ],
+      "/files/REPORT.md/words": [
+       16634,
+       16933
       ]
      }
     }
@@ -1310,5 +1356,5 @@
   ]
  },
  "falsified_if": "A number changes between two runs on unchanged inputs by more than the error stated with it.",
- "written_at": "2026-12-29T23:35:19+00:00"
+ "written_at": "2026-12-30T08:47:09+00:00"
 }

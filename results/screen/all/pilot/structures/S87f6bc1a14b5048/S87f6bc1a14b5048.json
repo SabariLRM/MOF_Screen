@@ -259,7 +259,9 @@
     ]
    }
   },
-  "flexibility_override": false
+  "flexibility_override": false,
+  "opens_for_smaller_guests": false,
+  "ions_missing": false
  },
  "stability": {
   "A": {
@@ -269,6 +271,8 @@
    "doi": "10.1039/d3sc06076d",
    "access": "full_text",
    "note": "Class evidence, not a test of this framework. MOF-5(Zn) and HKUST-1(Cu) are classed as water sensitive (10.1021/acs.chemrev.9b00746, full text); most Cu-O frameworks are described as prone to hydrolysis and Zn-MOF-74 as water sensitive (10.1039/d3sc06076d, full text); HKUST-1 is second-last of nine in acid and base (10.1016/j.micromeso.2015.11.055). Exceptions are published, so an individual framework may be excluded wrongly.",
+   "T": null,
+   "time": null,
    "material": "low valent carboxylates",
    "metal_linker_class": "low_valent_carboxylate"
   },
@@ -389,6 +393,35 @@
    "fits_without_overlap": false,
    "strict_attempts": 500000,
    "seconds": 0.1
+  },
+  "net": {
+   "core": "5f664dc1ad8b8795",
+   "nets": 1,
+   "net": "455275c2b2fc6ab3",
+   "sequence": [
+    6,
+    10,
+    34,
+    35,
+    99,
+    78,
+    197,
+    137,
+    328,
+    213,
+    496,
+    307,
+    694,
+    416,
+    926,
+    543,
+    1197,
+    688,
+    1494,
+    848
+   ],
+   "kinds_of_metal_site": 2,
+   "seconds": 0.07
   },
   "geometry": {
    "largest_cavity_A": 6.32569,
@@ -640,7 +673,7 @@
     0.0396
    ],
    "tool": "PACMAN-charge 1.4.2, DDEC6, seed 0",
-   "seconds": 0.29
+   "seconds": 0.15
   },
   "eqeq": {
    "q": [
@@ -801,50 +834,51 @@
    "seconds": 0.24
   },
   "water": {
-   "henry_mol_kg_Pa": 9.434865295567195e-06,
-   "henry_err": 7.150738453186364e-07,
-   "u_ads_K": -2595.0462133335022,
-   "n_eff": 113.86543253505842,
+   "henry_mol_kg_Pa": 9.434726704962666e-06,
+   "henry_err": 7.150625714251312e-07,
+   "u_ads_K": -2595.031634759985,
+   "n_eff": 113.8650173517771,
    "insertions": 200000,
-   "accepted_fraction": 0.330845,
+   "accepted_fraction": 0.331275,
    "seed": 1,
    "converged": true,
-   "dry": 5.025264296008798,
-   "dry_error": 0.03291542756006605,
+   "dry": 5.025270675493292,
+   "dry_error": 0.03291539211434034,
    "potential_V": {
-    "mean": 0.1613933465353491,
-    "sd": 0.09699824174714843,
-    "lowest": -0.00484448954372508,
-    "highest": 0.371447239580309,
+    "mean": 0.16139280510591453,
+    "sd": 0.09699778151040496,
+    "lowest": -0.0048452286922372415,
+    "highest": 0.37144570833186585,
     "points": 15
    },
-   "seconds": 1.04
+   "seconds": 0.22
   },
   "water_eqeq": {
-   "henry_mol_kg_Pa": 1.5408877530601754e-06,
-   "henry_err": 1.3217157849888921e-08,
-   "u_ads_K": -1337.4430120328996,
-   "n_eff": 4776.1993512552,
+   "henry_mol_kg_Pa": 1.5408815425605712e-06,
+   "henry_err": 1.3216721906358459e-08,
+   "u_ads_K": -1337.43943967143,
+   "n_eff": 4776.367810769385,
    "insertions": 200000,
-   "accepted_fraction": 0.33079,
+   "accepted_fraction": 0.33135,
    "seed": 1,
    "converged": true,
-   "dry": 5.812228996584683,
-   "dry_error": 0.0037252153567001837,
-   "seconds": 0.96
+   "dry": 5.812230746998455,
+   "dry_error": 0.0037251075012832606,
+   "seconds": 0.14
   }
  },
  "result_keys": {
   "opening": "4567e71ee92e1da9",
   "fit": "0059395d5869e89d",
+  "net": "1aa58d445fdd90a6",
   "geometry": "6171ee94cb8db403",
   "contacts": "5a45da9de18352c6",
   "room": "60914fa5afc07b4c",
   "acid": "27fed77f2617decb",
-  "pacman": "d4d02eb6654636dc",
+  "pacman": "84ac0a74f5e5bbe8",
   "eqeq": "1ce9d1a880bc197c",
-  "water": "f533fc0411d49fe2",
-  "water_eqeq": "c85b14c14791e361",
+  "water": "51627247bb54396e",
+  "water_eqeq": "5c07d866ef48ab5a",
   "clean": "f3ac4d8e4355c6d1"
  }
 }

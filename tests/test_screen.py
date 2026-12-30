@@ -629,6 +629,15 @@ def test_a_structure_gets_the_paper_of_another_file_of_the_same_crystal(tmp_path
     x["label"] = "metal replaced by a computer"; s.group(s.files); assert x["doi"] is None
 
 
+def test_a_run_starts_from_what_the_store_says(tmp_path, monkeypatch):
+    """The pilot works out a better framework for some files. The full run must not begin with that, or its tables would depend on whether the pilot ran in the same process."""
+    r = tmp_path / "given"; r.mkdir(); (r / "zif.cif").write_text(cif(atoms(ZIF))); s = main.Screen(r, tmp_path / "out", 2); s.inventory(); s.read(s.files); x = s.files[0]["sha"]; core = s.facts[x]["core"]; s.facts[x]["core"] = "another"; s.free["S0"] = dict(core="another", nets=1)
+    def stop(self): raise KeyboardInterrupt
+    monkeypatch.setattr(main.Screen, "evidence", stop); monkeypatch.setattr(outputs, "manifest", lambda *a, **k: None)
+    with pytest.raises(KeyboardInterrupt): s.run(s.files, "full")
+    assert s.facts[x]["core"] == core and not s.free
+
+
 # ---- further checks on what the numbers rest on
 def test_molecules_are_the_ones_named():
     V = feed.verify(); assert all(v["verified"] and v["inchikey_pubchem"] == v["inchikey_rdkit_from_3d_record"] == v["inchikey_rdkit_from_smiles"] for v in V.values()) and V["HMF"]["inchikey_pubchem"] == "NOEGNKMFWQHSLB-UHFFFAOYSA-N"

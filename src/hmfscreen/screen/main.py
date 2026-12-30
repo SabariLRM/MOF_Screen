@@ -479,6 +479,7 @@ class Screen:
     def run(self, rows, where):
         """All checks, properties and outputs for a set of source files."""
         from . import outputs
+        self.facts, self.free = {}, {}          # an earlier run in this process, such as the pilot, has added to what the store says about its files
         self.read(rows); self.group(rows)
         if where == "full" and self.shared: say(f"papers: {len(self.shared):,} structures belong to the paper of another file that shows the same crystal"); outputs.manifest(self, self.log | dict(papers_from_the_same_crystal=len(self.shared)))
         self.evidence(); self.check(); self.abstracts(); self.rank(); return outputs.write(self, rows, self.out if where == "full" else self.out / where, where)

@@ -29,8 +29,7 @@
 3. **A wider search for the places in the binding estimates.** The twenty places tried miss hydrogen bonds, so an energy can be too weak by 20 to 30 kJ/mol, and the estimates do not tell HMF from levulinic acid
    ([NOTES.md](NOTES.md)). Trying more places and relaxing several would take roughly 10 to 15 hours for the first 44 frameworks.
 4. **Binding estimates from rank 45 on.** `bin/run.py screen .` goes on where the queue stopped; `--heavy-hours H` sets another budget. All that remain would take about nine weeks on this computer.
-5. **The history of this branch holds three files of more than 100 MB** (two versions of `results/screen/all/store.sqlite` and one of `store.sqlite-wal`; 115 to 123 MB). They are no longer part of the current
-   state, but GitHub refuses a push that contains files of that size. A clean branch from `main`, made with `git merge --squash screen-all-datasets`, leaves them behind and changes nothing here.
+5. **The copy on GitHub is not complete.** Files that are too large or belong to others are missing there; [README.md](../README.md) names them.
 6. **Two runs of the original screen lie side by side**, the baseline and `rerun/`. If the new one should take the old one's place, the check that the baseline files are unchanged has to be told where the old ones
    went, because the `screen` command stops at that check.
 

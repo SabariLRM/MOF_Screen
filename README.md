@@ -85,7 +85,18 @@ Five stages are run by hand and are not part of `all`:
 - **The papers.** `config/sources.yaml` lists the twelve files by name, DOI and hash.
 - **UMA's licence.** The weights in `opt/uma/` belong to Meta and came under their own licence, which could not be read here. Do not
   pass them on before checking it. `config/uma.yaml` holds their origin and hash.
-- **Structures that need a CSD licence.** They are missing from the open part of the database, and so from this screen.
+- **Structures that need a CSD licence.** They are missing from the open part of the database, and so from the original screen. The `screen`
+  command read collections that were made from the CSD. Those files are not in the repository; the tables name them.
+- **On GitHub also:** the abstracts in `data/abstracts/` (`bin/run.py abstracts` fetches them), one page of the NIST WebBook that
+  `config/operating.yaml` cites, and atom positions from files that come from the CSD or from a collection without a stated origin: eight
+  files among the pilot's structures and `dev/hydrogen_test_geometries.json`. The compiled parts of RASPA2 run only in the folder they were
+  built for, so they are missing too (what to install is below), and so are two raw outputs of the re-run that name a temporary folder.
+
+## Whose data and programs
+
+The licence on GitHub covers this project's own code and texts. `data/coremof2024/` is the public part of the CoRE MOF 2024 dataset, unchanged:
+Zhao, Brabson, Chheda, Huang and others, [10.5281/zenodo.15055758](https://doi.org/10.5281/zenodo.15055758), under
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The other data in `data/` and the programs in `opt/` keep the terms of their makers.
 
 ## Setting it up elsewhere
 

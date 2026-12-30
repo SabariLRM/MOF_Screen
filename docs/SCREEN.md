@@ -119,8 +119,8 @@ checks D to F. A paper that mentions its flexibility only in the full text is mi
 A structure's id (`mof_id`) is S and the first 15 hex digits of the SHA-256 of the cleaned CIF that was calculated, so it also shows that this file has not changed. `original_sha256` is the hash of the supplied file.
 
 Everything computed goes into one SQLite file, `store.sqlite`. Each result carries a key: a hash of the code that made it, the settings it
-used, the tool's binary and the molecules. If any of these changes, only the results that depend on them are computed again. Structures are
-named by the hash of their cleaned atoms, so a changed CIF becomes a new structure instead of inheriting old results.
+used, the tool's binary and the molecules. If any of these changes, only the results that depend on them are computed again. A changed CIF
+gets a new id, so it cannot inherit old results.
 
 Which stage depends on which:
 
@@ -220,6 +220,10 @@ The reasons for most of them follow.
      than 0.3 A again with the neutron lengths, and the report says how many would be narrower than HMF.
   2. Binding estimates move the hydrogens to the neutron lengths first (`heavy.normal`), because UMA reacts strongly to short ones. In ZIF-8 the correction took HMF from -89.4 to -66.1 kJ/mol with UMA
      and from -72.1 to -70.9 with DFT at the same places (`dev/hydrogen_test.py`).
+  3. UMA's test against the two measured isotherms was repeated with the neutron lengths. It now comes within the limit for NU-1000 and still misses ZIF-8 by far. It has to meet both, so it still fails, and no
+     uptake is predicted.
+- A binding estimate relaxes only the best of twenty places that the classical model proposes. That misses hydrogen bonds: started from the other molecule's hydrogen bond, levulinic acid gained 20 kJ/mol in 437-MOF
+  and HMF 29 in ERARUM (`dev/start_test.py`). So the estimates can be too weak by as much, and they do not tell HMF from levulinic acid. A wider search would need several times the computing time.
 - PACMAN's package counts neighbours in a loop that grows with the square of the number of atoms. `bin/pacman_run.py` replaces that loop and one of ASE's by
   direct searches. The charges of 166 frameworks came out identical to the last digit.
 - Water's affinity comes from a faster program (`insert.c`) than in the original pipeline, with the same sums and the same random numbers. On 8 frameworks with PACMAN's

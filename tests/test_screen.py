@@ -534,6 +534,18 @@ def test_uma_is_held_against_dft_wherever_both_were_run(tmp_path):
     assert "keeps to it here as well" in heavy.agreed(dict(a, rms_kJ_mol=5.0))
 
 
+def test_what_is_said_about_uma_follows_its_tests():
+    """Two sentences of the queue's report are written by hand; the records of the two tests that they tell of must say the same."""
+    d = json.loads((prov.ROOT / "dev/hydrogen_test.json").read_text())["isotherms"]; assert d["NU-1000"]["within_tolerance"] and not d["ZIF-8"]["within_tolerance"] and "within the limit for NU-1000 but misses ZIF-8's by far" in heavy.TESTED
+    d = json.loads((prov.ROOT / "dev/start_test.json").read_text()); p, e = d["437-MOF levulinic_acid where HMF sits"], d["ERARUM HMF where levulinic_acid sits"]; lead = [x["sitting_kJ_mol"] - x[k] for x in (p, e) for k in ("queue", "lowest")]
+    assert f"gained {p['lower_by']:.0f} and {e['lower_by']:.0f} kJ/mol" in heavy.STARTS and f"HMF's lead fell from {-lead[0]:.0f} to {-lead[1]:.0f} kJ/mol" in heavy.STARTS and f"levulinic acid's lead of {-lead[2]:.0f} vanished" in heavy.STARTS and abs(lead[3]) < 1
+
+
+def test_estimates_from_incomplete_files_are_named(tmp_path):
+    s = Heavy(tmp_path, 3); s.go(1); assert heavy.incomplete(s) == []; s.warned = {s.ranking[1]["id"]: dict(charge="the file lacks hydrogens on its metal node"), s.ranking[2]["id"]: dict(toxic="Ni")}
+    heavy.listing(s, tmp_path); assert f"1 of the 3 frameworks with an estimate carry the warning `charge` (rank {s.ranking[1]['rank']})" in (tmp_path / "heavy_computation.md").read_text()
+
+
 def test_finished_dft_runs_are_read_whatever_the_memory_estimate_says(tmp_path, monkeypatch):
     b = dict(symbols=["C"] * 290 + ["O", "H", "H"], n_host=290, cell=[24.3, 24.3, 24.3, 90, 90, 90], xyz=np.random.default_rng(0).random((293, 3)).tolist(), energy_kJ_mol=-40.0); E = dict(complex=-10.02, host_full_basis=-7.0, guest_full_basis=-3.0)
     J = {t: x for t, x in ml.cp2k_jobs({"x": b}).items() if t.endswith(("complex", "full_basis"))}; assert len(J) == 3
@@ -542,6 +554,11 @@ def test_finished_dft_runs_are_read_whatever_the_memory_estimate_says(tmp_path, 
     r = heavy.single_points("x", b, tmp_path, 1); assert abs(r["energy_kJ_mol"] + 0.02 * dft.EH) < 1e-6 and abs(r["uma_minus_dft_kJ_mol"] - (-40 + 0.02 * dft.EH)) < 1e-6
     next(tmp_path.glob("*complex.out")).unlink()
     with pytest.raises(heavy.NotPossible, match="GiB of memory for"): heavy.single_points("x", b, tmp_path, 1)
+
+
+def test_a_run_without_time_keeps_the_note_of_the_last_one_with_time(tmp_path):
+    s = Heavy(tmp_path, 4); note = lambda: (tmp_path / "heavy_computation.md").read_text(); s.go(1); s.go(0); assert "every job was done" in note() and len(s.log) == 4 * len(heavy.tasks())
+    heavy.run(s, 0, tmp_path, work=s.work, pilot=True); assert "the pilot only tries" in note() and s.st.get("heavy_note", "last")["stopped_because"] == "every job was done"          # nor does the pilot's note take its place
 
 
 def test_39_the_queue_resumes_and_reports_what_is_left(tmp_path):

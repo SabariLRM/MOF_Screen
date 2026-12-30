@@ -7,7 +7,7 @@ bind   One method for all three molecules. The classical model finds places in t
        hydrogens are first moved to the bond lengths that neutron diffraction finds. The energy
        is that of framework and molecule together minus that of the same atoms with every link between the two cut. No solvent, no
        strain of the molecule, no zero-point energy, 0 K. This recipe came within its limit of PBE-D3(BJ) for these three
-       molecules in ZIF-8 and UiO-66 (results/ml_dft.json); it has failed both measured isotherms, so it is not a prediction of uptake.
+       molecules in ZIF-8 and UiO-66 (results/ml_dft.json). Against measured isotherms UMA fails (TESTED below), so this is not a prediction of uptake.
 dft    PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.
        It shows how far UMA can be trusted for that framework.
 
@@ -31,6 +31,9 @@ GUESTS = ("HMF", "levulinic_acid", "water")
 LABEL = "UNVALIDATED BINDING ESTIMATE"
 CUTOFF_RY = 500          # plane-wave cutoff of the inputs that dft.cp2k() writes
 XH = {"C": 1.089, "N": 1.015, "O": 0.993}          # A, mean bond lengths to hydrogen from neutron diffraction, 10.1107/S0108768110012048
+# The next two are checked against dev/hydrogen_test.json and dev/start_test.json by the tests.
+TESTED = "UMA fails its test against measured isotherms: with such hydrogens it comes within the limit for NU-1000 but misses ZIF-8's by far, and both have to be met. So it does not predict uptake."
+STARTS = "The queue relaxes only the best of twenty places that the classical model proposes, and that can miss a much better one. In two of the frameworks where HMF and levulinic acid differ most, the weaker molecule was started again from the hydrogen bond that the other had found (`dev/start_test.py`). It gained 20 and 29 kJ/mol: in 437-MOF HMF's lead fell from 27 to 8 kJ/mol, and in ERARUM levulinic acid's lead of 29 vanished. An energy here can therefore be too weak by as much, and the difference between two molecules says nothing about selectivity."
 WHY_NOT = {"levulinate": "At pH 7 levulinic acid is the levulinate ion. A single ion in a periodic cell needs a counterion or a charge correction, and neither UMA's task nor the classical model was tested for ions."}
 
 
@@ -244,7 +247,9 @@ def run(s, hours, out, extra=None, work=None, pilot=False) -> dict:
     why = go(Q, end) or why
     if extra and why != "every job was done": go([q for q in Q if q[1] == "bind"][:len(GUESTS) if pilot else None], time.time() + extra * 3600)
     if pilot: why = "the pilot only tries it out on the first framework"
-    s.heavy_note = dict(stopped_because=why, jobs_done_now=n, machine=m); s.st.put("heavy_note", [("last", "-", s.heavy_note)]); listing(s, out); return s.heavy_note
+    last = None if hours or n or pilot else s.st.get("heavy_note", "last"); s.heavy_note = last or dict(stopped_because=why, jobs_done_now=n, machine=m)          # a run without time only rewrites the tables, and says how the last one with time ended
+    if not pilot: s.st.put("heavy_note", [("last", "-", s.heavy_note)])
+    listing(s, out); return s.heavy_note
 
 
 def progress(s) -> dict:
@@ -272,7 +277,13 @@ def agreed(a) -> str:
     if not a: return "**UMA against DFT.** No ranked framework has both yet."
     t = f"**UMA against DFT.** In {a['energies']} energies of {a['frameworks']} ranked framework{'s' * (a['frameworks'] > 1)} UMA is off by {a['rms_kJ_mol']:.1f} kJ/mol (root mean square), {a['largest_kJ_mol']:.1f} at most. The limit it was held to in ZIF-8 and UiO-66 is {a['limit_kJ_mol']:g}, "
     t += "so it keeps to it here as well." if a["rms_kJ_mol"] <= a["limit_kJ_mol"] else "so the agreement found there does not hold in general."
-    return t + (f" The lead of HMF over levulinic acid is off by {a['lead_rms_kJ_mol']:.1f} kJ/mol in {a['leads']} frameworks; smaller differences between the two mean nothing." if a["leads"] else "")
+    return t + (f" The lead of HMF over levulinic acid is off by {a['lead_rms_kJ_mol']:.1f} kJ/mol in {a['leads']} frameworks at the same places; which places are found matters more." if a["leads"] else "")
+
+
+def incomplete(s) -> list:
+    """The estimates that rest on a file whose hydrogens or ions do not add up."""
+    have = [r for r in s.ranking if any("energy_kJ_mol" in b for b in found(s, r["id"]).values())]; bad = sorted(r["rank"] for r in have if "charge" in getattr(s, "warned", {}).get(r["id"], {})); say = ", ".join(map(str, bad[:20])) + (" and others" if len(bad) > 20 else "")
+    return [f"- **Incomplete files.** {len(bad)} of the {len(have)} frameworks with an estimate carry the warning `charge` (rank {say}): hydrogens or ions are missing from the file, or it cannot be told whether they are. UMA is then given a framework that does not exist in that form. A bare oxygen on a metal node can hold an acid too strongly."] if bad else []
 
 
 def listing(s, out) -> None:
@@ -286,9 +297,9 @@ def listing(s, out) -> None:
         if t == ("bind", "levulinic_acid") and v["cases"]["B"]["status"] == judge.PASS: rows.append(dict(rows[-1], operating_case="pH 7", molecule="levulinate", status="not applicable", result_kJ_mol_UNVALIDATED=None, checkpoint=None, reason=WHY_NOT["levulinate"], seconds=None, finished=None))
     outputs.table(out / "heavy_computation_queue.csv", rows); p = progress(s); R = sorted(s.ranking, key=lambda r: r["rank"]); big = [(k, sum(hopeless(s, r["id"]) is not None for r in R[:k])) for k in dict.fromkeys((10, 25, 100, len(R))) if k <= len(R)] if R else []; note = getattr(s, "heavy_note", None) or s.st.get("heavy_note", "last") or {}; n = lambda st: sum(x["status"] == st for x in rows); ions = sum(x["molecule"] == "levulinate" for x in rows)
     outputs.text(out / "heavy_computation.md", "\n".join(["# Heavy calculations", "", f"Every energy here is an {LABEL}. It stands beside the ranking and never changes it.", "",
-        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The framework's hydrogens are first moved to the bond lengths that neutron diffraction finds (10.1107/S0108768110012048), because X-rays place them about 0.14 A too close to their atoms, which misleads UMA. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap, but it failed both measured isotherms, so it does not predict uptake.",
+        "- **Binding estimate.** One method for HMF, levulinic acid and water. A classical model finds places for the molecule in the rigid, dry framework; the machine-learned potential UMA picks the best of them and relaxes the molecule there. The framework's hydrogens are first moved to the bond lengths that neutron diffraction finds (10.1107/S0108768110012048), because X-rays place them about 0.14 A too close to their atoms, which misleads UMA. The energy is that of framework and molecule together minus that of the same atoms with every link between the two cut. It leaves out solvent, strain of the molecule and temperature. For these three molecules in ZIF-8 and UiO-66 this recipe came within its set limit of DFT energies corrected for basis-set overlap. " + TESTED,
         "- **More than adsorption.** A relaxed molecule that ends up bound to a framework atom, or shares a proton with it, is marked as such in the tables: its energy is that of a reaction with a dry framework, not of adsorption from water. Bound means closer than 1.25 times the sum of the covalent radii, shared means a hydrogen within 1.5 A; both limits are judgement calls.",
-        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", f"- {agreed(agreement(s))}", "- **Order.** The queue follows the overall order (`rank` in `ranking.csv`), in which a framework counts that passes at either pH. `rank_pH_2.2` and `rank_pH_7` stand beside it, and `operating_case` in the queue's table names the feeds that a line is for. One calculation serves both feeds, because the molecules are neutral in it; levulinate at pH 7 has its own lines. A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
+        "- **DFT check.** PBE-D3(BJ) with counterpoise correction at the same geometry, where the framework is small and has no open-shell metal.", f"- {agreed(agreement(s))}", f"- **Starting places.** {STARTS}", *incomplete(s), "- **Order.** The queue follows the overall order (`rank` in `ranking.csv`), in which a framework counts that passes at either pH. `rank_pH_2.2` and `rank_pH_7` stand beside it, and `operating_case` in the queue's table names the feeds that a line is for. One calculation serves both feeds, because the molecules are neutral in it; levulinate at pH 7 has its own lines. A framework is finished before the next one starts. A stopped queue goes on with the first missing job; a failed job is recorded with its reason and the queue goes on.", "", f"- Ranked frameworks: {p['ranked']:,}. Jobs: {p['jobs']:,}, of which {n('completed'):,} completed, {n('failed'):,} failed, {n('not applicable') - ions:,} not applicable to their framework, {n('queued'):,} queued." + (f" The table has {ions:,} more lines for levulinate at pH 7, which no method here can treat." if ions else ""),
         *([f"- Too large for a binding estimate on this computer (more than {limits()['uma_atoms']:,} atoms): " + ", ".join(f"{b:,} of {'the first ' if k < len(R) else 'all '}{k:,}" for k, b in big) + " ranked frameworks."] if any(b for _, b in big) else []),
         f"- Highest rank with every job finished: {p['highest_rank_complete'] or 'none'}. Highest rank with all three binding estimates: {p['highest_rank_with_binding_estimates'] or 'none'}.", f"- Next: rank {p['next']['rank']}, {p['next']['mof_id']}, {p['next']['task']}." if p["next"] else "- Nothing is left to do.", f"- The queue stopped because {note['stopped_because']}." if note.get("stopped_because") else "- The queue has not been run.",
         *([f"- Machine: {told(note['machine'])}."] if note.get("machine") else []), f"- {no_gcmc()}", f"- {WHY_NOT['levulinate']}", ""]))

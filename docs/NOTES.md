@@ -11,12 +11,13 @@ What came to light while the frameworks that rank high were checked, and does no
 | 4 | MIL-53(Al)-FA (aluminium fumarate) | No test in acid near pH 2 was found. The same holds for MOF-801 and MOF-303 | search of abstracts |
 | 10, 18, 36, 38, 44, 49, 51 | UTSA-98, HEHROE, YUZPOA, YUZPEQ, MIXBIG, XEPRAO, ADATIK | A file without the water on their metals stands for them. In the complete file the two hydrogens of that water are drawn 0.49 to 1.16 A apart, and two hydrogens closer than 1.20 A count as a mistake (MOFChecker's limit). They probably stand too high | the supplied files |
 | 11 | `c6ce00407e7_ASR` | A computer model. No one has made it | 10.1039/c6ce00407e |
-| 12 | TUDPUH | Holds hydride, so water should destroy it. The paper is probably 10.1126/science.adk5697, but no document ties the file to it | the supplied file |
+| 12 | TUDPUH | Its zinc atoms hold hydride, and such bonds usually react with water. That is an inference; no test was found. The paper is probably 10.1126/science.adk5697, but no document ties the file to it | the supplied file |
 | 20 | XERJOV01 | Another form of CYCU-3 (XERJOV, rank 240, 10.1039/c2ta00030j). The paper of this form was not found | OpenAlex |
 | 24, 27 | `ja0c06605_si_006`, `_010` | Covalent organic frameworks that carry metal, not metal-organic frameworks in the usual sense | 10.1021/jacs.0c06605 |
 | 25 | modified Cu-BTT | Frameworks of this family can detonate when dried and exposed to air | 10.1039/c8sc00971f, full text |
 | 29 | PIBPIA | Its paper calls it unstable to heat, because the water on its metals leaves easily | 10.1021/ic0624773, abstract |
-| 33, 42, 48, 151 | DUT-158, QUSSEF, QUSROO, QUSRUU | Relatives of DUT-49, which contracts when guests enter or leave. The rigid crystal used here is the open form | 10.1039/d0sc03727c, abstract |
+| 33 | DUT-158 | Layers held together by weak forces, and a file without the water on its copper | the supplied files, 10.1021/acs.chemmater.0c01059 |
+| 42, 48, 151 | QUSSEF, QUSROO, QUSRUU | From a study of eleven frameworks, some of which contract suddenly when a gas fills them. Which of the three do was not looked up, and a rigid crystal cannot show it | 10.1039/d0sc03727c, abstract |
 | 50 | Fe-HAF-1 | Its crystals are negatively charged above pH 4, although its iron centres are neutral | 10.1021/jacs.0c01626, abstract |
 | 58 | CFA-2 | "Shows pronounced breathing effects" in liquids | 10.1039/c3dt32302a, abstract |
 | 144 | Ni(bpb) | Moist gas (60 % humidity) hardly changes its uptake of thiophene. That is no test in water, so its stability stays unknown | 10.1021/cm902899t, abstract |
@@ -48,6 +49,14 @@ Fourteen of the ranked frameworks are computer models. They carry the warning `h
 ## What the models showed on the way
 
 - **Hydrogens.** See the choices in [SCREEN.md](SCREEN.md): X-ray files hold them too close to their atoms. That widens pores slightly and misleads UMA.
+- **UMA's test on measured isotherms, repeated with normal hydrogens** (`dev/hydrogen_test.py isotherms`; the same code, limits and random numbers). In NU-1000 the slope at low concentration had come out 58 times
+  too steep. It is now 3 times too steep, where 7 times is allowed. In ZIF-8 it was 4,200 times too flat and is now 7,700 times too flat, where 35 times is allowed. That is what had been written down before the run. The
+  test asks for both frameworks, so UMA still fails it. The sampling has not settled for one of HMF's three shapes. That shape adds 0.7 % of the slope in NU-1000. In ZIF-8 it adds 57 %, which is far too little to
+  explain the miss. `results/ml_isotherms.json` keeps the first result.
+- **Places in the binding estimates** (`dev/start_test.py`). The queue relaxes the best of twenty places. Relaxing the five best instead changed six of eight energies by 3 kJ/mol at most and two by 8. Starting the weaker
+  molecule from the hydrogen bond of the stronger one changed much more: in 437-MOF levulinic acid went from -59 to -78 kJ/mol beside HMF's -86, and in ERARUM HMF went from -72 to -101 beside levulinic acid's -101.
+  The binding columns therefore say nothing about selectivity.
+- **ERARUM's file lacks the hydrogens on its zirconium nodes**, and levulinic acid's hydrogen bond goes to such a bare oxygen. The queue's report names the other frameworks with that problem.
 - **Dispersion** makes up 41 to 96 % of the DFT attraction in the six geometries of the CP2K comparison. A method without it could not judge these frameworks.
 - **Filled pores.** The classical model reaches 323 mg/g in ZIF-8 where 466 were measured, and 193 against 230 in NU-1000.
 - **Second charges.** Water affinities from PACMAN's and from EQeq's charges agree poorly in their order: Kendall's tau is 0.26 over 109 frameworks of the original screen, and 0.25 with the unconverged sums of the package

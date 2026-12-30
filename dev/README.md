@@ -12,4 +12,5 @@ Not part of the pipeline. They were kept outside the project while the work belo
 | `dry2.py`, `account.py`, `lint2.py` | Build the report from stand-in values, count every database entry, look for unused names |
 | `uma_cut_test.py`, `uma_cut_test.json` | Whether UMA needs the whole cell for a binding energy, or only the atoms near the molecule. It needs the whole cell |
 | `hydrogen_test.py`, `.json`, `hydrogen_test_geometries.json` | Whether the short bonds to hydrogen in X-ray structures mislead UMA. They do, by up to 25 kJ/mol; DFT hardly notices |
+| `start_test.py`, `.json` | How much a binding estimate depends on where the molecule starts. By up to 29 kJ/mol, because the places tried miss hydrogen bonds |
 | `final.sh` | Runs every stage again in a copy of the project and stores the results in `rerun/`, so that the baseline of 28 December stays as it is |

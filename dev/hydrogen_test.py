@@ -9,7 +9,7 @@ python dev/hydrogen_test.py isotherms       UMA against the two measured isother
 
 The last one repeats the test that UMA failed (results/ml_isotherms.json, which stays as it is) with the same code, limits and random numbers. Its NU-1000 file has C-H bonds of 0.93 A, its ZIF-8 file of 1.03 A.
 Expected before the first run: if short hydrogens are why HMF binds too strongly in NU-1000, its slope comes within the limit (log10 of model over experiment was +1.77, 0.88 is allowed). ZIF-8, where
-HMF binds too weakly (-3.62, 1.48 allowed), gets no better. Both have to pass, so the verdict on UMA cannot change.
+HMF binds too weakly (-3.62, 1.48 allowed), gets no better. Both have to pass, so the verdict on UMA cannot change. Result: NU-1000 +0.47 (0.85 allowed), ZIF-8 -3.89 (1.54 allowed). Both as expected.
 """
 import json, os, sys, tempfile, time; from concurrent.futures import ProcessPoolExecutor; from pathlib import Path; import numpy as np
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))

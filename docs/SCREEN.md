@@ -116,6 +116,8 @@ checks D to F. A paper that mentions its flexibility only in the full text is mi
 
 ## Records, hashes, resuming
 
+A structure's id (`mof_id`) is S and the first 15 hex digits of the SHA-256 of the cleaned CIF that was calculated, so it also shows that this file has not changed. `original_sha256` is the hash of the supplied file.
+
 Everything computed goes into one SQLite file, `store.sqlite`. Each result carries a key: a hash of the code that made it, the settings it
 used, the tool's binary and the molecules. If any of these changes, only the results that depend on them are computed again. Structures are
 named by the hash of their cleaned atoms, so a changed CIF becomes a new structure instead of inheriting old results.

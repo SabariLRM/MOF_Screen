@@ -43,7 +43,7 @@ To screen any folder of CIF files, large or small:
 It reads the supplied files and never changes them, sends every structure through the same seven checks, ranks those that
 pass as an order in which to test them, and then spends a set number of hours on binding estimates from rank 1 downward. A
 stopped run goes on where it was. Results for this folder are in `results/screen/all/`, starting with `REPORT.md`.
-[docs/SCREEN.md](docs/SCREEN.md) explains how it works.
+[docs/SCREEN.md](docs/SCREEN.md) explains how it works, and [docs/NOTES.md](docs/NOTES.md) says what to know about single frameworks, files and sources before testing one.
 
 A stage refuses to use a record whose inputs have changed since it was written, and names the stage to run again. Only one
 expensive stage runs at a time: a second one is refused, not queued.
